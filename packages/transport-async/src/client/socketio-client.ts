@@ -2,8 +2,10 @@ import { namespacedUrl } from '../url/namespaced-url.js';
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from './client-network.js';
 import { assertSendable } from './assert-sendable.js';
 import { assertUsableCertificate } from './assert-usable-certificate.js';
-import { socketFailureReasonOf, type SocketFailureReason } from './socket-failure-reason.js';
+import { KeepaliveExpiredError } from './keepalive-expired-error.js';
+import { LineCheck } from './line-check.js';
 import { emittedArguments } from './socketio-payload.js';
+import { breachOf, tooLargeError } from './socketio-breach.js';
 import { assertEventFree } from './socketio-reserved-events.js';
 import { SocketIoSendError } from './socketio-send-error.js';
 import type { AsyncClientEvents, AsyncClientSend } from './async-client.js';
@@ -17,11 +19,17 @@ import { writtenNumberOf } from './written-numbers.js';
 /** How an ending nobody asked for arrives on the timeline: the way a hangup would. */
 const HANGUP_CLOSE_CODE = 1006;
 
+/** How the protocol names the server disconnecting the client, which is then not to come back. */
+const SERVER_DISCONNECT = 'io server disconnect';
+
 /**
- * The protocol names its endings; the timeline knows close codes. A close we asked for is the
- * normal one, and every other ending is a hangup.
+ * The protocol names its endings; the timeline knows close codes. A close either side asked for
+ * is the normal one, and every other ending is a hangup.
  */
-const CLOSE_CODE_OF_REASON: ReadonlyMap<string, number> = new Map([['io client disconnect', 1000]]);
+const CLOSE_CODE_OF_REASON: ReadonlyMap<string, number> = new Map([
+    ['io client disconnect', 1000],
+    [SERVER_DISCONNECT, 1000],
+]);
 
 export type SocketIoClientOptions = SocketIoDialOptions & {
     /** The namespace this client joins; absent is the root one the url points at. */
@@ -36,7 +44,9 @@ export type SocketIoClientOptions = SocketIoDialOptions & {
 export class SocketIoClient {
     private socket: DialedSocket | undefined;
     private current: WsClientState = 'idle';
+    closedByServer = false;
     private deadline: ReturnType<typeof setTimeout> | undefined;
+    private readonly lineCheck = new LineCheck();
 
     constructor(
         private readonly url: string,
@@ -55,11 +65,7 @@ export class SocketIoClient {
 
         this.setState('connecting');
 
-        const { namespace, ...dial } = this.options;
-
-        this.assertDialable();
-
-        const socket = dialSocketIo(namespacedUrl(this.url, namespace), dial);
+        const socket = this.dialed();
 
         this.socket = socket;
         this.armDeadline(socket);
@@ -71,7 +77,8 @@ export class SocketIoClient {
             this.handleDisconnect(reason, detail);
         });
         socket.on('connect_error', (error: Error) => {
-            this.handleError(error);
+            // The engine only says its poll failed: why is what the agent of the polls kept.
+            this.handleError(socket.redirected() ?? error);
         });
         // Every named event the server sends enters the same report; the reserved ones do not
         // pass through here — they have their own listeners above.
@@ -88,7 +95,9 @@ export class SocketIoClient {
     }
 
     send(data: string | Uint8Array, send?: AsyncClientSend): void {
-        if (this.current !== 'open' || this.socket === undefined) {
+        const { socket } = this;
+
+        if (this.current !== 'open' || socket === undefined) {
             throw new WsClientError('send', this.current);
         }
 
@@ -100,26 +109,34 @@ export class SocketIoClient {
 
         assertEventFree(this.options.version ?? 'v4', send.event);
 
+        const { ack, event } = send;
         const args = emittedArguments(data, send);
 
-        if (send.ack === undefined) {
-            this.socket.emit(send.event, ...args);
-
-            return;
+        if (ack !== undefined) {
+            args.push((...reply: unknown[]) => {
+                this.report({ ...messageOf(reply), event, replyTo: ack.id }, reply);
+            });
         }
 
-        const { id } = send.ack;
-
-        this.socket.emit(send.event, ...args, (...reply: unknown[]) => {
-            this.report({ ...messageOf(reply), event: send.event, replyTo: id }, reply);
-        });
+        socket.follow(
+            () => socket.emit(event, ...args),
+            () => {
+                if (this.socket === socket) {
+                    send.unsent?.();
+                }
+            },
+        );
     }
 
-    /** A header or a certificate that cannot be used ends the attempt here, before any dial. */
-    private assertDialable(): void {
+    /** A header, a certificate or a proxy that cannot be used ends the attempt here. */
+    private dialed(): DialedSocket {
+        const { namespace, ...dial } = this.options;
+
         try {
-            assertSendable(this.options.headers);
-            assertUsableCertificate(this.url, this.options.tls);
+            assertSendable(dial.headers);
+            assertUsableCertificate(this.url, dial.tls);
+
+            return dialSocketIo(namespacedUrl(this.url, namespace), dial);
         } catch (error) {
             this.setState('closed');
             throw error;
@@ -136,7 +153,7 @@ export class SocketIoClient {
         this.setState('closing');
 
         if (wasOpen) {
-            this.socket?.disconnect();
+            this.socket?.leave();
 
             return;
         }
@@ -150,12 +167,27 @@ export class SocketIoClient {
         this.events.onClose(HANGUP_CLOSE_CODE, '');
     }
 
+    /** Asks an open line whether it is still there; silence cuts it like any drop. */
+    check(): void {
+        const line = this.socket?.line();
+
+        if (this.current !== 'open' || line === undefined) {
+            return;
+        }
+
+        this.lineCheck.ask(line, undefined, () => {
+            this.events.onError(new KeepaliveExpiredError());
+            line.cut();
+        });
+    }
+
     dispose(): void {
         const socket = this.socket;
         const joining = this.current === 'connecting';
 
         this.socket = undefined;
         this.stopDeadline();
+        this.lineCheck.cancel();
         socket?.removeAllListeners();
         socket?.disconnect();
 
@@ -238,7 +270,10 @@ export class SocketIoClient {
             return;
         }
 
-        const breach = breachOf(reason, detail);
+        const breach = this.socket?.redirected() ?? breachOf(reason, detail);
+
+        this.lineCheck.cancel();
+        this.closedByServer = reason === SERVER_DISCONNECT;
 
         if (breach !== undefined) {
             this.setState('error');
@@ -260,32 +295,4 @@ export class SocketIoClient {
         this.setState('closed');
         this.events.onClose(HANGUP_CLOSE_CODE, '');
     }
-}
-
-/** The endings of a live socket that say why: what the server sent ended it. */
-const BREACHES: ReadonlySet<SocketFailureReason> = new Set(['too-large', 'protocol', 'foreign']);
-
-/**
- * The error behind an ending of the protocol, when it says why: a frame past the limit or out of
- * the rules, which it hands over as the detail, or a packet it cannot read. Any other drop stays
- * a quiet close: the line went, and nothing else says why.
- */
-function breachOf(reason: string, detail: unknown): Error | undefined {
-    if (reason === 'parse error') {
-        return Object.assign(new Error(reason), { code: 'parser error' });
-    }
-
-    if (detail instanceof Error && BREACHES.has(socketFailureReasonOf(detail))) {
-        return detail;
-    }
-
-    return undefined;
-}
-
-/** The error `ws` raises for a frame past the limit, so the event that passes it ends the same way. */
-function tooLargeError(size: number, limit: number): Error {
-    return Object.assign(
-        new Error(`Max payload size exceeded: ${String(size)} > ${String(limit)}`),
-        { code: 'WS_ERR_UNSUPPORTED_MESSAGE_LENGTH' },
-    );
 }

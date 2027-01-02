@@ -8,6 +8,7 @@ export const GRAPHQL_RESPONSE_ACCEPT = 'application/graphql-response+json, appli
 
 const ACCEPT_OF_BODY: Record<SendableBody['type'], string | null> = {
     graphql: GRAPHQL_RESPONSE_ACCEPT,
+    grpc: null,
     json: null,
     xml: null,
     text: null,

@@ -1,4 +1,12 @@
-import { connectionSchema, FormatError, newId, parseConnection } from '@mandor/schema';
+import {
+    connectionSchema,
+    type ConnectionTransport,
+    DEFAULT_CONNECTION_TRANSPORT,
+    FormatError,
+    newId,
+    parseConnection,
+    SCHEME_RULE,
+} from '@mandor/schema';
 import {
     connectionFile,
     type ConnectionPatch,
@@ -7,6 +15,7 @@ import {
     readHashed,
     repoRelative,
 } from '@mandor/store-fs';
+import { addressToKeep } from '@mandor/vars';
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import type { z } from 'zod';
 
@@ -52,9 +61,12 @@ async function changesOf(
     return { ...changes, environmentId };
 }
 
-/** The rule a url breaks most: the scheme is the transport's, and a field alone does not say so. */
-const SCHEME_RULE =
-    'A websocket dials ws:// or wss://, and so does a graphql connection; socketio dials http:// or https://.';
+/** The address as the window keeps it: one sent with no scheme takes the one its type dials. */
+function withAddress(changes: ConnectionPatch, current: ConnectionTransport): ConnectionPatch {
+    return changes.url === undefined
+        ? changes
+        : { ...changes, url: addressToKeep(changes.url, changes.transport ?? current) };
+}
 
 async function create(
     context: McpContext,
@@ -66,12 +78,11 @@ async function create(
     assertApp(found, 'realtime');
 
     const id = newId();
-    const changes = await changesOf(found, fields);
+    const changes = withAddress(await changesOf(found, fields), DEFAULT_CONNECTION_TRANSPORT);
     const connection = validated(
         connectionSchema,
         { environmentId: null, ...changes, id, headers: changes.headers ?? [] },
         'connection',
-        SCHEME_RULE,
     );
     const file = connectionFile(repo.root, workspace.id, id);
 
@@ -96,7 +107,7 @@ async function create(
     );
 }
 
-/** A change the domain refuses, told with the rule an agent is likeliest to have missed. */
+/** A change the domain refuses names only its fields: the rule of the url is said after them. */
 function refusedChange(error: unknown): never {
     if (error instanceof FormatError) {
         throw new Error(
@@ -126,7 +137,7 @@ async function update(
                 const edited = await asRead(id, () =>
                     editConnection(repo.root, workspace.id, place.path, {
                         expectedHash,
-                        changes,
+                        changes: ({ transport }) => withAddress(changes, transport),
                     }),
                 ).catch(refusedChange);
 
@@ -143,7 +154,7 @@ export function registerConnectionTools(server: McpServer, context: McpContext):
         {
             title: 'Create a connection',
             description:
-                'A WebSocket, Socket.IO or GraphQL connection of a Realtime workspace. Answers its id and hash.',
+                'A WebSocket, Socket.IO, GraphQL, Server-Sent Events, MQTT, STOMP or gRPC connection of a Realtime workspace. Answers its id and hash.',
             inputSchema: CREATE_CONNECTION_INPUT,
             annotations: TOOL_HINTS.write,
         },

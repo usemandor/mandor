@@ -23,6 +23,7 @@ describe('readV4', () => {
             'Salud',
             'Mascotas',
             'Feed en vivo',
+            'Catálogo',
         ]);
         expect(document?.children[1]).toMatchObject({
             kind: 'folder',
@@ -55,10 +56,10 @@ describe('readV4', () => {
         expect(document?.environments.map((each) => each.name)).toEqual(['Prod', 'Staging']);
     });
 
-    it('names a request of a protocol it does not read, and says nothing of what is not a request at all', () => {
+    it('reads every request of the collection, and says nothing of what is not a request at all', () => {
         const [document] = readV4(fixtureJson('collection-v4.json'));
 
-        expect(document?.skipped).toEqual([{ kind: 'grpc_request', name: 'Catálogo' }]);
+        expect(document?.skipped).toEqual([]);
     });
 
     it('keeps the other environments of the workspace as sub ones', () => {
@@ -82,10 +83,10 @@ describe('readV4', () => {
 
     it('names a request of another protocol even when it has no name', () => {
         const [document] = readV4(
-            exportOf(WORKSPACE, { _id: 'g', _type: 'grpc_request', parentId: 'wrk_1' }),
+            exportOf(WORKSPACE, { _id: 'g', _type: 'mcp_request', parentId: 'wrk_1' }),
         );
 
-        expect(document?.skipped).toEqual([{ kind: 'grpc_request', name: '' }]);
+        expect(document?.skipped).toEqual([{ kind: 'mcp_request', name: '' }]);
     });
 
     it('reads a folder that says nothing of itself as a folder with no description', () => {

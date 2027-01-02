@@ -42,6 +42,7 @@ describe('the bridge a preload exposes', () => {
                 'environment',
                 'export',
                 'globals',
+                'grpc',
                 'import',
                 'limits',
                 'menu',

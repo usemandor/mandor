@@ -200,4 +200,28 @@ describe('an operation that asks for its answer', () => {
 
         expect(await waiting).toMatchObject({ name: 'OperationError', reason: 'stopped' });
     });
+
+    /** Its caller waits on it: it is told as a rejection, never as a frame on the timeline. */
+    it('rejects when another open takes the name before the server answered', async () => {
+        scripted = await startAckOnlyServer();
+        watched = watchManager();
+        await watched.manager.open({ ...GRAPHQL, url: scripted.url });
+
+        const waiting = watched.manager
+            .startOperation({
+                connectionId: 'api',
+                operationId: 'silent-5',
+                payload: { query: '{ hello }' },
+                silent: true,
+            })
+            .catch((error: unknown) => error);
+
+        await waitFor(() => {
+            expect(scripted?.received()).toHaveLength(2);
+        });
+        await watched.manager.open({ ...GRAPHQL, url: scripted.url });
+
+        expect(await waiting).toMatchObject({ name: 'OperationError', reason: 'connection-lost' });
+        expect(timelineOf(watched).filter((line) => line.includes('silent-5'))).toEqual([]);
+    });
 });

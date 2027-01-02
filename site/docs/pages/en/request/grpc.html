@@ -1,0 +1,73 @@
+<!--
+title: gRPC client: unary and server streaming · Mandor
+description: Send a gRPC call from a .proto file or server reflection, read its status, metadata and stream, and copy it as grpcurl.
+-->
+<h1>gRPC</h1>
+<p class="lead">
+    A gRPC request sends a unary or a server streaming call, with the same variables, auth, scripts
+    and history as any request.
+</p>
+
+<h2 id="write">Write and send</h2>
+<ol>
+    <li>
+        Create a <strong>gRPC request</strong> with <strong>Add</strong> (<strong>+</strong>) on a
+        collection or folder.
+    </li>
+    <li>
+        Write the server address. Without <code>grpcs://</code> or <code>https://</code> the call
+        goes without TLS.
+    </li>
+    <li>
+        <strong>Choose method</strong> and write the message as JSON;
+        <strong>Example from the type</strong> writes a first one.
+    </li>
+    <li>Send it.</li>
+</ol>
+<pre><code class="language-bash">grpcurl -plaintext localhost:50051 list</code></pre>
+<pre><code class="language-json">{ "name": "{{user}}" }</code></pre>
+<p>
+    Headers go in <strong>Metadata</strong>. <strong>Settings</strong> holds the certificate check,
+    TLS versions and cipher suites, authority, deadline, connection wait, receive limit, default
+    values and keepalive. Client and bidirectional streaming methods are listed, and open in Mandor
+    Realtime.
+</p>
+
+<h2 id="contract">Where the contract comes from</h2>
+<p>
+    In the method selector, <strong>Add .proto files</strong> or <strong>Add a folder</strong> keeps
+    their text in the workspace as a definition that travels with it and that several requests
+    share. Replacing it keeps the last good one when the new files fail, and a method that is gone
+    stays on the request, and the selector says so.
+</p>
+<p>
+    Without a definition, <strong>Ask the server</strong> reads the services through server
+    reflection on every send. What reflection says is not saved. A server over plain HTTP/1.1 shows
+    as unreachable.
+</p>
+
+<h2 id="answer">The answer</h2>
+<p>
+    The status is the gRPC code and name, such as <code>5 NOT_FOUND</code>, with the metadata and
+    trailers where headers go. A status the server did not send, such as a deadline or a lost
+    connection, says so. A server stream lists its messages as they arrive and
+    <strong>Abort</strong> ends it. An <code>int64</code> is read as text, with all its digits.
+</p>
+
+<h2 id="tools">grpcurl, command line and files</h2>
+<p>
+    Paste a <code>grpcurl</code> command into the address, or into the import, and it opens as a
+    gRPC request. <strong>Code</strong> writes the request as <code>grpcurl</code>, which asks the
+    server for its types through reflection. <code>mandor run</code> sends it like any request.
+</p>
+<p>
+    gRPC requests go in and out of OpenCollection and Insomnia v5, and come in from Bruno and
+    Insomnia v4. Postman v2.1 and OpenAPI have no gRPC requests, and the export says which ones were
+    left out.
+</p>
+
+<h2 id="next">Next step</h2>
+<p>
+    <a href="{{docs}}request/network.html">Certificates, proxy and cookies</a>, when the server asks
+    for more than an address.
+</p>

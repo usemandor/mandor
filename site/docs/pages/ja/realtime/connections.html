@@ -1,6 +1,6 @@
 <!--
 title: WebSocketとSocket.IOのクライアント：接続 · Mandor
-description: WebSocket、Socket.IO、GraphQL over WebSocketに接続し、AuthとHeaderを設定して、接続の維持と再接続を行います。
+description: WebSocket、Socket.IO、MQTT、STOMP、gRPC、GraphQL over WebSocket、Server-Sent Eventsに接続し、AuthとHeaderを設定して、接続の維持と再接続を行います。
 -->
 <h1>接続</h1>
 <p class="lead">
@@ -11,10 +11,14 @@ description: WebSocket、Socket.IO、GraphQL over WebSocketに接続し、Auth�
 <ol>
     <li>
         <strong>接続</strong
-        >の横で<strong>新しい接続</strong>を選び、<strong>WebSocket</strong>、<strong>Socket.IO</strong>、<strong>GraphQL</strong>のいずれかを選びます。
+        >の横で<strong>新しい接続</strong>を選び、<strong>WebSocket</strong>、<strong>Socket.IO</strong>、<strong>GraphQL</strong>、<strong>MQTT</strong>、<strong>STOMP</strong>、<strong>gRPC</strong>、<strong
+            >Server-Sent Events</strong
+        >のいずれかを選びます。
     </li>
     <li>
-        URLを書きます。<code>ws://</code>か<code>wss://</code>です。Socket.IOは<code>http://</code>か<code>https://</code>を使います。<code>{{variables}}</code>も使えます。
+        URLを書きます。<code>ws://</code>か<code>wss://</code>です。Socket.IOとServer-Sent
+        Eventsは<code>http://</code>か<code>https://</code>を使います。<code>{{variables}}</code>も使えます。
+        gRPCは<code>grpc://</code>か<code>grpcs://</code>に続けてホストとポートを書きます。
     </li>
     <li><strong>接続</strong>をクリックします。</li>
 </ol>
@@ -54,6 +58,41 @@ description: WebSocket、Socket.IO、GraphQL over WebSocketに接続し、Auth�
     <code>graphql-transport-ws</code
     >か旧式の<code>graphql-ws</code>を使い、既定では自動判別します。<strong>接続パラメータ</strong>は<code>connection_init</code>で送られます。オペレーションは、開いている接続で送る項目です。サブスクリプションは、<strong>停止</strong>するまで受信し続けます。<strong>Schemaを取得</strong>にはライブ接続が必要です。構文解析できないQueryは、サーバーがソケットを閉じてしまうため送信しません。
 </p>
+<h3 id="sse">Server-Sent Events</h3>
+<p>
+    この接続は受信のみです。送信するものはなく、アクティビティが全幅を使います。サーバーがイベントに名前を付けると、行はその名前から始まり、詳細には<code>id</code>も表示されます。検索はどちらでも見つかります。<strong>設定</strong>ではイベントの最大サイズと証明書の検証を指定します。<code>onMessage</code>スクリプトは名前と<code>id</code>を受け取ります。
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    アドレスは<code>mqtt://</code>、<code>mqtts://</code>、<code>ws://</code>、<code>wss://</code>です。既定はMQTT
+    5で、<strong>設定</strong>で3.1.1に切り替えられます。<strong>サブスクリプション</strong>（topicフィルタ、QoS、任意の色）も同じ場所にあります。オンのものは接続時に要求され、アクティビティの上のフィルタをクリックするとそのメッセージだけが表示されます。Client
+    id、clean start、セッションの有効期限、keepalive、last will、証明書もここで設定します。
+</p>
+<p>
+    送信したメッセージの行にはbrokerが確認した内容が表示され、<strong>retain を削除</strong
+    >でtopicに保持されているものを削除できます。last
+    willは接続が落ちた場合にだけ発行されます。切断はきちんと別れを告げます。パスワードの拒否や、別のクライアントによるセッションの引き継ぎは再試行せず、行に理由が表示されます。
+</p>
+<h3 id="stomp">STOMP</h3>
+<p>
+    アドレスは<code>stomp://</code>、<code>stomps://</code>、<code>ws://</code>、<code>wss://</code>です。バージョンは既定でネゴシエーションし、<strong>設定</strong>で1.2、1.1、1.0に固定できます。virtual
+    host、heartbeat、証明書、<strong>サブスクリプション</strong>（destination、ack、headers、任意の色）も同じ場所にあります。ユーザー名とパスワードは<strong>Auth</strong>に入れます。SpringのJWTのようにサーバーが<code>CONNECT</code>フレームから読むトークンは、<strong>Header</strong>に書きます。SpringのようにSockJSを使う場合、WebSocketのURLは<code>/websocket</code>で終わります。
+</p>
+<p>
+    送信したメッセージの行が<q>broker が確認済み</q
+    >になるのは、その<code>RECEIPT</code>が届いたときだけです。ackが<code>client</code>か<code>client-individual</code>なら、サブスクリプションが有効な間、受信した各メッセージで<strong>確認応答する</strong>か<strong>拒否する</strong>を選べます。brokerの<code>ERROR</code>はメッセージと本文とともに表示され、STOMPの定めどおり接続を閉じます。
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    <code>grpcs://</code
+    >はTLSを使い、<code>grpc://</code>は使いません。<strong>接続</strong>でチャネルを開き、開けなければ理由を示します。<strong>メタデータ</strong>に書いた内容はすべての呼び出しとともに送られ、authority、デッドライン、Keepalive、証明書の検証、受信上限は<strong>設定</strong>にあります。
+</p>
+<p>
+    メッセージはメソッドを持ちます。メソッドは<code>.proto</code>ファイルの定義かサーバーリフレクションから、<a
+        href="{{docs}}request/grpc.html#contract"
+        >Requestと同じように</a
+    >選びます。<strong>呼び出しを開始</strong>で新しい呼び出しに送ります。クライアントストリーミングと双方向ストリーミングでは、続く送信も同じ呼び出しに乗り、<strong>送信を終了</strong>で自分の側を閉じ、<strong>呼び出しをキャンセル</strong>で呼び出しを終えます。アクティビティには各応答と呼び出しの終わり方（コード、名前、サーバーの言葉、誰が決めたか）が表示されます。接続が切れて途切れた呼び出しは失われたと記録し、再送しません。
+</p>
 
 <h2 id="auth">Authと設定</h2>
 <p>
@@ -67,7 +106,11 @@ description: WebSocket、Socket.IO、GraphQL over WebSocketに接続し、Auth�
 <p>
     Mandorは既定で、最大5回まで再接続します。待ち時間は500 msから倍々に増え、最大8
     sです。接続が戻るとサブスクリプションは再開しますが、応答待ちだったQueryやmutationは失われたと報告し、二重に送ることはありません。WebSocketとGraphQLは30
-    sごとにpingを送り、10 s以内にpongがなければ接続を切ります。
+    sごとにpingを送り、10 s以内にpongがなければ接続を切ります。 Server-Sent
+    Eventsは<code>Last-Event-ID</code>を送って再接続し、行にはどのイベントの後から続くかが表示されます。サーバーの<code>retry:</code>が最短の待ち時間になります。pingの代わりに30秒ごとに回線を確認し、無音のstreamは開いたままです。
+</p>
+<p>
+    各試行は最初の接続と同じように開きます。変数、Auth、proxy、証明書を読み直し、期限切れのトークンは更新し、<code>onBeforeConnect</code>も再実行します。対象は接続した時点の内容です。試行がブラウザーを開くことはありません。トークンの取得にサインインが必要な場合、その試行は失敗し、理由を表示します。
 </p>
 
 <h2 id="next">次のステップ</h2>

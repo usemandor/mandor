@@ -38,7 +38,7 @@ describe('HandshakeTimeoutRow', () => {
     it('shows the wait the connection dials with', () => {
         draw(editingOf(vi.fn()));
 
-        expect(screen.getByRole('textbox', { name: 'Handshake timeout' })).toHaveTextContent(
+        expect(screen.getByRole('textbox', { name: 'Connection timeout' })).toHaveTextContent(
             '20000',
         );
     });
@@ -48,7 +48,7 @@ describe('HandshakeTimeoutRow', () => {
 
         draw(editingOf(change));
 
-        const field = screen.getByRole('textbox', { name: 'Handshake timeout' });
+        const field = screen.getByRole('textbox', { name: 'Connection timeout' });
 
         field.textContent = '4000';
         fireEvent.input(field);

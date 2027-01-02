@@ -21,6 +21,8 @@ export type IncomingFrame = {
     text: string | undefined;
     binary: boolean;
     event?: string | undefined;
+    /** The id the server gave a server-sent event. */
+    eventId?: string | undefined;
 };
 
 /** The `socket.send` of a connection a second: `limit` of them leave, the rest are dropped. */
@@ -43,11 +45,27 @@ export type EventRun = {
 
 type ScriptEffect = ChainResult['effects'][number];
 
-/** Socket.IO names every emission: `socket.send` emits `message`, as its own client does. */
-const SEND_EVENT: Record<ConnectionTransport, { event?: string }> = {
+/**
+ * What a `socket.send` adds to its emission, by transport; nothing at all where the stream only
+ * comes from the server. Socket.IO names every emission: it emits `message`, as its client does.
+ */
+const SEND_EVENT: Record<ConnectionTransport, { event?: string } | undefined> = {
     graphql: {},
+    // A message of gRPC goes on a call, and a script has none.
+    grpc: undefined,
+    // A broker is told where each message goes, and a script only says the content.
+    mqtt: undefined,
+    sse: undefined,
+    stomp: undefined,
     websocket: {},
     socketio: { event: 'message' },
+};
+
+/** Why a transport that takes no `socket.send` takes none. */
+const UNSENT_NOTICE: Partial<Record<ConnectionTransport, 'sends-no-call' | 'sends-unaddressed'>> = {
+    grpc: 'sends-no-call',
+    mqtt: 'sends-unaddressed',
+    stomp: 'sends-unaddressed',
 };
 
 /** `onMessage` has no `sendRequest`: a frame never starts a request. */
@@ -99,6 +117,7 @@ function messageOf(
         binary: frame.binary,
         ...(frame.text === undefined ? {} : { text: hide(frame.text) }),
         ...(frame.event === undefined ? {} : { event: hide(frame.event) }),
+        ...(frame.eventId === undefined ? {} : { eventId: hide(frame.eventId) }),
     };
 }
 
@@ -106,11 +125,15 @@ type Sent = { logs: ChainLog[]; dropped: number; withheld: string[] };
 
 /** Whether one send left: through the socket of the run, under the rate. */
 async function sendOne(deps: EventRunDeps, run: EventRun, data: string): Promise<boolean> {
-    if (deps.opened.get(run.connectionId) !== run.socket || !run.rate.take()) {
+    const event = SEND_EVENT[run.socket.transport];
+
+    if (
+        event === undefined ||
+        deps.opened.get(run.connectionId) !== run.socket ||
+        !run.rate.take()
+    ) {
         return false;
     }
-
-    const event = SEND_EVENT[run.socket.transport];
 
     try {
         await deps.send({ connectionId: run.connectionId, data, ...event });
@@ -119,6 +142,15 @@ async function sendOne(deps: EventRunDeps, run: EventRun, data: string): Promise
     } catch {
         return false;
     }
+}
+
+/** Why the sends of a run stayed behind. */
+function droppedNotice(run: EventRun, count: number): ChainLog {
+    if (SEND_EVENT[run.socket.transport] === undefined) {
+        return scriptNotice(UNSENT_NOTICE[run.socket.transport] ?? 'sends-one-way', { count });
+    }
+
+    return scriptNotice('sends-dropped', { count, limit: run.rate.limit });
 }
 
 /**
@@ -146,9 +178,9 @@ async function sendEffects(
         }
     }
 
-    const said = scriptNotice('sends-dropped', { count: dropped, limit: run.rate.limit });
+    const logs = dropped === 0 ? [] : [droppedNotice(run, dropped)];
 
-    return { logs: dropped === 0 ? [] : [said], dropped, withheld: [...withheld] };
+    return { logs, dropped, withheld: [...withheld] };
 }
 
 async function runEvent(deps: EventRunDeps, run: EventRun, source: string): Promise<EventNote> {

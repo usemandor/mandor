@@ -9,6 +9,7 @@ import { connectionsStore } from '../../../../../src/renderer/features/connectio
 import { useConnectionPushes } from '../../../../../src/renderer/features/connections/hooks/useConnectionPushes.js';
 import { useReviveOnReturn } from '../../../../../src/renderer/features/connections/hooks/useReviveOnReturn.js';
 import { releaseConnection } from '../../../../../src/renderer/features/connections/lib/release-connection.js';
+import { sendMessage } from '../../../../../src/renderer/features/connections/lib/send-message.js';
 import { AppProviders } from '../../../support/app-providers.js';
 import { fakeConnection } from '../support/fake-connections.js';
 
@@ -178,6 +179,33 @@ describe('a connection opened again before the network was back', () => {
         });
     });
 
+    /** What fails to be sent meanwhile says nothing of why the connection is not open. */
+    it('still says it found no network after a send failed on it', async () => {
+        know(fakeConnection('alpha', 'alpha'));
+        open.mockResolvedValueOnce(failure('ws-open-unreachable', 'getaddrinfo ENOTFOUND'));
+        vi.spyOn(asyncBridge.ws, 'send').mockResolvedValue(failure('ws-send-failed', 'not open'));
+        mount();
+
+        push({ ...RAN_OUT, connectionId: 'alpha' });
+        networkReturns();
+        await vi.waitFor(() => {
+            expect(connectionsStore.getState().revivable['alpha']).toBe(true);
+        });
+        await sendMessage({
+            connectionId: 'alpha',
+            itemPath: null,
+            origin: null,
+            template: 'hola',
+            workspaceId: 'events',
+        });
+        expect(connectionsStore.getState().faults['alpha']?.code).toBe('ws-open-unreachable');
+        networkReturns();
+
+        await vi.waitFor(() => {
+            expect(dialled()).toEqual(['alpha', 'alpha']);
+        });
+    });
+
     it('stays closed when the server it reached refused it', async () => {
         know(fakeConnection('alpha', 'alpha'));
         open.mockResolvedValueOnce(failure('ws-open-rejected', 'Unexpected server response: 403'));
@@ -256,6 +284,19 @@ describe('a connection that did not run out of tries', () => {
         push({ connectionId: 'alpha', state: 'connecting' });
 
         await onlyBetaOpens();
+    });
+});
+
+/** What main holds, open or waiting its next try, is main's to check. */
+describe('a connection main still holds', () => {
+    it('is checked by main at each return of the network, workspace or not', () => {
+        const checked = vi.spyOn(asyncBridge.ws, 'checkLines');
+
+        shellStore.setState({ activeWorkspaceId: null });
+        mount();
+        networkReturns();
+
+        expect(checked).toHaveBeenCalledOnce();
     });
 });
 

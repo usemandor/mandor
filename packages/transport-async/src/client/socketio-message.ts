@@ -1,3 +1,4 @@
+import { jsonAtAnyDepth } from './json-at-any-depth.js';
 import type { WsMessage } from './ws-message.js';
 import { writtenNumberOf } from './written-numbers.js';
 
@@ -34,7 +35,7 @@ function listOf(args: unknown[]): WsMessage {
         return { kind: 'text', data: '', args: 0 };
     }
 
-    return { kind: 'text', data: JSON.stringify(args.map(shown)), args: args.length };
+    return { kind: 'text', data: jsonAtAnyDepth(args), args: args.length };
 }
 
 function singleOf(payload: unknown): WsMessage {
@@ -48,7 +49,7 @@ function singleOf(payload: unknown): WsMessage {
         return { kind: 'binary', data: new Uint8Array(payload) };
     }
 
-    return { kind: 'text', data: JSON.stringify(shown(payload)) };
+    return { kind: 'text', data: jsonAtAnyDepth(payload) };
 }
 
 /** Whether a string reads as a number, a boolean, a null or a quoted string of JSON. */
@@ -71,41 +72,28 @@ function textOf(data: string): WsMessage {
     return { kind: 'text', data, ...(readsAsPrimitive(data) ? { asString: true } : {}) };
 }
 
-/**
- * A value as the timeline writes it, at any depth. Bytes are told by their size: the frame is
- * text, and bytes written as they are would be a list of numbers four times their size. A number
- * the server wrote in a way a double would lose goes back as it travelled.
- */
-export function shown(value: unknown): unknown {
-    if (value instanceof Uint8Array) {
-        return `[binary · ${String(value.byteLength)} bytes]`;
-    }
+/** What a value holds, one level down; bytes hold nothing but themselves. */
+function heldBy(value: unknown): unknown[] {
+    const holds = typeof value === 'object' && value !== null && !(value instanceof Uint8Array);
 
-    if (Array.isArray(value)) {
-        return value.map(shown);
-    }
-
-    const written = writtenNumberOf(value);
-
-    if (written !== undefined) {
-        return JSON.rawJSON(written);
-    }
-
-    if (typeof value === 'object' && value !== null) {
-        return Object.fromEntries(Object.entries(value).map(([key, each]) => [key, shown(each)]));
-    }
-
-    return value;
+    return holds ? Object.values(value) : [];
 }
 
-function bytesWithin(value: unknown): number {
-    if (value instanceof Uint8Array) {
-        return value.byteLength;
+/** Walked with a list of its own: what a server sends nests as deep as it likes. */
+function bytesWithin(args: readonly unknown[]): number {
+    const values: unknown[] = [...args];
+    let total = 0;
+
+    // The list grows while it is walked, and the walk reaches what it grew by.
+    for (const value of values) {
+        total += value instanceof Uint8Array ? value.byteLength : 0;
+
+        for (const each of heldBy(value)) {
+            values.push(each);
+        }
     }
 
-    const within = typeof value === 'object' && value !== null ? Object.values(value) : [];
-
-    return within.reduce<number>((total, each) => total + bytesWithin(each), 0);
+    return total;
 }
 
 /** What an event weighed as it arrived: its text, and the bytes the text only tells the size of. */

@@ -66,6 +66,13 @@ describe('the summary of a response', () => {
         ).toHaveAttribute('data-family', family);
     });
 
+    it('says no status while a gRPC stream has none yet', () => {
+        render(<ResponseSummary response={responseOf(0)} />, { wrapper: AppProviders });
+
+        expect(document.querySelector('[data-part="response-status-pill"]')).toBeNull();
+        expect(screen.getByRole('button', { name: '900 B' })).toBeVisible();
+    });
+
     it('says the protocol the server spoke when the keyboard rests on the network', async () => {
         render(<ResponseSummary response={responseOf(200, '1.1')} />, { wrapper: AppProviders });
 

@@ -1,4 +1,5 @@
 import { ROOT_GROUP_ID } from '@mandor/ipc';
+import { createConnection } from '@mandor/schema';
 import { selectActiveTabId, selectTabShown, shellStore } from '@mandor/shell';
 import { act, cleanup, fireEvent, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +8,7 @@ import { asyncBridge } from '../../../../../src/renderer/app/async-bridge.js';
 import { activityStore } from '../../../../../src/renderer/activity/activity-store.js';
 import { connectionsStore } from '../../../../../src/renderer/features/connections/connections-store.js';
 import { useConnectionPushes } from '../../../../../src/renderer/features/connections/hooks/useConnectionPushes.js';
+import { liveOperationsStore } from '../../../../../src/renderer/operation-composer/live-operations-store.js';
 import { AppProviders } from '../../../support/app-providers.js';
 
 type StatePush = Parameters<Parameters<typeof asyncBridge.ws.onState>[0]>[0];
@@ -43,6 +45,7 @@ function follow(): { push: (value: StatePush) => void } {
 
 beforeEach(() => {
     shellStore.getState().reset();
+    liveOperationsStore.getState().reset();
     shellStore.setState({ activeOriginId: 'demo', activeWorkspaceId: 'events' });
     connectionsStore.getState().upsertConnection({
         id: 'alpha',
@@ -80,12 +83,54 @@ describe('what main pushes about connections', () => {
         expect(off).toHaveBeenCalledOnce();
     });
 
+    it('says on the timeline that the server was who disconnected the socket', () => {
+        shellStore.getState().openTab(ROOT_GROUP_ID, tab('alpha'));
+        activityStore.getState().reset();
+
+        const pushes = follow();
+
+        pushes.push({ connectionId: 'alpha', state: 'open' });
+        pushes.push({ byServer: true, connectionId: 'alpha', state: 'closed' });
+        act(() => {
+            activityStore.getState().flushActivity();
+        });
+
+        expect(
+            Object.values(activityStore.getState().entries)
+                .flat()
+                .map((entry) => entry.detail),
+        ).toContainEqual({ byServer: true, status: 'disconnected' });
+    });
+
     it('moves the state of the connection', () => {
         const pushes = follow();
 
         pushes.push({ connectionId: 'alpha', state: 'open' });
 
         expect(connectionsStore.getState().states['alpha']).toBe('open');
+    });
+
+    /** A call that outlived a GOAWAY goes on past the error, and has to stay within reach. */
+    it.each([
+        { transport: 'grpc', url: 'grpc://127.0.0.1:1', alive: 1 },
+        { transport: 'websocket', url: 'ws://127.0.0.1:1', alive: 0 },
+    ] as const)('leaves $alive of the operations of a $transport socket that errs', (expected) => {
+        const { transport, url, alive } = expected;
+
+        connectionsStore
+            .getState()
+            .upsertConnection(createConnection({ id: 'beta', name: 'Orders', transport, url }));
+        liveOperationsStore
+            .getState()
+            .begin('beta', { name: 'Talk', operationId: 'c1', startedAt: 1 });
+
+        const pushes = follow();
+
+        pushes.push({ connectionId: 'beta', state: 'error' });
+
+        expect(liveOperationsStore.getState().byConnection['beta'] ?? []).toHaveLength(alive);
+        pushes.push({ connectionId: 'beta', state: 'closing' });
+        expect(liveOperationsStore.getState().byConnection['beta'] ?? []).toHaveLength(0);
     });
 });
 

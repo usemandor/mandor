@@ -1,7 +1,9 @@
-import { requestSendRequestSchema, type SendResult } from '@mandor/ipc';
+import { cutOnReload } from '@mandor/host';
+import { requestSendRequestSchema, type RequestLive, type SendResult } from '@mandor/ipc';
 import { sendItem, type ReadSecretValue, type SendItemDeps } from '@mandor/runner';
 
 import { inOpenOrigin } from './in-open-origin.js';
+import { livePushOf } from './live-push.js';
 
 /**
  * What every request that leaves Sync asks of the app, a send or a question: how a kept value is
@@ -10,6 +12,12 @@ import { inOpenOrigin } from './in-open-origin.js';
 export type SendDeps = Pick<SendItemDeps, 'networkFor' | 'transport' | 'oauth'> & {
     readSecret: ReadSecretValue;
 };
+
+/** A send of the window also tells it what arrives of an answer of events. */
+export type WindowSendDeps = SendDeps &
+    SendItemDeps & {
+        tellLive: (push: RequestLive) => void;
+    };
 
 /** The sends in flight, by the id the window gave them: how a cancel finds its request. */
 export type Inflight = Map<string, AbortController>;
@@ -20,9 +28,10 @@ export type Inflight = Map<string, AbortController>;
  * chooses what gets dialed. The send is runner's; this is the window's door to it.
  */
 export async function runSend(
-    deps: SendDeps & SendItemDeps,
+    deps: WindowSendDeps,
     inflight: Inflight,
     raw: unknown,
+    message: unknown,
 ): Promise<SendResult> {
     const read = inOpenOrigin(requestSendRequestSchema, raw, deps.readSecret);
 
@@ -33,11 +42,21 @@ export async function runSend(
     const { input, place } = read.value;
     const controller = new AbortController();
 
+    const live = livePushOf({
+        sendId: input.sendId,
+        tell: deps.tellLive,
+        hold: () =>
+            cutOnReload(message, () => {
+                controller.abort();
+            }),
+    });
+
     inflight.set(input.sendId, controller);
 
     try {
-        return await sendItem(deps, place, input, controller.signal);
+        return await sendItem({ ...deps, live }, place, input, controller.signal);
     } finally {
+        live.close();
         inflight.delete(input.sendId);
     }
 }

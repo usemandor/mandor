@@ -29,6 +29,17 @@ describe('the timeline of a connection with its fault', () => {
         });
     });
 
+    it('stands before what happened after it', () => {
+        const entries = [
+            { ...messageEntryOf({}, 'one'), at: 10 },
+            { ...messageEntryOf({}, 'two'), at: 30 },
+        ];
+
+        const timeline = timelineWithFault(entries, { at: 20, code: 'ws-open-unreachable' });
+
+        expect(timeline.map((entry) => entry.at)).toEqual([10, 20, 30]);
+    });
+
     /** The fault is a state that clears: the buffer must not be the one carrying it. */
     it('leaves the buffer untouched', () => {
         const entries = [messageEntryOf({}, 'one')];

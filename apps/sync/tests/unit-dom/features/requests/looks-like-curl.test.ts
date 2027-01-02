@@ -1,7 +1,10 @@
 import { CURL_TEXT_MAX } from '@mandor/ipc';
 import { describe, expect, it } from 'vitest';
 
-import { looksLikeCurl } from '../../../../src/renderer/features/requests/lib/looks-like-curl.js';
+import {
+    looksLikeCurl,
+    looksLikeGrpcurl,
+} from '../../../../src/renderer/features/requests/lib/looks-like-curl.js';
 
 describe('telling a curl command from other pasted text', () => {
     it.each([
@@ -24,5 +27,12 @@ describe('telling a curl command from other pasted text', () => {
     it('leaves a paste longer than main reads as plain text', () => {
         expect(looksLikeCurl(`curl ${'a'.repeat(CURL_TEXT_MAX)}`)).toBe(false);
         expect(looksLikeCurl(`curl ${'a'.repeat(CURL_TEXT_MAX - 5)}`)).toBe(true);
+    });
+});
+
+describe('telling a pasted grpcurl (looksLikeGrpcurl)', () => {
+    it('knows one behind a prompt, and takes no curl for it', () => {
+        expect(looksLikeGrpcurl('$ grpcurl host:1 a.B/C')).toBe(true);
+        expect(looksLikeGrpcurl('curl http://api.test')).toBe(false);
     });
 });

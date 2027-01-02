@@ -7,8 +7,10 @@ const AUTH_DETAILS = [
     'clientAuth',
     'clientId',
     'clientSecret',
+    'password',
     'prefix',
     'redirectPort',
+    'username',
 ] as const;
 
 /**
@@ -21,6 +23,8 @@ const AUTH_DETAILS = [
  */
 export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     row('connections[]', { note: 'noGraphqlSockets' }, wentWith('transport', 'graphql')),
+    row('connections[]', { note: 'noEventStreams' }, wentWith('transport', 'sse')),
+    row('connections[]', { note: 'noGrpcConnections' }, wentWith('transport', 'grpc')),
     row('connections[].auth', { note: 'connectionCredentialsDropped' }),
     // An AWS signature has no scheme: not even its kind leaves.
     row('connections[].auth', { note: 'connectionAuthDropped' }, wentWith('type', 'awsv4')),
@@ -35,12 +39,16 @@ export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     // The settings travel beside the server: of the handshake auth, a literal value does not.
     row('connections[].socketio.auth.usuario', { note: 'connectionCredentialsDropped' }),
     row('connections[].socketio.disabledAuth.viejo', { note: 'connectionCredentialsDropped' }),
+    row('connections[].mqtt.verifyCertificate', { note: 'connectionDialingDropped' }),
+    row('connections[].socketio.verifyCertificate', { note: 'connectionDialingDropped' }),
+    row('connections[].stomp.verifyCertificate', { note: 'connectionDialingDropped' }),
     row('connections[].websocket.verifyCertificate', { note: 'connectionDialingDropped' }),
     row('docs', { note: 'docInDescription' }),
     // The environment a connection names comes back with what its address takes from it.
     row('environments', { note: 'connectionAsServer' }),
     row('levels[].settings.description', { note: 'docInDescription' }),
     row('items[]', { note: 'noGraphqlOperations' }, wentWith('kind', 'operation')),
+    row('items[]', { note: 'noGrpcConnections' }, wentWith('kind', 'grpc-message')),
     row('items[].at', { note: 'foldersFlattened' }),
     row('items[].at', { note: 'collectionNameAsFolder' }),
     row('items[].body.expectAck', { note: 'acknowledgementDropped' }),

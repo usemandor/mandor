@@ -1,3 +1,5 @@
+import { resolvedMqtt, resolvedStomp } from './broker-settings.js';
+import { resolvedGrpc } from './grpc-settings.js';
 import type { Connection } from './connection.js';
 import type { ConnectionTransport } from './connection-transport.js';
 
@@ -7,6 +9,7 @@ import {
     resolvedKeepalive,
     resolvedRetry,
     resolvedSocketio,
+    resolvedSse,
     resolvedWebsocket,
     type ConnectionDefaults,
 } from './connection-settings.js';
@@ -30,7 +33,11 @@ type TransportOptions = (
 /** The dial options each transport adds, keyed by the transport that owns them. */
 const TRANSPORT_OPTIONS: Record<ConnectionTransport, TransportOptions> = {
     graphql: websocketOptionsOf,
+    grpc: grpcOptionsOf,
+    mqtt: mqttOptionsOf,
     socketio: socketioOptionsOf,
+    sse: sseOptionsOf,
+    stomp: stompOptionsOf,
     websocket: websocketOptionsOf,
 };
 
@@ -81,16 +88,52 @@ export function openOptionsOf(
 }
 
 /**
- * Only the ceiling of a frame rides the socket for Socket.IO: the rest of its group travels with
- * the open itself.
+ * Only the ceiling of a frame and the certificate check ride the socket for Socket.IO: the rest
+ * of its group travels with the open itself.
  */
 function socketioOptionsOf(
     connection: Connection,
     defaults: ConnectionDefaults,
 ): Partial<OpenSocketOptions> {
-    const { maximumMessageSizeKiB } = resolvedSocketio(connection, defaults);
+    const { maximumMessageSizeKiB, verifyCertificate } = resolvedSocketio(connection, defaults);
 
-    return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB };
+    return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
+}
+
+function grpcOptionsOf(
+    connection: Connection,
+    defaults: ConnectionDefaults,
+): Partial<OpenSocketOptions> {
+    const { maximumMessageSizeKiB, verifyCertificate } = resolvedGrpc(connection, defaults);
+
+    return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
+}
+
+function mqttOptionsOf(
+    connection: Connection,
+    defaults: ConnectionDefaults,
+): Partial<OpenSocketOptions> {
+    const { maximumMessageSizeKiB, verifyCertificate } = resolvedMqtt(connection, defaults);
+
+    return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
+}
+
+function sseOptionsOf(
+    connection: Connection,
+    defaults: ConnectionDefaults,
+): Partial<OpenSocketOptions> {
+    const { maximumMessageSizeKiB, verifyCertificate } = resolvedSse(connection, defaults);
+
+    return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
+}
+
+function stompOptionsOf(
+    connection: Connection,
+    defaults: ConnectionDefaults,
+): Partial<OpenSocketOptions> {
+    const { maximumMessageSizeKiB, verifyCertificate } = resolvedStomp(connection, defaults);
+
+    return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
 }
 
 function websocketOptionsOf(

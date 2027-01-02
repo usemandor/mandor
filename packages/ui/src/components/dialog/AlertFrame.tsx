@@ -3,6 +3,7 @@ import { memo, type PropsWithChildren } from 'react';
 
 import { useFocusReturn } from '../../hooks/useFocusReturn.js';
 import { useWindowVeil } from '../../hooks/useWindowVeil.js';
+import { RowNameProvider } from '../row/row-name.js';
 import { DIALOG_SCRIM, DIALOG_SURFACE, DIALOG_TITLE } from './dialog-frame.js';
 import { DialogHeader } from './DialogHeader.js';
 
@@ -33,14 +34,16 @@ export function AlertFrame({ children, onOpenChange, open, title }: AlertFramePr
                         data-part="dialog"
                         onCloseAutoFocus={giveFocusBack}
                     >
-                        <AsAsked open={open}>
-                            <DialogHeader>
-                                <AlertDialog.Title className={DIALOG_TITLE}>
-                                    {title}
-                                </AlertDialog.Title>
-                            </DialogHeader>
-                            {children}
-                        </AsAsked>
+                        <RowNameProvider value={undefined}>
+                            <AsAsked open={open}>
+                                <DialogHeader>
+                                    <AlertDialog.Title className={DIALOG_TITLE}>
+                                        {title}
+                                    </AlertDialog.Title>
+                                </DialogHeader>
+                                {children}
+                            </AsAsked>
+                        </RowNameProvider>
                     </AlertDialog.Content>
                 </AlertDialog.Overlay>
             </AlertDialog.Portal>

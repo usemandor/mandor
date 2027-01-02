@@ -1,8 +1,11 @@
 import type {
     GraphqlRequestItem,
+    GrpcMessageItem,
     MessageItem,
+    MqttMessageItem,
     RequestItem,
     SocketIoMessageItem,
+    StompMessageItem,
 } from '@mandor/schema';
 
 import type { ConnectionWritten } from './connection-written.js';
@@ -17,6 +20,9 @@ type Field =
     | keyof GraphqlRequestItem
     | keyof MessageItem
     | keyof SocketIoMessageItem
+    | keyof MqttMessageItem
+    | keyof StompMessageItem
+    | keyof GrpcMessageItem
     | keyof ConnectionWritten
     | 'tags'
     | 'responseSchemas';
@@ -31,28 +37,39 @@ const FIELD_PARTS = {
     bodySchema: 'body',
     channel: 'channel',
     description: 'description',
+    destination: 'destination',
     environmentId: 'environment',
     event: 'event',
     examples: 'response',
     expectAck: 'expectAck',
     graphql: 'graphql',
+    grpc: 'grpc',
     handshake: 'handshake',
     headers: 'header',
     keepalive: 'keepalive',
     method: 'url',
+    mqtt: 'mqtt',
     name: 'name',
     params: 'params',
     pathParams: 'path',
     payload: 'payload',
     payloadType: 'payloadType',
+    properties: 'properties',
+    qos: 'qos',
     query: 'query',
+    receipt: 'receipt',
     responseSchemas: 'response',
+    retain: 'retain',
     retry: 'retry',
     schema: 'schema',
     scripts: 'scripts',
     settings: 'settings',
     socketio: 'socketio',
+    sse: 'sse',
+    stomp: 'stomp',
+    subscriptions: 'subscriptions',
     tags: 'tags',
+    topic: 'topic',
     transport: 'transport',
     url: 'url',
     websocket: 'websocket',

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    answeredOf,
     type StepFailure,
     stepVerdict,
     type StepVerdictInput,
@@ -40,6 +41,16 @@ describe('what a step of a run is checked by', () => {
 });
 
 describe('why a step fails', () => {
+    /** gRPC counts its statuses from 0, which alone is OK. */
+    it('fails an unchecked gRPC call on any status but OK', () => {
+        const call = { kind: 'grpc', strict: true } as const;
+
+        expect(verdictOf({ ...call, status: 0 }).failure).toBeNull();
+        expect(verdictOf({ ...call, status: 5 }).failure).toBe('status');
+        expect(verdictOf({ ...call, status: 5, tests: PASSING }).failure).toBeNull();
+        expect(verdictOf({ ...call, status: 5, strict: false }).failure).toBeNull();
+    });
+
     it.each<{ name: string; changes: Partial<StepVerdictInput>; failure: StepFailure | null }>([
         { name: 'nothing is wrong and no test ran', changes: {}, failure: null },
         { name: 'its tests pass', changes: { tests: PASSING }, failure: null },
@@ -222,5 +233,18 @@ describe('every combination of what a step knows', () => {
                 stepVerdict({ ...input, strict: false }),
             );
         }
+    });
+});
+
+describe('what a verdict reads of a send', () => {
+    it('is the kind that left and the status it got, and neither for a send with no answer', () => {
+        const refused = { ok: false, error: { code: 'unknown', message: '' } } as const;
+
+        expect(answeredOf(null, refused)).toEqual({
+            kind: undefined,
+            status: null,
+            graphqlErrors: undefined,
+            graphqlUninspected: false,
+        });
     });
 });

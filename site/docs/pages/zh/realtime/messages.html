@@ -11,10 +11,27 @@ description: 保存要发送的消息，等待 Socket.IO 确认，并用 JSON Sc
 <ol>
     <li>
         在集合或文件夹上点击<strong>添加</strong>（<strong>+</strong>），然后选择
-        <strong>WebSocket 消息</strong>、<strong>Socket.IO 消息</strong>或
+        <strong>WebSocket 消息</strong>、<strong>MQTT 消息</strong>、<strong>STOMP 消息</strong
+        >、<strong>gRPC 消息</strong>、<strong>Socket.IO 消息</strong>或
         <strong>GraphQL 操作</strong>。
     </li>
     <li>Socket.IO 消息需填写<strong>事件</strong>；留空时以消息名称作为事件名。</li>
+    <li>
+        MQTT 消息需填写 <strong>Topic</strong>，可使用 <code>{{variables}}</code>；<strong
+            >QoS</strong
+        >
+        和 <strong>Retain</strong> 位于编辑器工具栏。
+    </li>
+    <li>
+        STOMP 消息需填写 <strong>Destination</strong>，可使用 <code>{{variables}}</code>；<strong
+            >请求 receipt</strong
+        >
+        位于编辑器工具栏，默认开启。
+    </li>
+    <li>
+        gRPC 需要先<strong>选择方法</strong>，再用 JSON
+        编写消息；<strong>按类型生成示例</strong>可写出第一条。
+    </li>
     <li>
         从已连接的标签页中打开它，按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>（macOS 上为
         <kbd>Cmd</kbd>+<kbd>Enter</kbd>）。

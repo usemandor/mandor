@@ -17,7 +17,13 @@ export const asyncapiFormat: InteropFormat = {
     scopes: ['collection'],
     beside: ['connection', 'doc'],
     input: 'file',
-    unwritten: { graphql: 'noGraphqlSockets', operation: 'noGraphqlOperations' },
+    unwritten: {
+        eventStream: 'noEventStreams',
+        graphql: 'noGraphqlSockets',
+        grpcConnection: 'noGrpcConnections',
+        grpcMessage: 'noGrpcConnections',
+        operation: 'noGraphqlOperations',
+    },
     unkept: {
         asServer: { connection: 'connectionAsServer' },
         connectionLost: {

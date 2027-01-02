@@ -17,6 +17,7 @@ const KINDS: Record<Kind, readonly [string, string]> = {
     response: ['response', 'responses'],
     globals: ['globals', 'globals'],
     schema: ['GraphQL schema', 'GraphQL schemas'],
+    definition: ['gRPC definition', 'gRPC definitions'],
     order: ['order', 'orders'],
     file: ['file', 'files'],
 };

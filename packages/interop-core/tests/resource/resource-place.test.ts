@@ -12,6 +12,7 @@ describe('the place a resource lands', () => {
             'folder',
             'globals',
             'graphql-schema',
+            'grpc-definition',
             'item',
             'model',
             'response',

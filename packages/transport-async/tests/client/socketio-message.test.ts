@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { argumentsOf, arrivedSizeOf, messageOf } from '../../src/client/socketio-message.js';
+import { DEEP_JSON } from '../support/deep-json.js';
 
 /** What the arguments of an event are made into, before the timeline sees them. */
 describe('the frame of the arguments an event came with', () => {
@@ -68,6 +69,14 @@ describe('the frame of the arguments an event came with', () => {
             data: '["file",{"raw":"[binary · 3 bytes]"}]',
             args: 2,
         });
+    });
+
+    it('writes and weighs an argument however deep it nests', () => {
+        const args = [JSON.parse(DEEP_JSON) as unknown];
+        const message = messageOf(args);
+
+        expect(message.data).toBe(DEEP_JSON);
+        expect(arrivedSizeOf(message, args)).toBe(DEEP_JSON.length);
     });
 
     it('weighs what arrived, the bytes it only names included', () => {

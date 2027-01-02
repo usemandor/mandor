@@ -5,6 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
 import {
     composerEventsStore,
+    grpcComposerStore,
+    MESSAGE_STORES,
+    mqttComposerStore,
     socketIoComposerStore,
 } from '../../../src/renderer/events/composer-events-store.js';
 import { registerComposerDrafts } from '../../../src/renderer/events/composer-drafts.js';
@@ -275,5 +278,55 @@ describe('the draft of a Socket.IO connection', () => {
 
         stop();
         socketIoComposerStore.getState().reset();
+    });
+});
+
+describe('the draft of an MQTT connection', () => {
+    it('comes back with how it is to be published', () => {
+        mqttComposerStore.getState().reset();
+        const stop = registerComposerDrafts();
+        const publish = { qos: 1 as const, retain: true };
+
+        shellStore.getState().setTabState({ alpha: { ...DRAFT, mqtt: { ...DRAFT, publish } } });
+
+        expect(mqttComposerStore.getState().byConnection['alpha']?.publish).toEqual(publish);
+
+        stop();
+        mqttComposerStore.getState().reset();
+    });
+
+    /** A kind left out of the bag is a message lost on the next start. */
+    it('comes back for every kind of message a connection may hold', () => {
+        const held = { ...DRAFT, eventResource: '', event: 'shop.Orders/Watch' };
+        const stop = registerComposerDrafts();
+
+        connectionTab('alpha');
+        MESSAGE_STORES.forEach((store, at) => {
+            store
+                .getState()
+                .restore('alpha', { ...held, payloadType: 'json', payload: String(at) });
+        });
+
+        const kept = shellStore.getState().tabState;
+
+        stop();
+        MESSAGE_STORES.forEach((store) => {
+            store.getState().reset();
+        });
+        shellStore.getState().setTabState({});
+
+        const again = registerComposerDrafts();
+
+        shellStore.getState().setTabState(structuredClone(kept));
+
+        expect(
+            MESSAGE_STORES.map((store) => store.getState().byConnection['alpha']?.payload),
+        ).toEqual(MESSAGE_STORES.map((_store, at) => String(at)));
+        expect(grpcComposerStore.getState().byConnection['alpha']?.event).toBe(held.event);
+
+        again();
+        MESSAGE_STORES.forEach((store) => {
+            store.getState().reset();
+        });
     });
 });

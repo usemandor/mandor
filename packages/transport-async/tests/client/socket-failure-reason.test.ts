@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { KeepaliveExpiredError } from '../../src/client/keepalive-expired-error.js';
-import { socketFailureReasonOf } from '../../src/client/socket-failure-reason.js';
+import { isRefusal, socketFailureReasonOf } from '../../src/client/socket-failure-reason.js';
+import { StompProtocolError } from '../../src/stomp/stomp-protocol-error.js';
+import { StompRefusedError } from '../../src/stomp/stomp-refused-error.js';
 
 /** A Node error as the network layer raises it: a message and the system code beside it. */
 function systemError(message: string, code: string): Error {
@@ -35,6 +37,19 @@ describe('why a socket could not open', () => {
         ['dns', systemError('getaddrinfo EAI_AGAIN nowhere.invalid', 'EAI_AGAIN')],
         ['refused', systemError('connect ECONNREFUSED 127.0.0.1:1', 'ECONNREFUSED')],
         ['timeout', systemError('connect ETIMEDOUT 10.0.0.1:443', 'ETIMEDOUT')],
+        ['closed', systemError('socket hang up', 'ECONNRESET')],
+        ['closed', systemError('read ECONNRESET', 'ECONNRESET')],
+        ['closed', systemError('write EPIPE', 'EPIPE')],
+        ['closed', systemError('write ECONNABORTED', 'ECONNABORTED')],
+        ['closed', systemError('other side closed', 'UND_ERR_SOCKET')],
+        [
+            'tls-cut',
+            systemError(
+                'Client network socket disconnected before secure TLS connection was established',
+                'ECONNRESET',
+            ),
+        ],
+        ['foreign', systemError('Parse Error: Expected HTTP/', 'HPE_INVALID_CONSTANT')],
         ['tls-authority', systemError('self-signed certificate', 'DEPTH_ZERO_SELF_SIGNED_CERT')],
         ['tls-authority', systemError('unable to verify', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE')],
         ['tls', systemError('altname', 'ERR_TLS_CERT_ALTNAME_INVALID')],
@@ -44,7 +59,25 @@ describe('why a socket could not open', () => {
         ['tls-versions', systemError('no protocols', 'ERR_SSL_NO_PROTOCOLS_AVAILABLE')],
         ['tls-mismatch', systemError('alert', 'ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION')],
         ['tls-mismatch', systemError('alert', 'ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE')],
+        // The same failures as Electron tells them, which carries BoringSSL.
+        [
+            'tls-plain',
+            systemError(
+                'write EPROTO: OPENSSL_internal:WRONG_VERSION_NUMBER:tls_record.cc',
+                'EPROTO',
+            ),
+        ],
+        ['tls-plain', systemError('length', 'ERR_SSL_ENCRYPTED_LENGTH_TOO_LONG')],
+        ['tls-client-required', systemError('alert', 'ERR_SSL_TLSV1_ALERT_CERTIFICATE_REQUIRED')],
+        ['tls-versions', systemError('versions', 'ERR_SSL_NO_SUPPORTED_VERSIONS_ENABLED')],
         ['tls', systemError('write EPROTO', 'EPROTO')],
+        ['tls-mismatch', systemError('write EPROTO: tlsv1 alert protocol version', 'EPROTO')],
+        ['tls-mismatch', systemError('write EPROTO: SSLV3_ALERT_HANDSHAKE_FAILURE', 'EPROTO')],
+        ['tls-client-required', systemError('tlsv13 alert certificate required', 'EPROTO')],
+        [
+            'tls-client-cert',
+            systemError('tlsv1 alert unknown ca', 'ERR_SSL_TLSV1_ALERT_UNKNOWN_CA'),
+        ],
         ['refused', systemError('connect ENETUNREACH 10.0.0.1:443', 'ENETUNREACH')],
         ['refused', systemError('connect EHOSTUNREACH 10.0.0.1:443', 'EHOSTUNREACH')],
     ])('reads %s from the code of a websocket error', (reason, error) => {
@@ -146,12 +179,20 @@ describe('why a socket could not open', () => {
     /** The code is the system's, not ours: a name every object answers to is still unknown. */
     it.each([
         new Error('socket hang up'),
-        systemError('reset', 'ECONNRESET'),
+        systemError('busy', 'EBUSY'),
         systemError('odd', 'constructor'),
         'a string thrown as is',
         null,
     ])('says unknown for what it cannot name: %s', (error) => {
         expect(socketFailureReasonOf(error)).toBe('unknown');
+    });
+
+    it.each([
+        [new StompProtocolError('protocol', 'a frame with no end'), 'protocol'],
+        [new StompProtocolError('too-large', 'a frame past the limit'), 'too-large'],
+        [new StompRefusedError('Access refused', 'Bad login'), 'rejected'],
+    ])('reads the reason a STOMP failure carries: %s', (error, reason) => {
+        expect(socketFailureReasonOf(error)).toBe(reason);
     });
 
     it('stops walking a cause that refers back to itself', () => {
@@ -160,5 +201,25 @@ describe('why a socket could not open', () => {
         looped.cause = looped;
 
         expect(socketFailureReasonOf(looped)).toBe('unknown');
+    });
+
+    /** undici names it so for an answer that is not HTTP: no code every time, and bytes it kept. */
+    it('takes an unreadable answer with no code for something else on the port', () => {
+        const unreadable = Object.assign(new Error('Expected HTTP/'), {
+            name: 'HTTPParserError',
+            data: 'SSH-2.0',
+        });
+
+        expect(socketFailureReasonOf(unreadable)).toBe('foreign');
+    });
+
+    /** The parsers of Node and of undici keep what they could not read as `data` too. */
+    it.each([
+        ['what a server said', { data: 'no' }, true],
+        ['what a server said with a code of its own', { data: 'no', code: 'ERR_DENIED' }, true],
+        ['bytes Node could not read', { data: 'SSH', code: 'HPE_INVALID_CONSTANT' }, false],
+        ['bytes undici could not read', { data: 'SSH', name: 'HTTPParserError' }, false],
+    ])('tells %s by whether it is a refusal', (_what, raised, refusal) => {
+        expect(isRefusal(raised)).toBe(refusal);
     });
 });

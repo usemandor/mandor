@@ -72,6 +72,11 @@ export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
         headerCame('set-cookie'),
     ),
     row(`${REQUEST}.schema`, { note: 'graphqlSchemaDropped' }),
+    ...['authority', 'connectTimeoutMs', 'deadlineMs', 'includeDefaults', 'keepaliveMs'].map(
+        (key) => row(`${REQUEST}.grpc.${key}`, { note: 'settingsDropped' }),
+    ),
+    row(`${REQUEST}.grpc.definition`, { note: 'protoDropped' }),
+    row('grpcDefinitions', { note: 'protoDropped' }),
     row(`${REQUEST}.graphql.operationName`, { note: 'operationNameDropped' }),
     row(`${REQUEST}.examples`, { note: 'examplesDropped' }),
     row(`${REQUEST}.examples[].headers[].description`, { note: 'exampleDetailsDropped' }),
@@ -115,6 +120,12 @@ export const BRUNO_ASYNC_LOSSES: readonly LossRow[] = [
     ]),
     row('connections[]', { note: 'noSocketio' }, wentWith('transport', 'socketio')),
     row('connections[]', { note: 'noGraphqlSockets' }, wentWith('transport', 'graphql')),
+    row('connections[]', { note: 'noEventStreams' }, wentWith('transport', 'sse')),
+    row('connections[]', { note: 'noMqtt' }, wentWith('transport', 'mqtt')),
+    row('connections[]', { note: 'noStomp' }, wentWith('transport', 'stomp')),
+    row('connections[]', { note: 'noGrpcConnections' }, wentWith('transport', 'grpc')),
+    // A definition of Realtime is the one a gRPC connection calls through: it leaves with none.
+    row('grpcDefinitions', { note: 'noGrpcConnections' }),
     row('connections[].auth', { note: 'authMovedDown' }),
     row('connections[].auth.in', { note: 'authDetailsDropped' }),
     row('connections[].auth.name', { note: 'authDetailsDropped' }),
@@ -139,6 +150,7 @@ export const BRUNO_ASYNC_LOSSES: readonly LossRow[] = [
         wentWith('kind', 'message'),
     ),
     row('collections[].…items[]', { note: 'noSocketio' }, wentWith('kind', 'socketio')),
+    row('collections[].…items[]', { note: 'noMqtt' }, wentWith('kind', 'mqtt')),
     row(
         'collections[].…items[+]',
         { note: 'messagesInConnectionOfName' },

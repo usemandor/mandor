@@ -165,8 +165,10 @@ describe('workspaceJsonSchema', () => {
         const definitions = objectAt(workspaceJsonSchema(), 'definitions');
         const [sync, async] = branches().map((branch) => kindsUnder(branch, definitions));
 
-        expect(new Set(sync)).toEqual(new Set(['request', 'graphql']));
-        expect(new Set(async)).toEqual(new Set(['message', 'socketio', 'operation']));
+        expect(new Set(sync)).toEqual(new Set(['request', 'graphql', 'grpc']));
+        expect(new Set(async)).toEqual(
+            new Set(['message', 'socketio', 'operation', 'mqtt', 'stomp', 'grpc-message']),
+        );
     });
 
     it('lists the connections in the branch of Realtime alone', () => {

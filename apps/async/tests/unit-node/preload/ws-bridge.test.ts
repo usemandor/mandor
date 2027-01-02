@@ -25,6 +25,7 @@ describe('the ws bridge of the preload', () => {
             itemPath: null,
         });
         await bridge.close({ connectionId: 'echo' });
+        await bridge.checkLines();
 
         expect(ipc.calls).toEqual([
             [
@@ -48,6 +49,7 @@ describe('the ws bridge of the preload', () => {
                 },
             ],
             [CHANNELS.wsClose, { connectionId: 'echo' }],
+            [CHANNELS.wsCheckLines, {}],
         ]);
     });
 
@@ -81,6 +83,54 @@ describe('the ws bridge of the preload', () => {
             CHANNELS.wsGraphqlIntrospect,
         ]);
         expect(ipc.calls[2]?.[1]).toEqual(asked);
+    });
+
+    it('asks the contract and drives the calls of a gRPC connection, each on its channel', async () => {
+        const ipc = spyBridgeIpc();
+        const bridge = createWsBridge(bridgeKitOf(ipc));
+        const call = { connectionId: 'pay', callId: '6a1f8c2e-1111-4222-8333-944455566677' };
+        const sent = { ...call, workspaceId: 'ws', origin: null, itemPath: null, message: '{}' };
+
+        await bridge.grpcContract({ connectionId: 'pay', workspaceId: 'ws' });
+        await bridge.callStart({ ...sent, method: 't.Echo/Chat' });
+        await bridge.callSend(sent);
+        await bridge.callEnd(call);
+        await bridge.callCancel(call);
+
+        expect(ipc.calls.map(([channel]) => channel)).toEqual([
+            CHANNELS.wsGrpcContract,
+            CHANNELS.wsCallStart,
+            CHANNELS.wsCallSend,
+            CHANNELS.wsCallEnd,
+            CHANNELS.wsCallCancel,
+        ]);
+    });
+
+    it('asks and ends a subscription through their own channels', async () => {
+        const ipc = spyBridgeIpc();
+        const bridge = createWsBridge(bridgeKitOf(ipc));
+        const named = { connectionId: 'broker', workspaceId: 'ws' };
+
+        await bridge.subscribe({ ...named, subscription: { destination: 'a/#', enabled: true } });
+        await bridge.unsubscribe({ ...named, destination: 'a/#' });
+
+        expect(ipc.calls.map(([channel]) => channel)).toEqual([
+            CHANNELS.wsSubscribe,
+            CHANNELS.wsUnsubscribe,
+        ]);
+    });
+
+    it('answers for a received message through its own channel', async () => {
+        const ipc = spyBridgeIpc();
+
+        await createWsBridge(bridgeKitOf(ipc)).acknowledge({
+            connectionId: 'broker',
+            messageId: 'm-1',
+        });
+
+        expect(ipc.calls).toEqual([
+            [CHANNELS.wsAcknowledge, { connectionId: 'broker', messageId: 'm-1' }],
+        ]);
     });
 
     it('delivers a state push and stops at the unsubscribe', () => {

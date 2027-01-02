@@ -46,8 +46,7 @@ describe('taking a connection to the address written now', () => {
         await reconnectConnection(fakeConnection('alpha', 'Gateway'), SCOPE);
 
         expect(open).not.toHaveBeenCalled();
-        expect(connectionsStore.getState().faults['alpha']).toMatchObject({
-            code: 'ws-connection-lost',
-        });
+        expect(connectionsStore.getState().failure?.fault.code).toBe('ws-connection-lost');
+        expect(connectionsStore.getState().faults['alpha']).toBeUndefined();
     });
 });

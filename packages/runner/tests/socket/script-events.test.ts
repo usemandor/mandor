@@ -58,6 +58,38 @@ describe('the scripts that run while a socket lives', () => {
         events.dispose();
     });
 
+    /** The close of a wait sits among what arrived, and a script would read it as a message. */
+    it('hand onMessage only what the server sent, and not a wait that closed without answer', async () => {
+        const { events, sent } = eventsOf();
+
+        await events.settled('echo');
+        events.arrived('echo', [
+            { ...RECORD, data: '', replyTo: 'ack-1', timedOut: true },
+            { ...RECORD, data: '', replyTo: 'ack-2', lost: true },
+            { ...RECORD, data: 'a' },
+        ]);
+        await events.settled('echo');
+
+        expect(sent).toEqual(['re:a']);
+        events.dispose();
+    });
+
+    it('hand onMessage the messages of a gRPC call, not its metadata or its end', async () => {
+        const { events, sent } = eventsOf();
+        const call = { callId: 'c', method: 't.Echo/Unary' };
+
+        await events.settled('echo');
+        events.arrived('echo', [
+            { ...RECORD, data: '[]', grpc: { ...call, frame: 'metadata' } },
+            { ...RECORD, data: 'a', grpc: { ...call, frame: 'message' } },
+            { ...RECORD, data: '', grpc: { ...call, frame: 'end' } },
+        ]);
+        await events.settled('echo');
+
+        expect(sent).toEqual(['re:a']);
+        events.dispose();
+    });
+
     it('runs nothing for a socket that opened with no script, or with them off', async () => {
         const off = { source: 'mandor.socket.send("x");', enabled: false };
         const { events, sent, said } = eventsOf({

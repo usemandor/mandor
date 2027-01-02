@@ -20,6 +20,7 @@ const NAMED: Record<ResourcePlace, boolean> = {
     folder: false,
     globals: false,
     'graphql-schema': true,
+    'grpc-definition': true,
     item: false,
     // Told apart before the plan, by what it says: the schemas that call it must follow.
     model: false,

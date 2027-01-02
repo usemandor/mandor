@@ -37,5 +37,11 @@
     "subscription": "subscription",
     "text": "텍스트",
     "variables": "변수",
-    "view": "보기"
+    "view": "보기",
+    "topic": "Topic",
+    "destination": "Destination",
+    "topicOf": "topic {{address}}",
+    "destinationOf": "destination {{address}}",
+    "method": "메서드",
+    "methodOf": "메서드 {{address}}"
 }

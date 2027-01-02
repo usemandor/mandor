@@ -1,16 +1,38 @@
 import { describe, expectTypeOf, it } from 'vitest';
 
+import type { MessageDelivery } from '../../src/client/message-delivery.js';
 import type {
+    AcknowledgeRequest,
     CloseConnectionRequest,
     OpenConnectionRequest,
     RetryNowConnectionRequest,
     SendConnectionRequest,
+    SubscribeRequest,
+    UnsubscribeRequest,
 } from '../../src/manager/connection-requests.js';
+import type { MqttSettings } from '../../src/mqtt/mqtt-settings.js';
 import type { SocketTransport } from '../../src/url/assert-socket-url.js';
 
 describe('the requests the connection manager accepts', () => {
-    it('holds three transports, and only those', () => {
-        expectTypeOf<SocketTransport>().toEqualTypeOf<'websocket' | 'socketio' | 'graphql'>();
+    it('holds seven transports, and only those', () => {
+        expectTypeOf<SocketTransport>().toEqualTypeOf<
+            'websocket' | 'socketio' | 'graphql' | 'sse' | 'mqtt' | 'stomp' | 'grpc'
+        >();
+    });
+
+    it('lets an mqtt opening carry its settings and an emission say how it is delivered', () => {
+        expectTypeOf<OpenConnectionRequest['mqtt']>().toEqualTypeOf<MqttSettings | undefined>();
+        expectTypeOf<SendConnectionRequest['delivery']>().toEqualTypeOf<
+            MessageDelivery | undefined
+        >();
+    });
+
+    it('names the connection and the destination of a subscription', () => {
+        expectTypeOf<SubscribeRequest>().toExtend<{ connectionId: string; destination: string }>();
+        expectTypeOf<UnsubscribeRequest>().toEqualTypeOf<{
+            connectionId: string;
+            destination: string;
+        }>();
     });
 
     it('needs an id, a transport and an address to open a connection', () => {
@@ -47,5 +69,12 @@ describe('the requests the connection manager accepts', () => {
     it('names only the connection to close it or to retry it now', () => {
         expectTypeOf<CloseConnectionRequest>().toEqualTypeOf<{ connectionId: string }>();
         expectTypeOf<RetryNowConnectionRequest>().toEqualTypeOf<{ connectionId: string }>();
+    });
+
+    it('needs only the message id to answer it', () => {
+        expectTypeOf<{
+            connectionId: string;
+            messageId: string;
+        }>().toExtend<AcknowledgeRequest>();
     });
 });

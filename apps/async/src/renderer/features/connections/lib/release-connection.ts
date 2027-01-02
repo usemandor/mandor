@@ -1,15 +1,14 @@
+import { releaseGrpcContracts } from '@mandor/grpc-editor';
 import type { Connection, ResourceUri } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 
 import { activityStore } from '../../../activity/activity-store.js';
-import {
-    composerEventsStore,
-    socketIoComposerStore,
-} from '../../../events/composer-events-store.js';
+import { MESSAGE_STORES } from '../../../events/composer-events-store.js';
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { liveOperationsStore } from '../../../operation-composer/live-operations-store.js';
 import { operationComposerStore } from '../../../operation-composer/operation-composer-store.js';
 import { connectionsStore } from '../connections-store.js';
+import { liveBrokerStore } from '../live-broker-store.js';
 
 /**
  * What the connection stops holding when its view closes: the socket, and the buffer of what
@@ -25,11 +24,34 @@ import { connectionsStore } from '../connections-store.js';
 export function releaseConnection(connectionId: string, resource: ResourceUri): void {
     fireAndForget(asyncBridge.ws.close({ connectionId }));
     activityStore.getState().clearActivity(resource);
-    composerEventsStore.getState().clear(connectionId);
-    socketIoComposerStore.getState().clear(connectionId);
+
+    for (const store of MESSAGE_STORES) {
+        store.getState().clear(connectionId);
+    }
+
     operationComposerStore.getState().clear(connectionId);
     liveOperationsStore.getState().clear(connectionId);
+    releaseGrpcContracts((holder) => holder !== connectionId);
     connectionsStore.getState().setRevivable(connectionId, false);
+}
+
+function hangUp(connectionId: string, recorded: boolean): void {
+    if (recorded) {
+        fireAndForget(asyncBridge.record.stop({ connectionId }));
+    }
+
+    fireAndForget(asyncBridge.ws.close({ connectionId }));
+}
+
+/**
+ * A connection whose file somebody else deleted: its tab has nothing left to send or to close it
+ * with, so what is live of it ends here. What came through it stays until the tab is closed.
+ */
+export function releaseDeleted(connectionId: string): void {
+    const { recordings, setRevivable } = connectionsStore.getState();
+
+    setRevivable(connectionId, false);
+    hangUp(connectionId, recordings[connectionId]?.active === true);
 }
 
 /**
@@ -46,12 +68,9 @@ export function releaseNamesakes(workspaceId: string, listed: readonly Connectio
     for (const { id: connectionId } of taken) {
         releaseSocket(connectionId);
         liveOperationsStore.getState().clear(connectionId);
+        liveBrokerStore.getState().forget(connectionId);
 
-        if (recordings[connectionId]?.active === true) {
-            fireAndForget(asyncBridge.record.stop({ connectionId }));
-        }
-
-        fireAndForget(asyncBridge.ws.close({ connectionId }));
+        hangUp(connectionId, recordings[connectionId]?.active === true);
     }
 
     setHomes(workspaceId, listed);

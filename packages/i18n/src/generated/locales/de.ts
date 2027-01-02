@@ -18,6 +18,7 @@ import deErrors from '../../lang/de/errors.json?raw';
 import deExport from '../../lang/de/export.json?raw';
 import deFaults from '../../lang/de/faults.json?raw';
 import deGraphql from '../../lang/de/graphql.json?raw';
+import deGrpc from '../../lang/de/grpc.json?raw';
 import deHistory from '../../lang/de/history.json?raw';
 import deImport from '../../lang/de/import.json?raw';
 import deMenu from '../../lang/de/menu.json?raw';
@@ -54,6 +55,7 @@ export function readMessages(): object {
         export: JSON.parse(deExport) as object,
         faults: JSON.parse(deFaults) as object,
         graphql: JSON.parse(deGraphql) as object,
+        grpc: JSON.parse(deGrpc) as object,
         history: JSON.parse(deHistory) as object,
         import: JSON.parse(deImport) as object,
         menu: JSON.parse(deMenu) as object,

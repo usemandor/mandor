@@ -1,6 +1,6 @@
 <!--
 title: WebSocket 与 Socket.IO 客户端：连接 · Mandor
-description: 连接 WebSocket、Socket.IO 和基于 WebSocket 的 GraphQL，设置认证和 headers，并让连接保持活跃、自动重连。
+description: 连接 WebSocket、Socket.IO、MQTT、STOMP、gRPC、基于 WebSocket 的 GraphQL 和 Server-Sent Events，设置认证和 headers，并让连接保持活跃、自动重连。
 -->
 <h1>连接</h1>
 <p class="lead">
@@ -13,11 +13,15 @@ description: 连接 WebSocket、Socket.IO 和基于 WebSocket 的 GraphQL，设�
         在<strong>连接</strong>旁选择<strong>新建连接</strong>：<strong>WebSocket</strong>、<strong
             >Socket.IO</strong
         >
-        或 <strong>GraphQL</strong>。
+        、<strong>GraphQL</strong>、<strong>MQTT</strong>、<strong>STOMP</strong>、<strong
+            >gRPC</strong
+        >
+        或 <strong>Server-Sent Events</strong>。
     </li>
     <li>
-        填写 URL：<code>ws://</code> 或 <code>wss://</code>；Socket.IO 使用 <code>http://</code> 或
-        <code>https://</code>。可以使用 <code>{{variables}}</code>。
+        填写 URL：<code>ws://</code> 或 <code>wss://</code>；Socket.IO 和 Server-Sent Events 使用
+        <code>http://</code> 或 <code>https://</code>。可以使用 <code>{{variables}}</code>。 gRPC
+        使用 <code>grpc://</code> 或 <code>grpcs://</code>，后接主机和端口。
     </li>
     <li>点击<strong>连接</strong>。</li>
 </ol>
@@ -66,6 +70,55 @@ description: 连接 WebSocket、Socket.IO 和基于 WebSocket 的 GraphQL，设�
     >
     需要连接处于活动状态。无法解析的 query 不会发送，因为服务器会因此关闭 socket。
 </p>
+<h3 id="sse">Server-Sent Events</h3>
+<p>
+    这种连接只接收：没有要发送的内容，活动记录占满整个宽度。当服务器给事件命名时，事件行以名称开头，详情还会显示它的
+    <code>id</code
+    >；搜索两者都能找到。<strong>设置</strong>里可以调整单个事件的最大大小和证书校验。<code
+        >onMessage</code
+    >
+    脚本会拿到名称和 <code>id</code>。
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    地址为 <code>mqtt://</code>、<code>mqtts://</code>、<code>ws://</code> 或
+    <code>wss://</code>。默认使用 MQTT 5，可在<strong>设置</strong>中改为
+    3.1.1。<strong>订阅</strong>（topic
+    过滤器、QoS、可选颜色）也在那里：已启用的会在连接时请求，点击活动上方的过滤器只显示它的消息。client
+    id、clean start、会话过期时间、keepalive、last will 和证书也在其中设置。
+</p>
+<p>
+    已发送消息所在的行会显示 broker 确认了什么，<strong>清除保留消息</strong> 可删除它为某个 topic
+    保留的消息。只有连接意外断开时才会发布 last
+    will：主动断开会先道别。密码被拒绝或会话被其他客户端接管时不会重试，该行会说明原因。
+</p>
+<h3 id="stomp">STOMP</h3>
+<p>
+    地址为 <code>stomp://</code>、<code>stomps://</code>、<code>ws://</code> 或
+    <code>wss://</code>。版本默认协商，可在<strong>设置</strong>中固定为 1.2、1.1 或 1.0。virtual
+    host、heartbeat、证书和<strong>订阅</strong>（destination、ack、headers、可选颜色）也在那里。用户名和密码填在
+    <strong>Auth</strong> 中。服务器从 <code>CONNECT</code> 帧读取的令牌（例如 Spring 的 JWT）填在
+    <strong>Headers</strong> 中。像 Spring 那样使用 SockJS 时，WebSocket URL 以
+    <code>/websocket</code> 结尾。
+</p>
+<p>
+    只有收到对应的 <code>RECEIPT</code>，已发送消息所在的行才会显示 <q>broker 已确认</q>。ack 为
+    <code>client</code> 或
+    <code>client-individual</code>
+    时，只要订阅仍然有效，每条收到的消息都可以<strong>确认</strong>或<strong>拒绝</strong>。broker
+    的 <code>ERROR</code> 会连同其消息和正文一起显示，并按 STOMP 的规定关闭连接。
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    <code>grpcs://</code> 使用 TLS，<code>grpc://</code>
+    不使用。<strong>连接</strong>会打开通道，打不开时说明原因。<strong>元数据</strong>中填写的内容随每次调用发送，authority、截止时间、Keepalive、证书校验和接收上限在<strong>设置</strong>中。
+</p>
+<p>
+    每条消息指明它的方法，方法取自 <code>.proto</code> 文件组成的定义或服务器反射，<a
+        href="{{docs}}request/grpc.html#contract"
+        >与 Request 相同</a
+    >。<strong>开始调用</strong>在一次新调用中发送它；客户端流和双向流中，之后的每次发送都走同一次调用，<strong>结束发送</strong>关闭你这一端，<strong>取消调用</strong>结束调用。活动中显示每个响应以及调用如何结束：代码、名称、服务器的说明和由谁设定。因连接断开而中断的调用记为丢失，绝不重发。
+</p>
 
 <h2 id="auth">认证与设置</h2>
 <p>
@@ -79,7 +132,13 @@ description: 连接 WebSocket、Socket.IO 和基于 WebSocket 的 GraphQL，设�
 <p>
     Mandor 默认自动重连，最多尝试 5 次，先等待 500 ms，之后逐次加倍，上限 8
     s；连接恢复后订阅重新开始，但断开时尚在进行中的查询或变更会报告为丢失，绝不重复发送。WebSocket
-    和 GraphQL 每 30 s 发送一次 ping，10 s 内未收到 pong 即断开连接。
+    和 GraphQL 每 30 s 发送一次 ping，10 s 内未收到 pong 即断开连接。 Server-Sent Events
+    重连时会发送 <code>Last-Event-ID</code>，活动行会说明从哪个事件之后继续，服务器的
+    <code>retry:</code> 是最短等待时间。它不发 ping，而是每 30 秒探测一次线路，安静的 stream
+    会保持打开。
+</p>
+<p>
+    每次尝试都像第一次一样建立连接：重新读取变量、认证、代理和证书，续期过期的令牌，并再次运行<code>onBeforeConnect</code>，依据的是你连接时的内容。任何尝试都不会打开浏览器：如果令牌需要登录，该次尝试失败并说明原因。
 </p>
 
 <h2 id="next">下一步</h2>

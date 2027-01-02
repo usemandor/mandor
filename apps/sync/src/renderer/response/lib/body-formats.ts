@@ -14,6 +14,7 @@ export type BodyFormat = (typeof BYTE_FORMATS)[number] | (typeof TEXT_FORMATS)[n
 /** What a body opens on: its own language, its text when it has none, its bytes when not text. */
 const DEFAULT_FORMAT_OF_KIND: Readonly<Record<BodyKind, BodyFormat>> = {
     binary: 'hex',
+    events: 'raw',
     html: 'html',
     image: 'hex',
     javascript: 'javascript',
@@ -28,12 +29,13 @@ export function defaultFormatOf(kind: BodyKind): BodyFormat {
 }
 
 /**
- * Whether a body can be shown as a browser would draw it: an image, a page, and a JSON document
- * as a table to walk. A table needs all of the document parsed, so past the size the viewer lays
+ * Whether a body can be shown as a browser would draw it: an image, a page, a stream of events
+ * as a list and a JSON document as a table to walk. A table needs all of the document parsed, so past the size the viewer lays
  * out there is none.
  */
 const PREVIEW_OF_KIND: Readonly<Record<BodyKind, (laidOut: boolean) => boolean>> = {
     binary: () => false,
+    events: () => true,
     html: () => true,
     image: () => true,
     javascript: () => false,
@@ -47,9 +49,22 @@ export function previewableOf(kind: BodyKind, laidOut: boolean): boolean {
     return PREVIEW_OF_KIND[kind](laidOut);
 }
 
-/** An image opens drawn: its bytes are what nobody wants to read first. */
-export function previewsFirst(kind: BodyKind): boolean {
-    return kind === 'image';
+/**
+ * The kinds that open drawn. An image, because its bytes are what nobody wants to read first; a
+ * list of events while it is small enough to read whole, which drawing it takes.
+ */
+const OPENS_DRAWN: Partial<Record<BodyKind, (laidOut: boolean) => boolean>> = {
+    events: (laidOut) => laidOut,
+    image: () => true,
+};
+
+export function previewsFirst(kind: BodyKind, laidOut: boolean): boolean {
+    return OPENS_DRAWN[kind]?.(laidOut) ?? false;
+}
+
+/** Whether a format is read in lines, which may wrap: the dump has rows of its own. */
+export function hasLines(format: BodyFormat): boolean {
+    return format !== 'hex';
 }
 
 const LANGUAGE_OF_FORMAT: Readonly<Record<BodyFormat, EditorLanguage>> = {

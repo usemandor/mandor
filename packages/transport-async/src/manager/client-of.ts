@@ -1,19 +1,47 @@
 import type { AsyncClient, AsyncClientEvents } from '../client/async-client.js';
 import type { WsClientOptions } from '../client/dial-options-of.js';
 import { GraphqlClient, type GraphqlClientOptions } from '../graphql/graphql-client.js';
+import { GrpcClient } from '../grpc/grpc-client.js';
 import { SocketIoClient, type SocketIoClientOptions } from '../client/socketio-client.js';
 import { WsClient } from '../client/ws-client.js';
+import { MqttClient } from '../mqtt/mqtt-client.js';
+import { SseClient } from '../sse/sse-client.js';
+import { StompClient } from '../stomp/stomp-client.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
 import type { OpenConnectionRequest } from './connection-requests.js';
 
-type ClientFactory = (request: OpenConnectionRequest, events: AsyncClientEvents) => AsyncClient;
+type ClientFactory = (
+    request: OpenConnectionRequest,
+    events: AsyncClientEvents,
+    previous?: AsyncClient,
+) => AsyncClient;
 
 /** The client each transport dials with, keyed by the transport that owns it. */
 const CLIENTS: Record<SocketTransport, ClientFactory> = {
     socketio: (request, events) =>
         new SocketIoClient(request.url, events, socketIoOptionsOf(request)),
     websocket: (request, events) => new WsClient(request.url, events, toClientOptions(request)),
+    sse: (request, events, previous) =>
+        new SseClient(request.url, events, toClientOptions(request), previous?.resumption),
+    stomp: (request, events) =>
+        new StompClient(request.url, events, {
+            ...toClientOptions(request),
+            greeting: request.stomp,
+            answerTimeoutMs: request.ackTimeoutMs,
+        }),
     graphql: (request, events) => new GraphqlClient(request.url, events, graphqlOptionsOf(request)),
+    grpc: (request, events) =>
+        new GrpcClient(request.url, events, {
+            ...toClientOptions(request),
+            settings: request.grpc,
+        }),
+    mqtt: (request, events, previous) =>
+        new MqttClient(request.url, events, {
+            ...toClientOptions(request),
+            mqtt: request.mqtt,
+            answerTimeoutMs: request.ackTimeoutMs,
+            memory: previous?.memory,
+        }),
 };
 
 /** The options a GraphQL client dials with: those of a websocket, and how it greets. */
@@ -64,7 +92,14 @@ function toClientOptions(request: OpenConnectionRequest): WsClientOptions {
     };
 }
 
-/** The client the transport of the request dials with, reporting to `events`. */
-export function clientOf(request: OpenConnectionRequest, events: AsyncClientEvents): AsyncClient {
-    return CLIENTS[request.transport](request, events);
+/**
+ * The client the transport of the request dials with, reporting to `events`. One that replaces a
+ * lost one takes up what its protocol lets it.
+ */
+export function clientOf(
+    request: OpenConnectionRequest,
+    events: AsyncClientEvents,
+    previous?: AsyncClient,
+): AsyncClient {
+    return CLIENTS[request.transport](request, events, previous);
 }

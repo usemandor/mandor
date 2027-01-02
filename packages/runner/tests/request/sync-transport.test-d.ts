@@ -1,8 +1,10 @@
 import {
+    assertUsableTls,
     cutResponseOf,
     headersOnWire,
     sendReasonOf,
     sendRequest,
+    tlsOptionsOf,
     withCookieHeader,
 } from '@mandor/transport-sync';
 import { expectTypeOf } from 'vitest';
@@ -16,4 +18,6 @@ expectTypeOf({
     headersOnWire,
     sendReasonOf,
     cutResponseOf,
+    assertUsableTls,
+    tlsOptionsOf,
 }).toEqualTypeOf<SyncTransport>();

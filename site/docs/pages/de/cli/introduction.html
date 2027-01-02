@@ -40,7 +40,11 @@ mandor tool list_items '{"workspace":"Payments"}'</code></pre>
 <ul>
     <li>
         <strong>send</strong> nimmt eine URL oder einen ganzen curl-Befehl; <code>--save</code> legt
-        ihn in einer Sammlung ab, und <code>--workspace</code> gibt ihm Variablen.
+        ihn in einer Sammlung ab, und <code>--workspace</code> gibt ihm Variablen. Eine Antwort vom
+        Typ <code>text/event-stream</code> wird beim Eintreffen ausgegeben; <kbd>Ctrl</kbd>+<kbd
+            >C</kbd
+        >
+        stoppt sie.
     </li>
     <li>
         <strong>curl</strong> gibt aus, was beim Senden hinausginge, und lässt Secrets als

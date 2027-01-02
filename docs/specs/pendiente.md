@@ -92,7 +92,6 @@ Paridad, no diferencia. Entra cuando un usuario lo pida.
 | Hueco                                       | App      | Nota                                                                                                                                                                       |
 | ------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Runner de colección en la ventana           | Request  | `@mandor/runner` ya corre colecciones para la CLI; falta la superficie en la app                                                                                           |
-| SSE                                         | Realtime | Yaak y Hoppscotch lo tienen. `undici` ya está                                                                                                                              |
 | Snippets de conexión                        | Realtime | Request genera código; Realtime no (wscat, cliente JS, Python)                                                                                                             |
 | `mandor import --check`                     | CLI      | `export --check` falla en CI si el contrato quedó atrás; falta el inverso: que `import --dry-run` salga 1 si traería algo                                                  |
 | Exportar HAR                                | Request  | HAR entra y no sale; el historial ya tiene los datos                                                                                                                       |
@@ -107,8 +106,6 @@ Cada uno entra solo cuando cumple su criterio.
 | Idea                 | Entra cuando                                                                         |
 | -------------------- | ------------------------------------------------------------------------------------ |
 | Temas de interfaz    | Uso diario de las dos apps. Uno por PR sobre los tokens de `packages/ui/src/styles/` |
-| gRPC                 | El puerto de transporte aguantó dos añadidos. Entra en Realtime                      |
-| MQTT, STOMP          | Igual. Uno por PR                                                                    |
 | Importar un `.env`   | Se decide dónde vive su vista previa; el alcance está debajo                         |
 | Plugins de terceros  | Existe una segunda implementación real de un transporte                              |
 | Colaboración en vivo | Nunca mientras el trinquete siga en pie                                              |

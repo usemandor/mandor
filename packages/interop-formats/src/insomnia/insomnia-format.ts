@@ -5,7 +5,7 @@ import { looksLikeInsomniaFiles } from './document/sniff-insomnia.js';
 /**
  * Insomnia as the app lists it. It reads the collections of v4 (JSON or YAML) and v5 (YAML) and
  * writes v5, a file per collection with the environments of the workspace inside it, and the
- * WebSocket connections in the first. The codec
+ * WebSocket and Server-Sent Events connections in the first. The codec
  * loads when an import or an export asks for it, never at startup, and never inside the renderer.
  */
 export const insomniaFormat: InteropFormat = {
@@ -19,6 +19,12 @@ export const insomniaFormat: InteropFormat = {
     unwritten: {
         doc: 'noWorkspaceNotes',
         graphql: 'noGraphqlSockets',
+        grpcConnection: 'noGrpcConnections',
+        grpcMessage: 'noGrpcConnections',
+        mqtt: 'noMqtt',
+        mqttMessage: 'noMqtt',
+        stomp: 'noStomp',
+        stompMessage: 'noStomp',
         message: 'noWebsocketMessages',
         operation: 'noGraphqlOperations',
         socketio: 'socketioOwnKind',
@@ -45,6 +51,13 @@ export const insomniaFormat: InteropFormat = {
             tags: 'tagsDropped',
             examples: 'examplesDropped',
             schemas: 'schemasDropped',
+            grpc: {
+                definition: 'protoDropped',
+                settings: 'settingsDropped',
+                examples: 'examplesDropped',
+                auth: 'authNotWritten',
+                scripts: 'scriptsNotCarried',
+            },
             settingsKept: ['followRedirects', 'useCookieJar', 'encodeUrl'],
             lost: {
                 authPlace: 'authDetailsDropped',

@@ -223,6 +223,15 @@ describe('the hiding inside recorded bytes', () => {
         });
     });
 
+    it('hides a value inside the correlation data of an MQTT message', () => {
+        const properties = { correlationData: base64('k-tok_abcdefgh'), contentType: 'x' };
+
+        expect(redactMessage({ data: '', properties })).toEqual({
+            data: '',
+            properties: { correlationData: base64(`k-${REDACTED}`), contentType: 'x' },
+        });
+    });
+
     it('leaves a binary record that holds no value as it came', () => {
         const record = { binary: true, data: base64('plain bytes') };
 

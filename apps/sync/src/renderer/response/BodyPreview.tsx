@@ -1,6 +1,7 @@
 import { useMessages } from '@mandor/i18n';
 import type { ComponentType } from 'react';
 
+import { EventsPreview } from './EventsPreview.js';
 import { JsonPreview } from './JsonPreview.js';
 import type { BodyContent } from './lib/body-content.js';
 import type { BodyKind } from './lib/body-views.js';
@@ -9,12 +10,13 @@ type BodyPreviewProps = {
     content: BodyContent;
 };
 
-/** How a browser would draw a body: as an image, as a page, or, for JSON, as a table to walk. */
-type PreviewShape = 'image' | 'page' | 'table';
+/** How a body is drawn: as an image, as a page, its events as a list, or JSON as a table. */
+type PreviewShape = 'image' | 'list' | 'page' | 'table';
 
-/** Only images, pages and JSON offer a preview; the rest would show as a page shows plain text. */
+/** Only images, pages, events and JSON offer a preview; the rest would show as a page shows plain text. */
 const SHAPE_OF_KIND: Readonly<Record<BodyKind, PreviewShape>> = {
     binary: 'page',
+    events: 'list',
     html: 'page',
     image: 'image',
     javascript: 'page',
@@ -86,6 +88,7 @@ function BodyTable({ content }: BodyPreviewProps) {
 
 const SHAPES: Readonly<Record<PreviewShape, ComponentType<BodyPreviewProps>>> = {
     image: BodyImage,
+    list: EventsPreview,
     page: BodyPage,
     table: BodyTable,
 };

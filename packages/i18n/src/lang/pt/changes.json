@@ -99,6 +99,8 @@
         "globals_other": "globais",
         "schema_one": "{{count, number}} schema",
         "schema_other": "{{count, number}} schemas",
+        "definition_one": "{{count, number}} definição gRPC",
+        "definition_other": "{{count, number}} definições gRPC",
         "order_one": "ordem",
         "order_other": "ordem",
         "file_one": "{{count, number}} arquivo",
@@ -120,6 +122,7 @@
         "doc": "documento",
         "globals": "globais",
         "schema": "schema",
+        "definition": "definição gRPC",
         "order": "ordem",
         "file": "arquivo",
         "thing": "item"

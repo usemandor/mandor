@@ -18,10 +18,17 @@ describe('brunoFormat', () => {
     it('says what a Bruno collection has no place for', () => {
         expect(Object.keys(brunoFormat.unwritten).sort()).toEqual([
             'doc',
+            'eventStream',
             'graphql',
+            'grpcConnection',
+            'grpcMessage',
+            'mqtt',
+            'mqttMessage',
             'operation',
             'socketio',
             'socketioMessage',
+            'stomp',
+            'stompMessage',
         ]);
     });
 

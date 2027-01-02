@@ -25,6 +25,7 @@ export function operationsDouble(): OperationsDouble {
             onState: () => undefined,
             onMessage: () => undefined,
             onSent: () => undefined,
+            onNotice: () => undefined,
             onClosed: () => undefined,
             onActivity: (_connectionId, records) => {
                 recorded.push(...records);

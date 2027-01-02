@@ -31,12 +31,14 @@ function changed(change: Partial<Connection>): Connection {
 
 describe('what a socket was dialed with', () => {
     it('keeps the templates as written, never what they resolve to', () => {
-        expect(dialOf(BASE)).toEqual({
+        const { options, ...target } = dialOf(BASE);
+
+        expect(JSON.parse(options)).toMatchObject({ websocket: { subprotocols: [] } });
+        expect(target).toEqual({
             auth: '{"socketio":{"token":"{{token}}"}}',
             environmentId: BASE.environmentId,
             headers: '[]',
             namespace: '/chat',
-            options: '{"graphql":{},"socketio":{}}',
             params: '[{"enabled":true,"key":"token","value":"{{token}}"}]',
             path: '/socket.io',
             transport: BASE.transport,
@@ -78,6 +80,13 @@ describe('what a socket was dialed with', () => {
         expect(elsewhere(other)?.changes).toEqual(['address']);
     });
 
+    it('takes an address with no scheme for the one it is dialed with', () => {
+        const typed = changed({ transport: 'websocket', url: 'other.test/socket' });
+        const whole = changed({ transport: 'websocket', url: 'ws://other.test/socket' });
+
+        expect(elsewhereOf(dialOf(typed), whole, whole.environmentId)).toBeUndefined();
+    });
+
     it('keeps the address it was dialed at, as the template was written', () => {
         expect(elsewhere(changed({ url: 'wss://other.test/socket' }))?.url).toBe(
             'wss://{{host}}/socket',
@@ -107,6 +116,16 @@ describe('what a socket was dialed with', () => {
             changed({ socketio: { ...BASE.socketio, version: 'v2' } }),
             'options',
         ],
+        ['the gRPC authority', changed({ grpc: { authority: 'api.test' } }), 'options'],
+        ['the gRPC keepalive', changed({ grpc: { keepaliveMs: 10_000 } }), 'options'],
+        ['the gRPC deadline', changed({ grpc: { deadlineMs: 500 } }), 'options'],
+        ['the gRPC defaults', changed({ grpc: { includeDefaults: false } }), 'options'],
+        ['the gRPC message limit', changed({ grpc: { maximumMessageSizeKiB: 64 } }), 'options'],
+        ['the gRPC certificate check', changed({ grpc: { verifyCertificate: false } }), 'options'],
+        ['the certificate check', changed({ websocket: { verifyCertificate: false } }), 'options'],
+        ['the SSE event limit', changed({ sse: { maximumMessageSizeKiB: 64 } }), 'options'],
+        ['the retries', changed({ retry: { enabled: false } }), 'options'],
+        ['the keepalive', changed({ keepalive: { enabled: false } }), 'options'],
         ['the subprotocols', changed({ websocket: { subprotocols: ['chat'] } }), 'options'],
     ])(
         'says the settings are another once %s changed, and not the address',
@@ -133,6 +152,9 @@ describe('what a socket was dialed with', () => {
             changed({ socketio: { ...BASE.socketio, auth: { token: '{{token}}' } } }),
             changed({ description: 'now with a note', name: 'Other name' }),
             changed({ graphql: { schema: 'saved' } }),
+            changed({ grpc: { definition: 'saved' } }),
+            changed({ socketio: { ...BASE.socketio, ackTimeoutMs: 9 } }),
+            changed({ stomp: { heartbeatInMs: 10_000 }, websocket: { verifyCertificate: true } }),
         ];
 
         expect(same.map((other) => elsewhere(other))).toEqual(same.map(() => undefined));
@@ -161,5 +183,11 @@ describe('what a socket was dialed with', () => {
         expect(elsewhereOf(dialed, BASE, 'prod')?.changes).toEqual(['address']);
         expect(elsewhereOf(dialed, BASE, null)?.changes).toEqual(['address']);
         expect(elsewhereOf(dialed, BASE, 'dev')).toBeUndefined();
+    });
+
+    it('says the options are others when a broker setting changed', () => {
+        const other = changed({ mqtt: { clientId: 'plant-1' } });
+
+        expect(elsewhere(other)?.changes).toEqual(['options']);
     });
 });

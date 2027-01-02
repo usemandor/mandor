@@ -38,12 +38,14 @@ export function serversOf(
         .map((server) => {
             const rawServer = rawNamed(raw, 'servers', server.id());
             const description = rawServer?.['description'];
+            const version = rawServer?.['protocolVersion'];
 
             return {
                 name: server.id(),
                 ...(typeof description === 'string' ? { description } : {}),
                 url: addressOf(server.url(), rawServer),
                 protocol: server.protocol(),
+                ...(typeof version === 'string' ? { protocolVersion: version } : {}),
                 security: securityNamesOf(rawServer?.['security'], schemes),
                 variables: readServerVariables(rawServer?.['variables']),
                 extras: rawServer === undefined ? {} : unknownKeys(rawServer, KNOWN),

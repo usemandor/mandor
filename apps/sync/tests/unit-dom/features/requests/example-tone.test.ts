@@ -13,10 +13,15 @@ describe('the colour of the code of an example', () => {
         expect(exampleTone('999')).toBe('text-text-error');
     });
 
+    it('reads the codes of gRPC, where zero is the success', () => {
+        expect(exampleTone('0')).toBe('text-text-success');
+        expect(exampleTone('5')).toBe('text-text-error');
+    });
+
     it('is the quiet one for a code that is not a number a status can be', () => {
         expect(exampleTone('default')).toBe('text-text-secondary');
         expect(exampleTone('2XX')).toBe('text-text-secondary');
-        expect(exampleTone('99')).toBe('text-text-secondary');
+        expect(exampleTone('1000')).toBe('text-text-secondary');
         expect(exampleTone(undefined)).toBe('text-text-secondary');
     });
 });

@@ -6,7 +6,7 @@
  */
 export const SOCKET_GUEST = String.raw`
 const MESSAGE = SNAPSHOT.message || { direction: 'incoming', binary: false };
-const MESSAGE_FIELDS = ['text', 'direction', 'binary', 'event'];
+const MESSAGE_FIELDS = ['text', 'direction', 'binary', 'event', 'eventId'];
 const messageApi = {};
 
 for (let index = 0; index < MESSAGE_FIELDS.length; index += 1) {

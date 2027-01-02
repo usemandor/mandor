@@ -4,32 +4,54 @@ import type {
     InsomniaDocument,
     InsomniaFolder,
     InsomniaNode,
+    InsomniaRequest,
     InsomniaWebSocket,
 } from '../document/insomnia-tree.js';
+import { isEventStream } from '../document/is-event-stream.js';
+import { eventStreamResourceOf } from './event-stream-connection.js';
+import { type IsConnection, isWebSocket } from './is-connection.js';
 import { websocketResourceOf } from './websocket-connection.js';
-
-function isSocket(node: InsomniaNode): node is InsomniaWebSocket {
-    return node.kind === 'websocket';
-}
 
 function isFolder(node: InsomniaNode): node is InsomniaFolder {
     return node.kind === 'folder';
 }
 
-/** The WebSocket requests at any depth: a connection hangs from the workspace, not from a folder. */
-function socketsIn(nodes: readonly InsomniaNode[]): InsomniaWebSocket[] {
-    const inside = nodes.filter(isFolder).flatMap((folder) => socketsIn(folder.children));
+/** The connections at any depth: one hangs from the workspace, not from a folder. */
+function connectionsIn(
+    nodes: readonly InsomniaNode[],
+    isConnection: IsConnection,
+): (InsomniaRequest | InsomniaWebSocket)[] {
+    const inside = nodes
+        .filter(isFolder)
+        .flatMap((folder) => connectionsIn(folder.children, isConnection));
 
-    return [...nodes.filter(isSocket), ...inside];
+    return [...nodes.filter(isConnection), ...inside];
+}
+
+function connectionResourceOf(
+    node: InsomniaRequest | InsomniaWebSocket,
+    sourceId: string,
+    route: string,
+): ImportResource {
+    // The only requests among the connections are the event streams.
+    return isEventStream(node)
+        ? eventStreamResourceOf(node, sourceId, route)
+        : websocketResourceOf(node, sourceId, route);
 }
 
 /**
- * One connection per WebSocket request of every collection of the import. Connections share one
+ * One connection per node of every collection of the import that is one. Connections share one
  * directory, so one id each, across the collections: two of the same name stay two.
  */
-export function connectionResourcesOf(documents: readonly InsomniaDocument[]): ImportResource[] {
+export function connectionResourcesOf(
+    documents: readonly InsomniaDocument[],
+    isConnection: IsConnection = isWebSocket,
+): ImportResource[] {
     return socketResources(
-        documents.map(({ sourceId, children }) => ({ sourceId, sockets: socketsIn(children) })),
-        websocketResourceOf,
+        documents.map(({ sourceId, children }) => ({
+            sourceId,
+            sockets: connectionsIn(children, isConnection),
+        })),
+        connectionResourceOf,
     );
 }

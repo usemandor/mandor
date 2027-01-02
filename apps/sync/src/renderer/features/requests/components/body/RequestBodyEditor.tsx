@@ -1,11 +1,11 @@
-import { type FileChoices, useEditorVariables } from '@mandor/env';
-import { useEditorIssueMessage } from '@mandor/i18n';
+import type { FileChoices } from '@mandor/env';
 import { useCalledSchema } from '@mandor/models';
 import type { Environment, RequestBody, RequestBodyType, Variable } from '@mandor/schema';
 import { EditorRailFrame, schemaLintOf, type CodeEditorHandle } from '@mandor/ui';
 import { useMemo, useRef, type PropsWithChildren } from 'react';
 
 import type { Generation } from '../../hooks/useBodySchemaGeneration.js';
+import { useMarkedEditorOptions } from '../../hooks/useMarkedEditorOptions.js';
 import { changeBodyKind } from './change-body-kind.js';
 import { RequestBodyChoices } from './RequestBodyChoices.js';
 import { RequestBodyRail } from './RequestBodyRail.js';
@@ -45,19 +45,7 @@ export function RequestBodyEditor({
     // The schema is read on every check of the margin; one read per schema written keeps the identity.
     const judged = useCalledSchema(bodySchema).text;
     const schemaLint = useMemo(() => schemaLintOf(judged), [judged]);
-    const variables = useEditorVariables({ environment, onVariablesChange });
-    // Every mark of the margin is read by whoever writes the body, in their language.
-    const issueMessage = useEditorIssueMessage();
-    /** The editor compares these by identity: a new object each render would rebuild it. */
-    const options = useMemo(
-        () => ({
-            schemaLint,
-            translate: issueMessage,
-            variables: variables.editor,
-            wordWrap: 'on' as const,
-        }),
-        [issueMessage, schemaLint, variables.editor],
-    );
+    const { options, popover } = useMarkedEditorOptions(schemaLint, environment, onVariablesChange);
     const editor = useRef<CodeEditorHandle>(null);
     const onTypeChange = (type: RequestBodyType) => {
         onChange(changeBodyKind(modelKey, body, type));
@@ -85,7 +73,7 @@ export function RequestBodyEditor({
                     type={body.type}
                 />
             </RequestBodyFrame>
-            {variables.popover}
+            {popover}
         </div>
     );
 }

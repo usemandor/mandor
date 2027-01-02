@@ -1,5 +1,7 @@
+import { GRPC_CHANNELS } from '../grpc/grpc-channels.js';
 import { HISTORY_CHANNELS } from '../history/history-channels.js';
 import { RESPONSE_CHANNELS } from '../named-response/response-channels.js';
+import { WS_CHANNELS } from '../ws/ws-channels.js';
 
 /**
  * Every channel of the bridge, declared once. Main registers handlers by these names and the
@@ -134,18 +136,7 @@ export const CHANNELS = {
     menuLanguage: 'menu:language',
     menuEdit: 'menu:edit',
     menuSettings: 'menu:settings',
-    wsActivityConfigure: 'ws:activity-configure',
-    wsOpen: 'ws:open',
-    wsSend: 'ws:send',
-    wsClose: 'ws:close',
-    wsRetryNow: 'ws:retry-now',
-    wsOperationStart: 'ws:operation-start',
-    wsOperationStop: 'ws:operation-stop',
-    wsGraphqlSchemaRead: 'ws:graphql-schema-read',
-    wsGraphqlIntrospect: 'ws:graphql-introspect',
-    wsState: 'ws:state',
-    wsActivity: 'ws:activity',
-    wsScriptNote: 'ws:script-note',
+    ...WS_CHANNELS,
     recordPick: 'record:pick',
     recordStart: 'record:start',
     recordStop: 'record:stop',
@@ -159,9 +150,11 @@ export const CHANNELS = {
     requestHideSecrets: 'request:hide-secrets',
     requestScriptOutput: 'request:script-output',
     requestSendLog: 'request:send-log',
+    requestLive: 'request:live',
     ...HISTORY_CHANNELS,
     graphqlSchemaRead: 'graphql:schema-read',
     graphqlIntrospect: 'graphql:introspect',
+    ...GRPC_CHANNELS,
     savedGraphqlSchemaList: 'saved-graphql-schema:list',
     savedGraphqlSchemaRead: 'saved-graphql-schema:read',
     savedGraphqlSchemaImport: 'saved-graphql-schema:import',

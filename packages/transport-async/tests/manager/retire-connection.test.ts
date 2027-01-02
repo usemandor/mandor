@@ -22,6 +22,7 @@ function connectionOf(timeline: ActivityRecord[] = []): LiveConnection {
             onClosed: () => undefined,
             onMessage: () => undefined,
             onSent: () => undefined,
+            onNotice: () => undefined,
             onState: () => undefined,
         },
         SIZING,

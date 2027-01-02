@@ -37,7 +37,7 @@ describe('editing a connection that must not have changed since it was read', ()
     it('applies the change and answers the connection with the hash of its new text', async () => {
         const edited = await editConnection(root, WORKSPACE, ID, {
             expectedHash: contentHashOf(await readFile(file, 'utf8')),
-            changes: { url: 'wss://gateway.test' },
+            changes: () => ({ url: 'wss://gateway.test' }),
         });
 
         expect(edited.value.url).toBe('wss://gateway.test');
@@ -52,7 +52,7 @@ describe('editing a connection that must not have changed since it was read', ()
         await expect(
             editConnection(root, WORKSPACE, ID, {
                 expectedHash: contentHashOf(read),
-                changes: { url: 'wss://gateway.test' },
+                changes: () => ({ url: 'wss://gateway.test' }),
             }),
         ).rejects.toBeInstanceOf(ChangedOnDiskError);
         expect(await readFile(file, 'utf8')).toContain('ws://localhost:8080');

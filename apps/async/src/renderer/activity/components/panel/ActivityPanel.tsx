@@ -2,26 +2,17 @@ import { useMessages } from '@mandor/i18n';
 import { usePaneLayout, type PaneLayout } from '@mandor/shell';
 import type { ResourceUri } from '@mandor/schema';
 import { Card, SplitHalf, SplitPane } from '@mandor/ui';
-import { useMemo, useState, type PropsWithChildren } from 'react';
-import { useStore } from 'zustand';
+import { useState, type PropsWithChildren } from 'react';
 
 import type { ActivityEntry } from '../../activity-entry.js';
 import { activityStore } from '../../activity-store.js';
+import { TimelineConnectionContext } from '../../connection-of-timeline.js';
 import { DockCloseContext } from '../../dock-close.js';
 import { useActivityStore } from '../../hooks/useActivityStore.js';
 import { useChosenEntry } from '../../hooks/useChosenEntry.js';
-import { useSchemaOffenders } from '../../hooks/useSchemaOffenders.js';
-import {
-    liveOperationsStore,
-    NO_LIVE_OPERATIONS,
-} from '../../../operation-composer/live-operations-store.js';
+import { useNarrowedTimeline } from '../../hooks/useNarrowedTimeline.js';
 import { selectDroppedFor } from '../../select-dropped-for.js';
-import { selectNarrowingFor } from '../../select-narrowing-for.js';
-import {
-    narrowTimeline,
-    SHOW_ALL_NARROWING,
-    standingNarrowing,
-} from '../../lib/timeline-narrowing.js';
+import { SHOW_ALL_NARROWING } from '../../lib/timeline-narrowing.js';
 import { ActivityDetail } from '../dock/ActivityDetail.js';
 
 import { ActivityDropped } from './ActivityDropped.js';
@@ -30,6 +21,7 @@ import { ActivityFoot } from './ActivityFoot.js';
 import { ActivityHead } from './ActivityHead.js';
 import { ActivityLog } from './ActivityLog.js';
 import { LiveOperations } from './LiveOperations.js';
+import { LiveSubscriptions } from './LiveSubscriptions.js';
 
 /**
  * The dock is 208px of a panel that stands some six hundred tall, so the timeline keeps the
@@ -87,23 +79,10 @@ export function ActivityPanel({
     const { selected, select, close } = useChosenEntry(entries, resource);
     const [split, setSplit] = useState(dockShare);
     const layout = usePaneLayout();
-    const kept = useActivityStore(selectNarrowingFor(resource));
-    const alive = useStore(
-        liveOperationsStore,
-        (state) => state.byConnection[connectionId ?? ''] ?? NO_LIVE_OPERATIONS,
-    );
-    const narrowing = useMemo(
-        () => standingNarrowing(kept, entries, alive),
-        [kept, entries, alive],
-    );
     const dropped = useActivityStore(selectDroppedFor(resource));
-    const offenders = useSchemaOffenders(entries, narrowing.schemaOnly);
     // The foot counts what the connection moved, the timeline draws what the head leaves it:
     // one narrowing never rewrites the other.
-    const visible = useMemo(
-        () => narrowTimeline(entries, narrowing, offenders),
-        [entries, narrowing, offenders],
-    );
+    const { narrowing, visible } = useNarrowedTimeline(entries, resource, connectionId);
     const hidden = entries.length - visible.length;
 
     /** Clearing is the reader closing the entry too: nothing it showed stays. */
@@ -148,14 +127,17 @@ export function ActivityPanel({
                             {children}
                         </ActivityHead>
                         <LiveOperations connectionId={connectionId} />
+                        <LiveSubscriptions connectionId={connectionId} resource={resource} />
                         <ActivityDropped count={dropped} />
                         <div className="relative min-h-0 flex-1" data-part="activity-body">
-                            <ActivityLog
-                                entries={visible}
-                                label={label}
-                                onSelect={select}
-                                selectedId={selected?.id ?? null}
-                            />
+                            <TimelineConnectionContext value={connectionId}>
+                                <ActivityLog
+                                    entries={visible}
+                                    label={label}
+                                    onSelect={select}
+                                    selectedId={selected?.id ?? null}
+                                />
+                            </TimelineConnectionContext>
                             <ActivityEmpty count={entries.length} />
                         </div>
                         <ActivityFoot hidden={hidden} onShowAll={onShowAll} />

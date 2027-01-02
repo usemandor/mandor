@@ -5,6 +5,9 @@ import { SCRIPT_LIMITS, type RunLimits } from '@mandor/script';
 import type { IncomingFrame } from './connection-scripts.js';
 import { blankNote, mergeNotes, type EventNote } from './event-note.js';
 
+/** What the queue reads of a frame of the timeline. */
+type QueuedRecord = Pick<ActivityRecord, 'data' | 'binary' | 'event' | 'eventId'>;
+
 /** One frame that arrived, as it waits for its `onMessage`. */
 export type QueuedMessage = IncomingFrame & {
     /** What the frame weighs in the queue, in UTF-8 bytes. */
@@ -39,7 +42,7 @@ export type MessageQueueDeps = {
 
 export type MessageScriptQueue = {
     /** Never waits: a frame over the room of the queue is dropped and counted. */
-    push(connectionId: string, record: Pick<ActivityRecord, 'data' | 'binary' | 'event'>): void;
+    push(connectionId: string, record: QueuedRecord): void;
     /** Empties the queue of a connection, says what it gathered and lets it go. */
     close(connectionId: string): void;
     closeAll(): void;
@@ -65,7 +68,7 @@ type Lane = {
 
 /** The frame as an `onMessage` reads it: bytes and a text over `payloadBytes` come without text. */
 export function queuedMessageOf(
-    record: Pick<ActivityRecord, 'data' | 'binary' | 'event'>,
+    record: QueuedRecord,
     payloadBytes: number = SCRIPT_LIMITS.payloadBytes,
 ): QueuedMessage {
     const bytes = Buffer.byteLength(record.data);
@@ -73,7 +76,9 @@ export function queuedMessageOf(
     const overBytes = !binary && bytes > payloadBytes ? payloadBytes : undefined;
     const text = binary || overBytes !== undefined ? undefined : record.data;
 
-    return { text, binary, event: record.event, bytes, overBytes };
+    const { event, eventId } = record;
+
+    return { text, binary, event, ...(eventId === undefined ? {} : { eventId }), bytes, overBytes };
 }
 
 /** What the queue itself has to say beside a run: frames it dropped, a text the script missed. */

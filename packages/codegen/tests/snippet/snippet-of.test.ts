@@ -1,4 +1,4 @@
-import { SNIPPET_TARGETS } from '@mandor/schema';
+import { SNIPPET_TARGETS, snippetTargetsOf } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import type { SnippetRequest, SnippetSettings } from '../../src/snippet/snippet-request.js';
@@ -161,10 +161,13 @@ describe('the code a request is copied as', () => {
     );
 
     /** A QUERY reads like a GET and carries a body like a POST: no language may drop either. */
-    it.each(SNIPPET_TARGETS)('writes %s with the QUERY method and its body', (target) => {
-        const code = snippetOf({ ...postJson, method: 'QUERY' }, target, PLAIN);
+    it.each(snippetTargetsOf('request'))(
+        'writes %s with the QUERY method and its body',
+        (target) => {
+            const code = snippetOf({ ...postJson, method: 'QUERY' }, target, PLAIN);
 
-        expect(code).toContain('QUERY');
-        expect(code).toContain('hello');
-    });
+            expect(code).toContain('QUERY');
+            expect(code).toContain('hello');
+        },
+    );
 });

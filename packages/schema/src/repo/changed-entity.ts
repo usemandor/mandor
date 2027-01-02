@@ -24,6 +24,7 @@ export const changedEntitySchema = z.discriminatedUnion('area', [
     z.object({ area: z.literal('environment'), workspaceId: segment, id: segment }).strict(),
     z.object({ area: z.literal('connection'), workspaceId: segment, id: segment }).strict(),
     z.object({ area: z.literal('graphql-schema'), workspaceId: segment, id: segment }).strict(),
+    z.object({ area: z.literal('grpc-definition'), workspaceId: segment, id: segment }).strict(),
 ]);
 
 export type ChangedEntity = z.infer<typeof changedEntitySchema>;

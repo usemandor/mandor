@@ -1,7 +1,9 @@
 import {
     pushToWindow,
     readSecret,
+    registerGrpcDefinitionHandlers,
     systemNetworkFor,
+    systemOpenDialog,
     systemSaveDialog,
     type AppHandlers,
 } from '@mandor/host';
@@ -14,6 +16,7 @@ import { registerJsonlExportHandlers } from './export/jsonl.handlers.js';
 import { createActivityRecorder } from './record/activity-recorder.js';
 import { registerRecordHandlers } from './record/record.handlers.js';
 import { systemReveal } from './record/system-reveal.js';
+import { onSystemResume } from './ws/system-resume.js';
 import { registerWsHandlers } from './ws/ws.handlers.js';
 
 /** What the activity of a socket is written as, whether recorded or exported: lines of JSON. */
@@ -26,6 +29,14 @@ function jsonLines() {
 /** The connections of a workspace: the unit of work of Async, which Sync never has. */
 const connectionHandlers: AppHandlers = (ipc, { notices, logger }) => [
     registerConnectionHandlers(ipc, { notices, logger }),
+];
+
+/** The dialog `.proto` files are chosen in. */
+const chooseProtos = systemOpenDialog([{ name: 'Protocol Buffers', extensions: ['proto'] }]);
+
+/** The definitions a gRPC connection reads its methods from, kept in the workspace. */
+const definitionHandlers: AppHandlers = (ipc, { notices, logger }) => [
+    registerGrpcDefinitionHandlers(ipc, { notices, logger, choose: chooseProtos }),
 ];
 
 /**
@@ -47,6 +58,7 @@ const socketHandlers: AppHandlers = (ipc, context) => {
             assertUrl: assertSocketUrl,
             readSecret: (key) => readSecret(userDataDir, key),
             networkFor: systemNetworkFor(userDataDir),
+            onResume: onSystemResume,
             recorder,
             scriptWorker: context.scripts,
             scriptVariables: context.scriptVariables,
@@ -73,4 +85,5 @@ export const ASYNC_HANDLERS: readonly AppHandlers[] = [
     connectionHandlers,
     socketHandlers,
     activityExportHandlers,
+    definitionHandlers,
 ];

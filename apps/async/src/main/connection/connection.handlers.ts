@@ -6,10 +6,12 @@ import {
     connectionDeleteRequestSchema,
     connectionListRequestSchema,
     connectionUpdateRequestSchema,
+    failure,
     type ConnectionChanges,
     type Empty,
+    type Err,
 } from '@mandor/ipc';
-import { newId, URL_UNREADABLE, type Connection } from '@mandor/schema';
+import { FormatError, newId, URL_UNREADABLE, type Connection } from '@mandor/schema';
 import {
     failureOf,
     guardedWrite,
@@ -101,6 +103,15 @@ const URL_REFUSED: readonly ToldAt[] = [
     { path: ['changes', 'url'], code: 'ws-url-scheme' },
 ];
 
+/** A url the file refuses for the transport it dials is as much the person's to fix as a typed one. */
+function updateFailureOf(error: unknown): Err {
+    if (error instanceof FormatError && error.issues.includes('url')) {
+        return failure('ws-url-scheme', error.message);
+    }
+
+    return failureOf(error);
+}
+
 // The edit may arrive at the very moment the window is going away — the renderer flushes what it
 // owes on its way out — and `guardedWrite` holds it for the quit.
 const updateChannel = rootedHandler(
@@ -125,7 +136,7 @@ const updateChannel = rootedHandler(
 
         return readConnection(root, workspaceId, connectionId);
     },
-    failureOf,
+    updateFailureOf,
     URL_REFUSED,
 );
 

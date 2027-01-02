@@ -40,4 +40,14 @@ describe('the timeline entry a change of state writes', () => {
         expect(entry?.at).toBeGreaterThanOrEqual(before);
         expect(entry?.at).toBeLessThanOrEqual(after);
     });
+
+    it('keeps what the push added to the state', () => {
+        expect(connectionStatusEntry('open', 'closed', 1_000, { byServer: true })?.detail).toEqual({
+            status: 'disconnected',
+            byServer: true,
+        });
+        expect(
+            connectionStatusEntry('connecting', 'open', 1_000, { resumedAfter: '42' })?.detail,
+        ).toEqual({ status: 'connected', resumedAfter: '42' });
+    });
 });

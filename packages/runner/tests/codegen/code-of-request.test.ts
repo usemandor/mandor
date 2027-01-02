@@ -9,6 +9,7 @@ import {
     REQUEST_ITEM_KIND,
     type RequestItem,
     type SendableItem,
+    type SnippetTarget,
 } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -30,7 +31,7 @@ function code(fields: Partial<RequestItem>) {
     });
 }
 
-function codeOf(request: SendableItem) {
+function codeOf(request: SendableItem, target: SnippetTarget = 'curl') {
     return codeOfRequest(
         { root, repo: 'local', readSecret: () => Promise.resolve(null) },
         {
@@ -38,7 +39,7 @@ function codeOf(request: SendableItem) {
             environmentId: null,
             itemPath: null,
             request,
-            target: 'curl',
+            target,
         },
         { values: () => ({ host: 'https://api.example.com' }) },
     );
@@ -58,6 +59,23 @@ describe('the code of a request', () => {
 
     it('refuses what a send would refuse, without throwing', async () => {
         await expect(code({ url: 'not a url' })).resolves.toMatchObject({ ok: false });
+    });
+
+    it('writes a gRPC call as grpcurl, its address and message resolved', async () => {
+        const blank = createSendableItem({ kind: 'grpc', name: 'x' });
+        const result = await codeOf(
+            {
+                ...blank,
+                url: 'localhost:50051',
+                grpc: { method: 'a.B/C', message: '{"host": "{{host}}"}' },
+            } as SendableItem,
+            'grpcurl',
+        );
+        const written = result.ok ? result.value.code : '';
+
+        expect(written).toContain('-plaintext');
+        expect(written).toContain('{"host":"https://api.example.com"}');
+        expect(written).toContain("'localhost:50051' 'a.B/C'");
     });
 
     /** The payload is built while the code is written, past the resolving: it still answers. */

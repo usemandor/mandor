@@ -188,6 +188,37 @@ describe('the requests store', () => {
             expect(Object.keys(requests.getState().sends)).toEqual(['e2']);
         });
 
+        it('takes the answer of a request that moved, and what hangs from it, along', () => {
+            const requests = store();
+
+            requests.getState().beginSend('r1', 's1');
+            requests.getState().beginSend('r10', 's2');
+            requests.getState().setExampleDraft('r1/e1', { example: EXAMPLE });
+            requests.getState().followMove('r1', 'sub/r1');
+
+            expect(requests.getState().sends).toEqual({
+                'sub/r1': { sendId: 's1', state: 'sending' },
+                r10: { sendId: 's2', state: 'sending' },
+            });
+            expect(Object.keys(requests.getState().exampleDrafts)).toEqual(['sub/r1/e1']);
+        });
+
+        /** Moving it to a folder is no reason to lose what was typed and not saved. */
+        it('takes what is not saved yet along, over what the disk answers late', () => {
+            const requests = store();
+            const typed = { ...REQUEST, method: 'POST' as const };
+            const pending = { before: REQUEST, request: typed };
+
+            requests.getState().setRequest('r1', typed);
+            requests.getState().setPending('r1', pending);
+            requests.getState().beginRead('sub/r1');
+            requests.getState().followMove('r1', 'sub/r1');
+            requests.getState().finishRead('sub/r1', REQUEST);
+
+            expect(requests.getState().requests).toEqual({ 'sub/r1': typed });
+            expect(requests.getState().pendings).toEqual({ 'sub/r1': pending });
+        });
+
         it('moves nothing of an example that has no draft and no send', () => {
             const requests = store();
 

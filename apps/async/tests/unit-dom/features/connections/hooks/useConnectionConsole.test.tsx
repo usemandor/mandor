@@ -71,6 +71,16 @@ describe('what every connection writes to the console of the window', () => {
         ]);
     });
 
+    it('names the schemes of the connection an address does not match', () => {
+        hear();
+
+        move(() => {
+            connectionsStore.getState().setConnectionError('alpha', 'ws-url-scheme');
+        });
+
+        expect(written()[0]?.text).toContain('ws://, wss://');
+    });
+
     it('writes a failure in red, with what the transport said under it', () => {
         hear();
 
@@ -87,6 +97,23 @@ describe('what every connection writes to the console of the window', () => {
 
         expect(failure).toMatchObject({ level: 'error', detail: 'getaddrinfo ENOTFOUND badurl' });
         expect(failure?.text).toMatch(/^ws:\/\/127\.0\.0\.1:8080\/alpha · \S/u);
+    });
+
+    it('writes a send that failed on its own, once, and the fault stays as it was', () => {
+        hear();
+
+        move(() => {
+            connectionsStore
+                .getState()
+                .tellFailure('alpha', { at: 1, code: 'ws-send-failed', answer: 'QUEUE FULL' });
+        });
+        move(() => {
+            connectionsStore.getState().setRevivable('alpha', true);
+        });
+
+        expect(written()).toHaveLength(1);
+        expect(written()[0]).toMatchObject({ level: 'error', detail: 'QUEUE FULL' });
+        expect(written()[0]?.text).toMatch(/^ws:\/\/127\.0\.0\.1:8080\/alpha · \S/u);
     });
 
     it('writes each retry as a warning, and each new dial from rest', () => {

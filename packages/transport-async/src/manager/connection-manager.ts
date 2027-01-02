@@ -1,52 +1,56 @@
-import { armAck, emissionOf } from './ack-waiting.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import { WsClientError } from '../client/ws-client-error.js';
-import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
-import { closedBecause } from './closed-because.js';
+import { checkConnection } from './check-connection.js';
+import { clientStatePush } from './client-state-push.js';
 import { ConnectionManagerError } from './connection-manager-error.js';
+import { GrpcCalls } from './grpc-calls.js';
+import { sizingOf, type ConnectionManagerOptions } from './connection-manager-options.js';
 import type { ConnectionManagerEvents, SocketClosure } from './connection-manager-events.js';
-import { isFatalClosure } from './fatal-closure.js';
 import { refusePendingOpen, settlePendingOpen } from './open-closure.js';
 import type {
+    AcknowledgeRequest,
     CloseConnectionRequest,
     OpenConnectionRequest,
+    RememberRequest,
     RetryNowConnectionRequest,
     SendConnectionRequest,
     StartOperationRequest,
     StopOperationRequest,
+    SubscribeRequest,
+    UnsubscribeRequest,
 } from './connection-requests.js';
 import {
     buildLiveConnection,
     openLiveConnection,
-    redial,
     type LiveConnection,
     type LiveConnectionHandlers,
     type LiveConnectionSizing,
 } from './live-connection.js';
-import { recordIncoming, recordSent } from './frame-records.js';
-import { rejectAnswers } from './operation-book.js';
-import { loseOperations, resendOperations, startOperation, stopOperation } from './operations.js';
-import { retireConnection, silenceConnection, takeOverId } from './retire-connection.js';
+import { endReasonOf } from './end-reason.js';
+import { recordIncoming, recordNotice, recordSent } from './frame-records.js';
+import { afterAttempt, dialAgain, type AttemptPorts } from './after-attempt.js';
+import { startOperation, stopOperation } from './operations.js';
+import {
+    loseUnanswered,
+    releaseConnection,
+    disposeConnection,
+    sayFarewell,
+    silenceConnection,
+    takeOverId,
+} from './retire-connection.js';
 import {
     beginOpen,
     DEFAULT_RECONNECT_POLICY,
     endOpen,
-    NO_RETRIES,
     type ReconnectPolicy,
     retryConnectionNow,
-    retryStatePush,
-    scheduleRetry,
 } from './reconnect-policy.js';
-
-export type ConnectionManagerOptions = {
-    /** Hard ceiling of buffered records per connection. The oldest are dropped past it. */
-    bufferMax?: number;
-    /** Records that trigger an immediate flush. */
-    batchSize?: number;
-    /** How long a partial batch waits before flushing. */
-    batchWindowMs?: number;
-    reconnect?: ReconnectPolicy;
-};
+import { sendEmission } from './send-emission.js';
+import { oweSubscriptions, rememberIn } from './subscription-book.js';
+import { stompOf } from './stomp-of.js';
+import { resumeLine } from './resume-line.js';
+import { subscribe, unsubscribe } from './subscriptions.js';
+import type { Subscribed } from '../client/subscriptions-channel.js';
 
 /**
  * Many sockets alive at once, without one IPC per frame. One client per connection id,
@@ -61,24 +65,31 @@ export class ConnectionManager {
     private readonly sizing: LiveConnectionSizing;
     private readonly reconnect: ReconnectPolicy;
     private readonly handlers: LiveConnectionHandlers;
+    private readonly attempts: AttemptPorts;
+    readonly calls = new GrpcCalls((connectionId) => this.held(connectionId, 'call a method'));
 
     constructor(
         private readonly events: ConnectionManagerEvents,
         options: ConnectionManagerOptions = {},
     ) {
-        this.sizing = {
-            batchSize: options.batchSize ?? 100,
-            batchWindowMs: options.batchWindowMs ?? 50,
-            bufferMax: options.bufferMax ?? 1_000,
-        };
+        this.sizing = sizingOf(options);
         this.reconnect = options.reconnect ?? DEFAULT_RECONNECT_POLICY;
         this.handlers = {
             onState: this.handleState.bind(this),
             onMessage: recordIncoming,
             onSent: recordSent,
+            onNotice: recordNotice,
             onClosed: this.handleClosed.bind(this),
             onActivity: (connectionId, records) => {
                 this.events.onActivity({ connectionId, records });
+            },
+        };
+        this.attempts = {
+            connections: this.connections,
+            closing: this.closing,
+            handlers: this.handlers,
+            onState: (push) => {
+                this.events.onState(push);
             },
         };
     }
@@ -90,6 +101,7 @@ export class ConnectionManager {
         });
         const waiting = takeOverId(this.connections, this.closing, connection);
 
+        oweSubscriptions(connection.subscriptions, request.subscriptions);
         openLiveConnection(this.connections, connection, waiting);
 
         if (waiting !== undefined) {
@@ -105,23 +117,13 @@ export class ConnectionManager {
      */
     send(request: SendConnectionRequest): Promise<void> {
         return new Promise((resolve) => {
-            const connection = this.connections.get(request.connectionId);
-
-            if (connection === undefined) {
-                throw new ConnectionManagerError('send', request.connectionId);
-            }
+            const connection = this.held(request.connectionId, 'send');
 
             if (connection.client.state !== 'open') {
                 throw new WsClientError('send', connection.client.state);
             }
 
-            // An emission that waits for an answer carries its own name: the reply links back to
-            // it, and a wait past its time closes as one more frame of the timeline.
-            const { record, send } = emissionOf(connection, request);
-
-            connection.client.send(request.data, send);
-            armAck(connection, send);
-            connection.batcher.record(record);
+            sendEmission(connection, request);
             resolve();
         });
     }
@@ -146,6 +148,31 @@ export class ConnectionManager {
         });
     }
 
+    /**
+     * Asks a broker to deliver a destination. The promise settles with the broker's own answer,
+     * and a subscription it took is asked for again on every new line.
+     */
+    async subscribe({ connectionId, ...request }: SubscribeRequest): Promise<Subscribed> {
+        return subscribe(this.held(connectionId, 'subscribe'), request);
+    }
+
+    async unsubscribe({ connectionId, ...request }: UnsubscribeRequest): Promise<void> {
+        return unsubscribe(this.held(connectionId, 'unsubscribe'), request);
+    }
+
+    /**
+     * What a subscription switched while its line is away is to be on the next one: owed to it,
+     * or forgotten. Nothing is asked for now.
+     */
+    rememberSubscription({ connectionId, destination, subscription }: RememberRequest): void {
+        rememberIn(this.held(connectionId, 'subscribe').subscriptions, destination, subscription);
+    }
+
+    /** Answers a message with ACK or NACK, and settles with whether the server confirmed it. */
+    async acknowledge({ connectionId, ...request }: AcknowledgeRequest) {
+        return stompOf(this.held(connectionId, 'acknowledge')).acknowledge(request);
+    }
+
     close(request: CloseConnectionRequest): Promise<void> {
         const connection = this.connections.get(request.connectionId);
 
@@ -153,20 +180,23 @@ export class ConnectionManager {
             return Promise.resolve();
         }
 
-        const waiting = silenceConnection(connection);
+        // Said and flushed here, so the timeline has it before the connection says it closed.
+        sayFarewell(connection);
+
+        const silent = silenceConnection(connection) || connection.whenCallsEnd !== undefined;
 
         connection.batcher.flush();
         this.connections.delete(request.connectionId);
         this.closing.set(request.connectionId, connection);
         connection.client.close();
 
-        // A connection waiting for its next attempt has no socket to close: its client ended when
-        // the last one dropped, so nothing would report the end the window waits for. It is told
-        // the way any close the person asked for is, through closing, where its operations end.
-        if (waiting) {
+        // A connection waiting for its next attempt, or held for a call, has no socket to close: its
+        // client ended when the last one dropped, so nothing would report the end the window waits
+        // for. It is told the way any close the person asked for is, through closing.
+        if (silent) {
             this.events.onState({ connectionId: request.connectionId, state: 'closing' });
             this.events.onState({ connectionId: request.connectionId, state: 'closed' });
-            this.release(connection);
+            releaseConnection(this.connections, this.closing, connection);
         }
 
         return Promise.resolve();
@@ -174,15 +204,27 @@ export class ConnectionManager {
 
     retryNow(request: RetryNowConnectionRequest): Promise<void> {
         retryConnectionNow(this.connections.get(request.connectionId), (connection) => {
-            this.retry(connection);
+            dialAgain(this.attempts, connection);
         });
 
         return Promise.resolve();
     }
 
+    /**
+     * For when the computer wakes or the network comes back, before any pong could say so: asks
+     * each open connection whether it is still there, and dials the ones waiting their turn.
+     */
+    checkLines(): void {
+        for (const connection of this.connections.values()) {
+            checkConnection(connection, (due) => {
+                dialAgain(this.attempts, due);
+            });
+        }
+    }
+
     disposeAll(): void {
         for (const connection of [...this.connections.values(), ...this.closing.values()]) {
-            retireConnection(connection);
+            disposeConnection(connection);
         }
 
         this.connections.clear();
@@ -190,21 +232,19 @@ export class ConnectionManager {
     }
 
     private handleState(connection: LiveConnection, state: WsClientState): void {
-        this.events.onState({ connectionId: connection.request.connectionId, state });
+        this.events.onState(clientStatePush(connection, state));
 
         if (state === 'open') {
             const reopened = beginOpen(connection, performance.now());
 
             settlePendingOpen(connection);
 
-            if (reopened) {
-                resendOperations(connection);
-            }
+            resumeLine(connection, reopened);
         }
     }
 
     /** The connection a request names; one the manager does not hold is the caller's mistake. */
-    private held(connectionId: string, operation: 'start an operation' | 'stop an operation') {
+    private held(connectionId: string, operation: ConnectionManagerError['operation']) {
         const connection = this.connections.get(connectionId);
 
         if (connection === undefined) {
@@ -214,68 +254,12 @@ export class ConnectionManager {
         return connection;
     }
 
-    /**
-     * A retry push says why the attempt before it ended, unless that attempt was a live socket
-     * dropping. Attempts go back to zero only after a socket that stayed open a while, so a
-     * server that keeps hanging up at once runs out of them.
-     */
     private handleClosed(connection: LiveConnection, closure: SocketClosure): void {
         const dropped = endOpen(connection, performance.now());
-        const reason = socketFailureReasonOf(connection.lastError);
 
-        rejectAnswers(connection.operations);
-        loseOperations(connection);
-
-        refusePendingOpen(connection, reason, closure);
-
+        loseUnanswered(connection);
+        refusePendingOpen(connection, endReasonOf(connection.lastError, closure), closure);
         connection.batcher.flush();
-
-        const fatal = isFatalClosure(connection.request.transport, closure);
-        const outcome = scheduleRetry(connection, fatal ? NO_RETRIES : connection.policy, () => {
-            this.retry(connection);
-        });
-        // A fatal close also ends the tries, but the window must not open it again by itself. With
-        // no tries of its own (a script ran first, or retries are off) nothing was exhausted.
-        const gaveUp =
-            outcome === 'exhausted' && !fatal && connection.policy.maxAttempts > 0
-                ? { exhausted: true }
-                : {};
-        const push = retryStatePush(connection.request.connectionId, connection, outcome);
-
-        if (push !== undefined) {
-            this.events.onState({
-                ...push,
-                closure,
-                ...closedBecause(dropped, reason, connection.lastError),
-                ...gaveUp,
-            });
-        }
-
-        if (outcome !== 'scheduled') {
-            this.release(connection);
-        }
-    }
-
-    /**
-     * A connection that ended for good leaves the map, as a close by the user does: it held the
-     * headers and the keys it opened with, and nothing closes an id whose view reads it as ended
-     * — not leaving the origin either — so kept, they outlived the origin they were resolved from.
-     */
-    private release(connection: LiveConnection): void {
-        const { connectionId } = connection.request;
-
-        retireConnection(connection);
-
-        if (this.connections.get(connectionId) === connection) {
-            this.connections.delete(connectionId);
-        }
-
-        if (this.closing.get(connectionId) === connection) {
-            this.closing.delete(connectionId);
-        }
-    }
-
-    private retry(connection: LiveConnection): void {
-        redial(connection, this.handlers);
+        afterAttempt(this.attempts, connection, { dropped, closure });
     }
 }

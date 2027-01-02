@@ -1,10 +1,10 @@
-import { useMessages } from '@mandor/i18n';
+import { formatDuration, useLanguage, useMessages } from '@mandor/i18n';
 import { fireAndForget } from '@mandor/shell';
-import { Badge, IconButton } from '@mandor/ui';
+import { Badge, IconButton, Tooltip } from '@mandor/ui';
 
 import { useConnectionsStore } from '../../hooks/useConnectionsStore.js';
 import { retryConnectionNow } from '../../lib/retry-connection.js';
-import { selectAttemptFor, selectConnectionStateFor } from '../../selectors.js';
+import { selectAttemptFor, selectConnectionStateFor, selectWaitFor } from '../../selectors.js';
 
 import { ConnectionStatusDot } from './ConnectionStatusDot.js';
 import { ConnectionTransportMark } from './ConnectionTransportMark.js';
@@ -22,13 +22,14 @@ type ConnectionIndicatorProps = {
 export function ConnectionIndicator({ connectionId }: ConnectionIndicatorProps) {
     const wsState = useConnectionsStore(selectConnectionStateFor(connectionId));
     const attempt = useConnectionsStore(selectAttemptFor(connectionId));
+    const waitMs = useConnectionsStore(selectWaitFor(connectionId));
     const reconnecting = wsState === 'reconnecting';
 
     return (
         <>
             <ConnectionTransportMark connectionId={connectionId} />
             <ConnectionStatusDot connectionId={connectionId} />
-            <ReconnectAttempt attempt={attempt} reconnecting={reconnecting} />
+            <ReconnectAttempt attempt={attempt} reconnecting={reconnecting} waitMs={waitMs} />
             <RetryNow connectionId={connectionId} reconnecting={reconnecting} />
         </>
     );
@@ -37,19 +38,34 @@ export function ConnectionIndicator({ connectionId }: ConnectionIndicatorProps) 
 type ReconnectAttemptProps = {
     attempt: number | undefined;
     reconnecting: boolean;
+    waitMs: number | undefined;
 };
 
-function ReconnectAttempt({ attempt, reconnecting }: ReconnectAttemptProps) {
+/** Which attempt is under way; pointed at, also how long it waits before it dials. */
+function ReconnectAttempt({ attempt, reconnecting, waitMs }: ReconnectAttemptProps) {
     const messages = useMessages('connections');
+    const language = useLanguage();
 
     if (!reconnecting || attempt === undefined) {
         return null;
     }
 
+    const said =
+        waitMs === undefined
+            ? messages('reconnectAttempt', { attempt })
+            : messages('reconnectAttemptAfter', {
+                  attempt,
+                  wait: formatDuration(waitMs, language, 0),
+              });
+
     return (
-        <Badge aria-label={messages('reconnectAttempt', { attempt })} count>
-            {attempt}
-        </Badge>
+        <Tooltip content={said}>
+            <span className="inline-flex shrink-0">
+                <Badge aria-label={said} count>
+                    {attempt}
+                </Badge>
+            </span>
+        </Tooltip>
     );
 }
 

@@ -1,4 +1,4 @@
-import type { ActivityRecord } from '@mandor/ipc';
+import { crossedTheWire, type ActivityRecord } from '@mandor/ipc';
 
 import type { ConnectionScriptDeps } from './before-connect.js';
 import {
@@ -31,7 +31,7 @@ export type ScriptEvents = {
     arrived(connectionId: string, records: readonly ActivityRecord[]): void;
     /** Resolves once the `onConnect` and every `onMessage` given so far have run. */
     settled(connectionId: string): Promise<void>;
-    /** The socket ended: what runs for it stops, and what it gathered is said. */
+    /** The person closed the socket: what runs for it stops, and what it gathered is said. */
     ended(connectionId: string): void;
     dispose(): void;
 };
@@ -40,6 +40,11 @@ function hasScript(socket: OpenedSocket | undefined, event: ConnectionEvent): bo
     const entry = socket?.scripts?.[event];
 
     return entry !== undefined && entry.enabled !== false;
+}
+
+/** Of a gRPC call only its messages are messages: its metadata and its end are not. */
+function carriesMessage({ grpc }: ActivityRecord): boolean {
+    return grpc === undefined || grpc.frame === 'message';
 }
 
 /**
@@ -134,7 +139,8 @@ export function newScriptEvents(deps: ScriptEventsDeps): ScriptEvents {
             }
 
             for (const record of records) {
-                if (record.direction === 'in') {
+                // The close of a wait sits among what arrived, and no message came with it.
+                if (record.direction === 'in' && crossedTheWire(record) && carriesMessage(record)) {
                     queue.push(connectionId, record);
                 }
             }

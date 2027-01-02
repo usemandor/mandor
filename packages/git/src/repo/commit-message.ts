@@ -50,6 +50,10 @@ export type RepoChange =
     | { kind: 'update-graphql-schema'; name: string }
     | { kind: 'rename-graphql-schema'; name: string }
     | { kind: 'delete-graphql-schema'; name: string }
+    | { kind: 'add-grpc-definition'; name: string }
+    | { kind: 'update-grpc-definition'; name: string }
+    | { kind: 'rename-grpc-definition'; name: string }
+    | { kind: 'delete-grpc-definition'; name: string }
     | { kind: 'update-auth'; name: string }
     | { kind: 'merge-origin'; name: string }
     | { kind: 'resolve-conflict'; name: string }
@@ -121,6 +125,10 @@ const BUILDERS: {
     'update-graphql-schema': (change) => `update graphql schema ${named(change.name)}`,
     'rename-graphql-schema': (change) => `rename graphql schema ${named(change.name)}`,
     'delete-graphql-schema': (change) => `delete graphql schema ${named(change.name)}`,
+    'add-grpc-definition': (change) => `add grpc definition ${named(change.name)}`,
+    'update-grpc-definition': (change) => `update grpc definition ${named(change.name)}`,
+    'rename-grpc-definition': (change) => `rename grpc definition ${named(change.name)}`,
+    'delete-grpc-definition': (change) => `delete grpc definition ${named(change.name)}`,
     'update-auth': (change) => `update auth ${named(change.name)}`,
     'merge-origin': (change) => `merge changes of ${named(change.name)}`,
     'resolve-conflict': (change) => `resolve conflict in ${named(change.name)}`,

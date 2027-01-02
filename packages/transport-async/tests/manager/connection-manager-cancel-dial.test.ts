@@ -117,4 +117,30 @@ describe('cancelling a connection that is still dialling', () => {
             watched.manager.disposeAll();
         },
     );
+
+    /** Leaving an origin disposes of everything: whoever waits on an open hears of it too. */
+    it.each(Object.entries(DIALS))(
+        'ends the open of a half-open %s socket when the manager lets go of all',
+        async (_, dial) => {
+            vi.useFakeTimers({
+                toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'],
+            });
+            silent = await startSilentServer();
+
+            const server = silent;
+            const watched = watchManager();
+            const ended = watched.manager.open(dial(server.port)).then(
+                () => undefined,
+                (error: unknown) => error,
+            );
+
+            await vi.waitFor(() => {
+                expect(server.reached()).toBe(1);
+            });
+            watched.manager.disposeAll();
+
+            expect(await ended).toBeInstanceOf(SocketOpenCancelledError);
+            expect(vi.getTimerCount()).toBe(0);
+        },
+    );
 });

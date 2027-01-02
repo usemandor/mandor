@@ -23,7 +23,7 @@ description: Что проверить, если запрос не проход�
     </li>
     <li>
         <q>Время запроса истекло до получения полного ответа.</q> Увеличьте
-        <strong>Таймаут</strong>, а в Realtime — <strong>Таймаут handshake</strong>. Если в
+        <strong>Таймаут</strong>, а в Realtime — <strong>Таймаут подключения</strong>. Если в
         сообщении сказано, что сервер мог применить изменение, проверьте это, прежде чем отправлять
         снова.
     </li>
@@ -36,8 +36,11 @@ description: Что проверить, если запрос не проход�
         <a href="{{docs}}request/network.html#redirects">редиректы</a>.
     </li>
     <li>
-        WebSocket и GraphQL принимают адреса <code>ws</code> или <code>wss</code>; Socket.IO
-        принимает <code>http</code> или <code>https</code>.
+        WebSocket и GraphQL принимают адреса <code>ws</code> или <code>wss</code>; Socket.IO и
+        Server-Sent Events принимают <code>http</code> или <code>https</code>. MQTT принимает
+        <code>mqtt</code>, <code>mqtts</code>, <code>ws</code> или <code>wss</code>. STOMP принимает
+        <code>stomp</code>, <code>stomps</code>, <code>ws</code> или <code>wss</code>. gRPC
+        принимает <code>grpc</code> или <code>grpcs</code>.
     </li>
 </ul>
 

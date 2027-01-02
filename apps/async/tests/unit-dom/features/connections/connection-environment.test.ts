@@ -250,6 +250,6 @@ describe('choosing an environment with an edit of the connection still on its wa
         expect(update).toHaveBeenCalledTimes(1);
         expect(update.mock.calls[0]?.[0].changes).toMatchObject({ url: 'ws://nuevo' });
         expect(shown()).toMatchObject({ url: 'ws://nuevo', environmentId: null });
-        expect(connectionsStore.getState().faults['alpha']?.code).toBe('fs-write');
+        expect(connectionsStore.getState().failure?.fault.code).toBe('fs-write');
     });
 });

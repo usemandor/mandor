@@ -109,6 +109,16 @@ describe('the settings dialog of a connection', () => {
         expect(screen.queryByText('Los cambios se aplican al reconectar.')).toBeNull();
     });
 
+    it('says nothing of waiting over the subscriptions, which reach an open broker at once', () => {
+        draw({ transport: 'mqtt', url: 'mqtt://localhost' });
+        act(() => {
+            connectionsStore.getState().setConnectionState(stored().id, 'open');
+        });
+        fireEvent.click(screen.getByRole('option', { name: 'Suscripciones' }));
+
+        expect(screen.queryByText('Los cambios se aplican al reconectar.')).toBeNull();
+    });
+
     it('blocks no field while it says so', () => {
         draw();
 

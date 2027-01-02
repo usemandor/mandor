@@ -2,12 +2,24 @@ import type { CollectionNode } from '../collection/collection-node.js';
 import { eventOfMessage } from './event-of-message.js';
 import { eventNameOf } from './inbound-frame.js';
 import { MESSAGE_ITEM_KIND } from './message-item-kind.js';
+import { MQTT_MESSAGE_ITEM_KIND } from './mqtt-message-item-kind.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from './socketio-message-item-kind.js';
+import { STOMP_MESSAGE_ITEM_KIND } from './stomp-message-item-kind.js';
 
 /** The kinds of message a frame that came in can be judged by. */
-export type InboundKind = typeof MESSAGE_ITEM_KIND | typeof SOCKETIO_MESSAGE_ITEM_KIND;
+export type InboundKind =
+    | typeof MESSAGE_ITEM_KIND
+    | typeof MQTT_MESSAGE_ITEM_KIND
+    | typeof SOCKETIO_MESSAGE_ITEM_KIND
+    | typeof STOMP_MESSAGE_ITEM_KIND;
 
-type Addressed = { name: string; channel?: string | undefined; event?: string | undefined };
+type Addressed = {
+    name: string;
+    channel?: string | undefined;
+    event?: string | undefined;
+    topic?: string | undefined;
+    destination?: string | undefined;
+};
 
 /** What a saved message of each kind is recognised by in a frame that came in. */
 export const INBOUND_ADDRESS: Readonly<
@@ -15,12 +27,18 @@ export const INBOUND_ADDRESS: Readonly<
 > = {
     [MESSAGE_ITEM_KIND]: (message) => message.channel,
     [SOCKETIO_MESSAGE_ITEM_KIND]: eventOfMessage,
+    [MQTT_MESSAGE_ITEM_KIND]: (message) => message.topic,
+    [STOMP_MESSAGE_ITEM_KIND]: (message) => message.destination,
 };
 
 type Frame = {
     direction: string;
     data: string;
     event?: string | undefined;
+    /** How hard a broker delivered it; only a broker says it. */
+    qos?: number | undefined;
+    /** The headers or properties a broker carries beside the payload. */
+    properties?: object | undefined;
     replyTo?: string | undefined;
     binary?: boolean | undefined;
     /** How many arguments the event carried, when it was not exactly one. */
@@ -70,16 +88,26 @@ export function judgedPayload(frame: Frame): string {
     return asString === true || !readsAsJson(data) ? JSON.stringify(data) : data;
 }
 
+/** What a transport that names its events calls one: by what else the frame carries. */
+function namedKindOf({ qos, properties }: Frame): InboundKind {
+    // Only a message of MQTT says how hard it was delivered: its name is a topic.
+    if (qos !== undefined) {
+        return MQTT_MESSAGE_ITEM_KIND;
+    }
+
+    // With headers and no delivery grade it is of STOMP: its name is a destination.
+    return properties === undefined ? SOCKETIO_MESSAGE_ITEM_KIND : STOMP_MESSAGE_ITEM_KIND;
+}
+
 /**
  * Which message judges an incoming frame: the one of the event the transport named, else the one
  * of the channel the payload names.
  */
-export function inboundAddressOf({
-    data,
-    event,
-}: Frame): { kind: InboundKind; channel: string } | null {
+export function inboundAddressOf(frame: Frame): { kind: InboundKind; channel: string } | null {
+    const { data, event } = frame;
+
     if (event !== undefined) {
-        return { kind: SOCKETIO_MESSAGE_ITEM_KIND, channel: event };
+        return { kind: namedKindOf(frame), channel: event };
     }
 
     // Asked only to judge, never while a row is drawn: a frame of any size names its message.

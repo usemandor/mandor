@@ -25,12 +25,17 @@ function rawBody(language: string): (body: { content: string }) => FormatDocumen
     return (body) => ({ mode: 'raw', raw: body.content, options: { raw: { language } } });
 }
 
+/** A request that sends no body, or one Postman has no place for. */
+function noBody(): undefined {
+    return undefined;
+}
+
 /** Where Postman keeps what a field of a form holds: a text in `value`, a file in `src`. */
 const VALUE_KEYS = { text: 'value', file: 'src' } as const;
 
 /** One handler per body type: a type added to the schema must add its row here. */
 const BODIES: KeyHandlers<'type', SendableBody, FormatDocument | undefined> = {
-    none: () => undefined,
+    none: noBody,
     json: rawBody('json'),
     text: rawBody('text'),
     xml: rawBody('xml'),
@@ -52,6 +57,8 @@ const BODIES: KeyHandlers<'type', SendableBody, FormatDocument | undefined> = {
         mode: 'graphql',
         graphql: { query: body.query, variables: body.variables },
     }),
+    // A gRPC request never reaches a v2.1 collection, which has no place for one.
+    grpc: noBody,
 };
 
 /** The `body` of a request of Postman, or nothing when the request sends none. */

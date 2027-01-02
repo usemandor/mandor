@@ -24,4 +24,12 @@ describe('the status of an answer, as a person reads it', () => {
         expect(statusText(null, out)).toBe('—');
         expect(out.tones).toEqual([['dim', '—']]);
     });
+
+    it('reads a gRPC status by its own name, not as one of HTTP', () => {
+        const out = captured();
+
+        expect(statusText(0, out, 'GRPC')).toBe('0 OK');
+        expect(statusText(5, out, 'GRPC')).toBe('5 NOT_FOUND');
+        expect(statusText(99, out, 'GRPC')).toBe('99 UNKNOWN');
+    });
 });

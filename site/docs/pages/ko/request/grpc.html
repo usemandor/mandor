@@ -1,0 +1,70 @@
+<!--
+title: gRPC 클라이언트: unary와 서버 스트리밍 · Mandor
+description: .proto 파일이나 서버 리플렉션으로 gRPC 호출을 보내고 상태, 메타데이터, 스트림을 확인한 뒤 grpcurl로 복사합니다.
+-->
+<h1>gRPC</h1>
+<p class="lead">
+    gRPC 요청은 unary 또는 서버 스트리밍 호출을 보냅니다. 변수, auth, 스크립트, 기록은 다른 요청과
+    같습니다.
+</p>
+
+<h2 id="write">작성하고 보내기</h2>
+<ol>
+    <li>
+        컬렉션이나 폴더에서 <strong>추가</strong>(<strong>+</strong>)로 <strong>gRPC 요청</strong>을
+        만듭니다.
+    </li>
+    <li>
+        서버 주소를 씁니다. <code>grpcs://</code>나 <code>https://</code>가 없으면 TLS 없이
+        호출합니다.
+    </li>
+    <li>
+        <strong>메서드 선택</strong> 후 메시지를 JSON으로 씁니다.
+        <strong>타입으로 예시 만들기</strong>가 첫 예시를 써 줍니다.
+    </li>
+    <li>보냅니다.</li>
+</ol>
+<pre><code class="language-bash">grpcurl -plaintext localhost:50051 list</code></pre>
+<pre><code class="language-json">{ "name": "{{user}}" }</code></pre>
+<p>
+    헤더는 <strong>메타데이터</strong>에 씁니다. <strong>설정</strong>에는 인증서 확인, TLS 버전과
+    cipher suite, authority, deadline, 연결 대기, 수신 한도, 기본값, keepalive가 있습니다.
+    클라이언트 스트리밍과 양방향 스트리밍 메서드는 목록에 표시되며 Mandor Realtime에서 열립니다.
+</p>
+
+<h2 id="contract">계약은 어디에서 오나</h2>
+<p>
+    메서드 선택기에서 <strong>.proto 파일 추가</strong> 또는 <strong>폴더 추가</strong>를 하면
+    내용이 정의로 워크스페이스에 저장되어 함께 이동하고 여러 요청이 공유합니다. 교체할 때 새 파일을
+    읽지 못하면 마지막 정상 정의가 남고, 사라진 메서드는 요청에 남으며 선택기가 알려 줍니다.
+</p>
+<p>
+    정의가 없으면 <strong>서버에 물어보기</strong>가 보낼 때마다 리플렉션으로 서비스를 읽습니다.
+    리플렉션이 알려 준 내용은 저장하지 않습니다. TLS 없는 HTTP/1.1 서버는 연결할 수 없음으로
+    보입니다.
+</p>
+
+<h2 id="answer">응답</h2>
+<p>
+    상태는 <code>5 NOT_FOUND</code>처럼 gRPC 코드와 이름이며, 메타데이터와 트레일러는 헤더 자리에
+    표시됩니다. deadline이나 연결 끊김처럼 서버가 보내지 않은 상태는 그렇게 표시됩니다. 서버
+    스트림은 도착하는 대로 메시지를 나열하고 <strong>중단</strong>로 끝냅니다. <code>int64</code>는
+    모든 자릿수를 지닌 텍스트로 읽습니다.
+</p>
+
+<h2 id="tools">grpcurl, 명령줄, 파일</h2>
+<p>
+    <code>grpcurl</code> 명령을 주소나 가져오기에 붙여 넣으면 gRPC 요청으로 열립니다.
+    <strong>코드</strong>는 요청을 <code>grpcurl</code>로 쓰며, grpcurl은 리플렉션으로 서버에 타입을
+    묻습니다. <code>mandor run</code>은 다른 요청처럼 보냅니다.
+</p>
+<p>
+    gRPC 요청은 OpenCollection과 Insomnia v5로 들어오고 나가며 Bruno와 Insomnia v4에서 들어옵니다.
+    Postman v2.1과 OpenAPI에는 gRPC 요청이 없으며, 내보내기가 빠진 항목을 알려 줍니다.
+</p>
+
+<h2 id="next">다음 단계</h2>
+<p>
+    서버가 주소 이상을 요구하면 <a href="{{docs}}request/network.html">인증서, Proxy, 쿠키</a>를
+    보세요.
+</p>

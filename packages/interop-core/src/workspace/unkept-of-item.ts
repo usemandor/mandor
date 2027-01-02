@@ -2,12 +2,16 @@ import {
     type CollectionItem,
     currentItemOf,
     GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
+    hasOwnScripts,
     httpSendOf,
     MESSAGE_ITEM_KIND,
+    MQTT_MESSAGE_ITEM_KIND,
     REQUEST_ITEM_KIND,
     requestItemBody,
     sendableItemOf,
     SOCKETIO_MESSAGE_ITEM_KIND,
+    STOMP_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 import { z } from 'zod';
 
@@ -20,7 +24,12 @@ import {
     type UnkeptLevels,
     type UnkeptOfRequest,
 } from './unkept-parts.js';
-import { messageLossesOf, socketIoLossesOf } from './unkept-of-message.js';
+import {
+    messageLossesOf,
+    mqttLossesOf,
+    socketIoLossesOf,
+    stompLossesOf,
+} from './unkept-of-message.js';
 
 /**
  * What a row needs to know of a request. A request that does not read is not the outline's to
@@ -28,7 +37,7 @@ import { messageLossesOf, socketIoLossesOf } from './unkept-of-message.js';
  */
 const requestPartsSchema = z.object({
     url: z.string().default('').catch(''),
-    body: z.object({ type: z.string() }).default({ type: 'none' }).catch({ type: 'none' }),
+    body: z.looseObject({ type: z.string() }).default({ type: 'none' }).catch({ type: 'none' }),
     bodySchema: z.string().default('').catch(''),
     responseSchemas: z.record(z.string(), z.unknown()).default({}).catch({}),
     examples: z
@@ -37,6 +46,7 @@ const requestPartsSchema = z.object({
         .catch([]),
     settings: z.record(z.string(), z.unknown()).default({}).catch({}),
     scripts: z.record(z.string(), z.unknown()).default({}).catch({}),
+    auth: z.record(z.string(), z.unknown()).default({}).catch({}),
 });
 
 function settingsLossOf(settings: Record<string, unknown>, unkept: UnkeptLevels): OutlineLoss[] {
@@ -71,6 +81,43 @@ function exampleLossesOf(
     return [unkept.request?.examples, ...graphqlLossOf(parts, unkept)];
 }
 
+/** What a gRPC block says about how it is called, which a format may have no field for. */
+const grpcCallSchema = z.object({
+    definition: z.string().optional(),
+    authority: z.string().optional(),
+    deadlineMs: z.number().optional(),
+    connectTimeoutMs: z.number().optional(),
+    includeDefaults: z.boolean().optional(),
+    keepaliveMs: z.number().optional(),
+});
+
+/** Whether the request says an auth of its own. */
+function hasOwnAuth(auth: Record<string, unknown>): boolean {
+    return typeof auth['type'] === 'string' && auth['type'] !== 'none';
+}
+
+/** What a gRPC request loses of its own: contract, settings, examples, auth and scripts. */
+function grpcLossesOf(
+    { body, examples, auth, scripts }: z.output<typeof requestPartsSchema>,
+    unkept: UnkeptLevels,
+): (OutlineLoss | undefined)[] {
+    const lost = unkept.request?.grpc;
+
+    if (body.type !== 'grpc' || lost === undefined) {
+        return [];
+    }
+
+    const { definition, ...settings } = grpcCallSchema.parse(body);
+
+    return [
+        ...(examples.length === 0 ? [] : [lost.examples]),
+        ...(definition === undefined ? [] : [lost.definition]),
+        ...(Object.keys(settings).length === 0 ? [] : [lost.settings]),
+        ...(hasOwnAuth(auth) ? [lost.auth] : []),
+        ...(hasOwnScripts(scripts) ? [lost.scripts] : []),
+    ];
+}
+
 function graphqlLossOf(
     { body }: z.output<typeof requestPartsSchema>,
     unkept: UnkeptLevels,
@@ -83,13 +130,14 @@ function graphqlLossOf(
 }
 
 /**
- * The body a request leaves with: a GraphQL request, or an old request with a GraphQL body sent by
- * POST, says what it loses as the POST it sends. Any other reads as the item holds it now.
+ * The body a request leaves with: a gRPC request, a GraphQL one, or an old request with a GraphQL
+ * body sent by POST, says what it loses as the POST it sends. Any other reads as the item holds
+ * it now.
  */
 export function sentBodyOf(item: CollectionItem): Record<string, unknown> {
     const { kind, fields } = currentItemOf(item.kind, item.body);
     const sendable =
-        kind === GRAPHQL_REQUEST_ITEM_KIND
+        kind === GRAPHQL_REQUEST_ITEM_KIND || kind === GRPC_REQUEST_ITEM_KIND
             ? sendableItemOf(kind, { ...fields, name: item.name })
             : undefined;
 
@@ -122,6 +170,7 @@ function requestLossesOf(
         ...(hasBase(parts.url) ? [unkept.request?.baseUrl] : []),
         bodyLossOf(parts.body.type, unkept.request),
         ...exampleLossesOf(parts, unkept),
+        ...grpcLossesOf(parts, unkept),
         ...(holdsSchemas(parts) ? [unkept.request?.schemas] : []),
         ...settingsLossOf(settings, unkept),
         ...scriptsLossesOf(scripts, unkept),
@@ -132,8 +181,11 @@ function requestLossesOf(
 const LOSSES = new Map([
     [REQUEST_ITEM_KIND, requestLossesOf],
     [GRAPHQL_REQUEST_ITEM_KIND, requestLossesOf],
+    [GRPC_REQUEST_ITEM_KIND, requestLossesOf],
     [MESSAGE_ITEM_KIND, messageLossesOf],
+    [MQTT_MESSAGE_ITEM_KIND, mqttLossesOf],
     [SOCKETIO_MESSAGE_ITEM_KIND, socketIoLossesOf],
+    [STOMP_MESSAGE_ITEM_KIND, stompLossesOf],
 ]);
 
 /** What the format loses of this item, the row's to say; the item still leaves. */

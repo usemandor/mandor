@@ -8,15 +8,24 @@ import { AppProviders } from '../../support/app-providers.js';
 afterEach(cleanup);
 
 function draw(
-    transport: 'graphql' | 'socketio' | 'websocket',
-    over: { expectAckEnabled?: boolean; onExpectAckChange?: () => void; onSend?: () => void } = {},
+    transport: 'graphql' | 'mqtt' | 'socketio' | 'websocket',
+    over: {
+        expectAckEnabled?: boolean;
+        onExpectAckChange?: () => void;
+        onPublishChange?: () => void;
+        onSend?: () => void;
+        publish?: { qos?: 0 | 1 | 2; retain?: boolean };
+    } = {},
 ): void {
     render(
         <EditorRail label="Editor actions">
             <ConnectionRailLead
+                connectionId="alpha"
                 expectAckEnabled={over.expectAckEnabled ?? false}
                 onExpectAckChange={over.onExpectAckChange ?? vi.fn()}
+                onPublishChange={over.onPublishChange ?? vi.fn()}
                 onSend={over.onSend ?? vi.fn()}
+                publish={over.publish}
                 transport={transport}
             />
         </EditorRail>,
@@ -67,5 +76,21 @@ describe('what leads the rail of an event', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Wait for ack' }));
 
         expect(onExpectAckChange).toHaveBeenCalledExactlyOnceWith(false);
+    });
+
+    it('offers how a broker delivers it only to a transport that has one', () => {
+        draw('websocket');
+
+        expect(screen.queryByRole('button', { name: /QoS/u })).toBeNull();
+    });
+
+    it('keeps the message at the broker once retain is pressed', () => {
+        const onPublishChange = vi.fn();
+
+        draw('mqtt', { onPublishChange, publish: { qos: 1 } });
+        fireEvent.click(screen.getByRole('button', { name: /^Retain/u }));
+
+        expect(screen.getByRole('button', { name: 'QoS' })).toBeInTheDocument();
+        expect(onPublishChange).toHaveBeenCalledExactlyOnceWith({ retain: true });
     });
 });

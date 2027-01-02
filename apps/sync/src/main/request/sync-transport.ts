@@ -1,9 +1,11 @@
 import type { SyncTransport } from '@mandor/runner';
 import {
+    assertUsableTls,
     cutResponseOf,
     headersOnWire,
     sendReasonOf,
     sendRequest,
+    tlsOptionsOf,
     withCookieHeader,
 } from '@mandor/transport-sync';
 
@@ -14,4 +16,6 @@ export const SYNC_TRANSPORT: SyncTransport = {
     headersOnWire,
     sendReasonOf,
     cutResponseOf,
+    assertUsableTls,
+    tlsOptionsOf,
 };

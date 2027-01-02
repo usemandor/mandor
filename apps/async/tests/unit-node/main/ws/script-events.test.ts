@@ -20,8 +20,12 @@ function scripts(events: Record<string, string>) {
     };
 }
 
-async function openWith(events: Record<string, string>): Promise<void> {
+async function openWith(
+    events: Record<string, string>,
+    settings: Record<string, unknown> = {},
+): Promise<void> {
     const answer = await sockets.open({
+        ...settings,
         transport: 'websocket',
         template: { url: echo.url },
         ...scripts(events),
@@ -53,6 +57,13 @@ function notices(): string[] {
     return sockets.notes
         .flatMap((note) => note.logs)
         .flatMap((log) => ('notice' in log ? [log.notice] : []));
+}
+
+/** What the scripts wrote to their console, in order. */
+function ran(): string[] {
+    return sockets.notes
+        .flatMap((note) => note.logs)
+        .flatMap((log) => ('text' in log ? [log.text] : []));
 }
 
 beforeEach(async () => {
@@ -154,6 +165,24 @@ describe('onMessage on each frame that arrives', () => {
             expect(echo.clientCount()).toBe(0);
         });
         expect(dropped()).toBeGreaterThan(0);
+    });
+
+    /** A server that answers and hangs up is common: what it said last is often the result. */
+    it('runs on every frame that arrived, though the server hung up right behind them', async () => {
+        // With no attempt left to make, the socket says it closed at once.
+        const reconnect = { baseMs: 0, ceilingMs: 0, maxAttempts: 0 };
+
+        await openWith({ onMessage: 'console.log(mandor.message.text);' }, { reconnect });
+
+        for (const text of ['one', 'two', 'three', 'result']) {
+            echo.broadcastText(text);
+        }
+
+        echo.closeClients(1000);
+
+        await waitFor(() => {
+            expect(ran()).toEqual(['one', 'two', 'three', 'result']);
+        });
     });
 
     it('stops on the next frame once the switch of this machine is off', async () => {

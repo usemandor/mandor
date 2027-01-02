@@ -13,6 +13,7 @@ describe('the visible name a file of the repo carries (name-in-text)', () => {
         ['an environment', `${WS}/environments/4t8k2m9x1c0d.yaml`],
         ['a connection', `${WS}/connections/7h3n5v8b2z4q.yaml`],
         ['a saved schema', `${WS}/graphql-schemas/7h3n5v8b2z4q.yaml`],
+        ['a gRPC definition', `${WS}/grpc-definitions/7h3n5v8b2z4q.yaml`],
     ])('reads the name of %s from its text', (_case, path) => {
         expect(nameInText(path, 'kind: message\nname: Crear pedido\n')).toBe('Crear pedido');
     });

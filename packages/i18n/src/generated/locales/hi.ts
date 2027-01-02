@@ -18,6 +18,7 @@ import hiErrors from '../../lang/hi/errors.json?raw';
 import hiExport from '../../lang/hi/export.json?raw';
 import hiFaults from '../../lang/hi/faults.json?raw';
 import hiGraphql from '../../lang/hi/graphql.json?raw';
+import hiGrpc from '../../lang/hi/grpc.json?raw';
 import hiHistory from '../../lang/hi/history.json?raw';
 import hiImport from '../../lang/hi/import.json?raw';
 import hiMenu from '../../lang/hi/menu.json?raw';
@@ -54,6 +55,7 @@ export function readMessages(): object {
         export: JSON.parse(hiExport) as object,
         faults: JSON.parse(hiFaults) as object,
         graphql: JSON.parse(hiGraphql) as object,
+        grpc: JSON.parse(hiGrpc) as object,
         history: JSON.parse(hiHistory) as object,
         import: JSON.parse(hiImport) as object,
         menu: JSON.parse(hiMenu) as object,

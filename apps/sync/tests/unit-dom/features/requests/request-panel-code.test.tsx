@@ -1,7 +1,7 @@
 import { ItemProvider, itemResource } from '@mandor/collections';
 import { envStore } from '@mandor/env';
 import { success } from '@mandor/ipc';
-import type { CurlParse } from '@mandor/schema';
+import { createSendableItem, type CurlParse } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,6 +10,7 @@ import { syncBridge } from '../../../../src/renderer/app/sync-bridge.js';
 import { RequestPanel } from '../../../../src/renderer/features/requests/components/panel/RequestPanel.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/index.js';
 import { AppProviders } from '../../support/app-providers.js';
+import { GRPC_SECTIONS, lazyLoaded } from '../../support/lazy-loaded.js';
 import { stubClipboard } from '../../support/http-response.js';
 
 // useRequestCode.ts, through the panel like every consumer.
@@ -125,6 +126,25 @@ describe('the curl and the code of the panel of a request', () => {
             expect(writeText).toHaveBeenCalledWith("curl 'http://localhost/a'");
         });
         expect(await screen.findByText('Code copied')).toBeVisible();
+    });
+
+    it('offers a gRPC request as grpcurl, the one thing that sends it', async () => {
+        const snippet = vi
+            .spyOn(syncBridge.codegen, 'snippet')
+            .mockResolvedValue(
+                success({ code: 'grpcurl x', leftOutFile: null, leftOutAuth: null }),
+            );
+
+        requestsStore
+            .getState()
+            .setRequest(RESOURCE, createSendableItem({ kind: 'grpc', name: 'Greet' }));
+        draw();
+        await lazyLoaded(GRPC_SECTIONS);
+        fireEvent.click(await screen.findByRole('button', { name: 'Code' }));
+        await enabledCopy();
+
+        expect(snippet).toHaveBeenCalledWith(expect.objectContaining({ target: 'grpcurl' }));
+        expect(screen.getByRole('combobox', { name: 'Language' })).toHaveTextContent('grpcurl');
     });
 
     it('asks again when another language is picked', async () => {

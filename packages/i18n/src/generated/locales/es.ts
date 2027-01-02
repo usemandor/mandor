@@ -18,6 +18,7 @@ import esErrors from '../../lang/es/errors.json?raw';
 import esExport from '../../lang/es/export.json?raw';
 import esFaults from '../../lang/es/faults.json?raw';
 import esGraphql from '../../lang/es/graphql.json?raw';
+import esGrpc from '../../lang/es/grpc.json?raw';
 import esHistory from '../../lang/es/history.json?raw';
 import esImport from '../../lang/es/import.json?raw';
 import esMenu from '../../lang/es/menu.json?raw';
@@ -54,6 +55,7 @@ export function readMessages(): object {
         export: JSON.parse(esExport) as object,
         faults: JSON.parse(esFaults) as object,
         graphql: JSON.parse(esGraphql) as object,
+        grpc: JSON.parse(esGrpc) as object,
         history: JSON.parse(esHistory) as object,
         import: JSON.parse(esImport) as object,
         menu: JSON.parse(esMenu) as object,

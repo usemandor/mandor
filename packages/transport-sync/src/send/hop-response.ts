@@ -3,6 +3,7 @@ import { Readable } from 'node:stream';
 import type { Dispatcher } from 'undici';
 
 import type { ReadBodyOutcome } from '../body/read-body.js';
+import type { LiveHead } from '../live/live-port.js';
 import type { ConnectionPhases } from '../timing/connection-phases.js';
 import type { SyncRequest } from '../request/sync-request.js';
 import type { SyncResponse } from '../response/sync-response.js';
@@ -27,23 +28,20 @@ const HTTP_VERSION_OF_ALPN: ReadonlyMap<string | null, SyncResponse['httpVersion
 /** What a response reads of the request it answers: its head and body, and whether a proxy carried it. */
 export type AnsweredRequest = Pick<SyncRequest, 'body' | 'headers' | 'method' | 'proxy' | 'url'>;
 
-export function responseOf(
+/** The head of a hop as its response tells it; the total is of the whole send, not known here. */
+export function headOf(
     handler: RawResponseHandler,
     phases: ConnectionPhases,
-    body: ReadBodyOutcome,
     request: AnsweredRequest,
-): SyncResponse {
+): LiveHead {
     const { status, headers } = handler.head;
     const raw = handler.head.statusText;
-    const statusText = raw === '' ? (http.STATUS_CODES[status] ?? '') : raw;
 
-    return {
+    const head = {
         status,
-        statusText,
+        statusText: raw === '' ? (http.STATUS_CODES[status] ?? '') : raw,
         httpVersion: HTTP_VERSION_OF_ALPN.get(phases.alpnProtocol) ?? '1.1',
         headers,
-        body: body.body,
-        sizes: { ...body.sizes, ...headSizesOf(request, { status, statusText, headers }) },
         timings: {
             dnsMs: phases.dnsMs,
             connectMs: phases.connectMs,
@@ -52,6 +50,23 @@ export function responseOf(
             totalMs: 0,
             viaProxy: request.proxy !== undefined,
         },
+    };
+
+    return { ...head, sizes: headSizesOf(request, head) };
+}
+
+export function responseOf(
+    handler: RawResponseHandler,
+    phases: ConnectionPhases,
+    body: ReadBodyOutcome,
+    request: AnsweredRequest,
+): SyncResponse {
+    const { sizes, ...head } = headOf(handler, phases, request);
+
+    return {
+        ...head,
+        body: body.body,
+        sizes: { ...body.sizes, ...sizes },
         redirects: [],
         ...(phases.network === null ? {} : { network: phases.network }),
     };

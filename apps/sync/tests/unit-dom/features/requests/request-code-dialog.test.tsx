@@ -1,3 +1,4 @@
+import { snippetTargetsOf } from '@mandor/schema';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,6 +20,7 @@ function draw(snippet: SnippetState | null, handlers: { onCopy?: () => void } = 
             open
             snippet={snippet}
             target="curl"
+            targets={snippetTargetsOf('request')}
         />,
         { wrapper: AppProviders },
     );

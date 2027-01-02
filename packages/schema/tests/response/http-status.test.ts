@@ -10,9 +10,13 @@ describe('the status of a response', () => {
         ]);
     });
 
+    it('is the code of a gRPC answer below a hundred', () => {
+        expect([0, 5, 16].map((status) => httpStatusSchema.parse(status))).toEqual([0, 5, 16]);
+    });
+
     it('is nothing else', () => {
         expect(
-            [99, 1_000, 200.5].map((status) => httpStatusSchema.safeParse(status).success),
+            [-1, 1_000, 200.5].map((status) => httpStatusSchema.safeParse(status).success),
         ).toEqual([false, false, false]);
     });
 });

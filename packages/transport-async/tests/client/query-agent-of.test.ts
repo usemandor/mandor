@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { EngineTransport, SocketIoVersion } from '../../src/client/socketio-dial.js';
+import type { EngineTransport } from '../../src/client/socketio-dial.js';
+import type { SocketIoVersion } from '../../src/client/socketio-version.js';
 import { startTunnelProxy, type Closable } from '../support/network-servers.js';
 import { socketIoDialBench, transportsOf } from '../support/socketio-dial-bench.js';
 import { startSocketIoServer } from '../support/socketio-server.js';

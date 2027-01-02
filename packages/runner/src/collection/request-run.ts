@@ -9,7 +9,7 @@ import type { RequestRun } from './run-request.js';
 /** What the sends of a run take of whoever runs: scripts, network, transport, tokens and log. */
 export type RunSendDeps = Pick<
     SendItemDeps,
-    'scripts' | 'logger' | 'networkFor' | 'transport' | 'oauth' | 'warn' | 'afterSend'
+    'scripts' | 'logger' | 'networkFor' | 'transport' | 'oauth' | 'warn' | 'afterSend' | 'live'
 >;
 
 /** What the sends of a run read of what it was asked. */

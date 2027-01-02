@@ -33,7 +33,8 @@ work syncs to with `--repo <dir>`.
   `"Payments/Orders/GET /orders/{id}"`. `--id <id>` names it by the id `ls` prints instead.
 - `mandor send <url | curl …>` sends a request without creating anything, with `--workspace` and
   `--env` for its variables, and `--save` keeps it. The options of Mandor go before the curl;
-  `--out <file>`, or curl's `-o`, writes the body as it arrived.
+  `--out <file>`, or curl's `-o`, writes the body as it arrived. A
+  `text/event-stream` answer is written event by event while it arrives, until Ctrl+C.
 - `mandor curl <address>` prints a saved request as a curl command. Every secret stays as
   `{{name}}`.
 - `mandor import <file> --workspace <name>` brings an OpenAPI, Postman, Insomnia, Bruno, HAR or

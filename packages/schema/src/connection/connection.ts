@@ -4,10 +4,15 @@ import type { RequestLine } from '../request/request-line.js';
 import type { ConnectionScripts } from '../script/own-scripts.js';
 import type { ConnectionTransport } from './connection-transport.js';
 import type { GraphqlOptions } from './graphql-options.js';
+import type { GrpcOptions } from './grpc-options.js';
 import type { HandshakeOptions } from './handshake-options.js';
 import type { KeepaliveOptions } from './keepalive-options.js';
+import type { MqttOptions } from './mqtt-options.js';
 import type { RetryOptions } from './retry-options.js';
 import type { SocketIoOptions } from './socketio-options.js';
+import type { SseOptions } from './sse-options.js';
+import type { StompOptions } from './stomp-options.js';
+import type { SubscriptionEntry } from './subscription-entry.js';
 import type { WebsocketOptions } from './websocket-options.js';
 
 /** A persisted async connection. It resolves `{{var}}` against exactly one environment. */
@@ -50,6 +55,16 @@ export type Connection = {
     socketio?: SocketIoOptions | undefined;
     /** The settings this connection speaks GraphQL over its socket with. Absent fields are the defaults. */
     graphql?: GraphqlOptions | undefined;
+    /** The settings this connection reads its server-sent events with. Absent fields are the defaults. */
+    sse?: SseOptions | undefined;
+    /** The settings this connection speaks to its broker with. Absent fields are the defaults. */
+    mqtt?: MqttOptions | undefined;
+    /** The settings this connection speaks STOMP with. Absent fields are the defaults. */
+    stomp?: StompOptions | undefined;
+    /** The settings this connection calls its gRPC server with. Absent fields are the defaults. */
+    grpc?: GrpcOptions | undefined;
+    /** What the broker is asked to deliver, for the transports that subscribe. */
+    subscriptions?: SubscriptionEntry[] | undefined;
     /**
      * Where this connection came from. Absent means a person wrote it. Present names the
      * import that did, so a re-import updates it in place instead of duplicating it.

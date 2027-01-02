@@ -44,6 +44,11 @@ export function requestBodyOf(body: InsomniaBody | undefined): BodyMapping {
         return { body: NONE, degradations: [] };
     }
 
+    // Only the reader of a gRPC request gives its body a method: a type a person wrote is no call.
+    if (body.method !== undefined) {
+        return grpc(body.method, body.text);
+    }
+
     const mimeType = mimeTypeOf(body);
     const build = BUILDERS.get(mimeType);
 
@@ -138,4 +143,11 @@ function jsonOf(text: string): unknown {
     } catch {
         return undefined;
     }
+}
+
+/** Insomnia names a method from the root; Mandor names it without. */
+function grpc(named: string, message: string): BodyMapping {
+    const method = named.replace(/^\//u, '');
+
+    return { body: { type: 'grpc', method, message }, degradations: [] };
 }

@@ -14,10 +14,12 @@ import { followOperationMoves } from '../../../operation-composer/follow-operati
 import { trackOperationFrames } from '../../../operation-composer/track-operation-frames.js';
 import { registerOutboundPort } from '../../../outbound/outbound-registry.js';
 import { connectionsStore } from '../connections-store.js';
-import { selectConnections, selectConnectionStateFor } from '../selectors.js';
+import { liveBrokerStore } from '../live-broker-store.js';
+import { selectConnections, selectConnectionStateFor, selectTransportFor } from '../selectors.js';
 import { connectionOutbound } from '../lib/connection-outbound.js';
 import { connectionFaultEntry } from '../lib/connection-fault-entry.js';
 import { connectionStatusEntry } from '../lib/connection-status-entry.js';
+import { followSubscriptionEdits } from '../lib/follow-subscription-edits.js';
 import { messageEntry } from '../lib/connection-message-entry.js';
 import { openConnection } from '../lib/open-connection.js';
 import { openConnectionResource } from '../lib/open-connection-resource.js';
@@ -30,10 +32,15 @@ import { useWorkspaceScope } from './useWorkspaceScope.js';
  */
 function lineOfPush(push: WsStatePush, previous: WsState): NewActivityEntry | undefined {
     if (push.attempt !== undefined) {
-        return connectionFaultEntry(push.reason, Date.now(), closureOf(push), push.answer);
+        return connectionFaultEntry({
+            reason: push.reason,
+            closure: closureOf(push),
+            answer: push.answer,
+            transport: transportOf(push.connectionId),
+        });
     }
 
-    return connectionStatusEntry(previous, push.state);
+    return connectionStatusEntry(previous, push.state, Date.now(), push);
 }
 
 /**
@@ -45,7 +52,22 @@ const FALLEN: ReadonlySet<WsState> = new Set<WsState>(['closed', 'error', 'recon
 /** Whether the code a socket closed with says why: only the GraphQL protocols give theirs meaning. */
 const CLOSE_CODE_TELLS_WHY: Readonly<Record<ConnectionTransport, boolean>> = {
     graphql: true,
+    grpc: false,
+    mqtt: false,
     socketio: false,
+    sse: false,
+    stomp: false,
+    websocket: false,
+};
+
+/** Whether a row of the timeline says, before the payload, the name the server gave: event, topic or destination. */
+const ROWS_NAME_THEIR_EVENT: Readonly<Record<ConnectionTransport, boolean>> = {
+    graphql: false,
+    grpc: false,
+    mqtt: true,
+    socketio: false,
+    sse: true,
+    stomp: true,
     websocket: false,
 };
 
@@ -55,12 +77,35 @@ const CLOSE_CODE_TELLS_WHY: Readonly<Record<ConnectionTransport, boolean>> = {
  */
 const ENDS_OPERATIONS: ReadonlySet<WsState> = new Set<WsState>(['closing', 'error']);
 
-function closureOf(push: WsStatePush): WsStatePush['closure'] {
-    const connection = selectConnections(connectionsStore.getState()).find(
-        (each) => each.id === push.connectionId,
-    );
+/**
+ * A gRPC call is not ended by an error: main ends each with a line of its own, and one that
+ * outlived a GOAWAY goes on past it, still to be written to and cancelled.
+ */
+const ENDED_BY_LINES: ReadonlySet<ConnectionTransport | undefined> = new Set(['grpc']);
 
-    if (connection === undefined || !CLOSE_CODE_TELLS_WHY[connection.transport]) {
+/** Each dial asks its subscriptions anew: what the socket before was granted is over. */
+const ENDS_SUBSCRIPTIONS: ReadonlySet<WsState> = new Set<WsState>([
+    'closed',
+    'closing',
+    'connecting',
+    'error',
+    'reconnecting',
+]);
+
+function transportOf(connectionId: string): ConnectionTransport | undefined {
+    return selectTransportFor(connectionId)(connectionsStore.getState());
+}
+
+function endsOperations({ connectionId, state }: WsStatePush): boolean {
+    const outlives = state === 'error' && ENDED_BY_LINES.has(transportOf(connectionId));
+
+    return ENDS_OPERATIONS.has(state) && !outlives;
+}
+
+function closureOf(push: WsStatePush): WsStatePush['closure'] {
+    const transport = transportOf(push.connectionId);
+
+    if (transport === undefined || !CLOSE_CODE_TELLS_WHY[transport]) {
         return undefined;
     }
 
@@ -81,11 +126,17 @@ function followSocketStates(onFallen: (connectionId: string) => void): () => voi
 
         const previous = selectConnectionStateFor(push.connectionId)(connectionsStore.getState());
 
-        connectionsStore.getState().setConnectionState(push.connectionId, push.state, push.attempt);
+        connectionsStore
+            .getState()
+            .setConnectionState(push.connectionId, push.state, push.attempt, push.waitMs);
         // Every push says again whether the tries ran out: the next one that does not, takes it.
         connectionsStore.getState().setRevivable(push.connectionId, push.exhausted === true);
 
-        if (ENDS_OPERATIONS.has(push.state)) {
+        if (ENDS_SUBSCRIPTIONS.has(push.state)) {
+            liveBrokerStore.getState().forgetSubscriptions(push.connectionId);
+        }
+
+        if (endsOperations(push)) {
             liveOperationsStore.getState().clear(push.connectionId);
         }
 
@@ -114,16 +165,26 @@ function followRecordings(): () => void {
 
 function followActivity(): () => void {
     return asyncBridge.ws.onActivity((push) => {
-        const resource = openConnectionResource(push.connectionId);
-
-        if (resource === undefined || isReleased(push.connectionId)) {
+        if (isReleased(push.connectionId)) {
             return;
         }
+
+        // Heard whether or not a tab shows it: the line of subscriptions reads it later.
+        liveBrokerStore.getState().hear(push);
+
+        const resource = openConnectionResource(push.connectionId);
+
+        if (resource === undefined) {
+            return;
+        }
+
+        const transport = transportOf(push.connectionId);
+        const named = transport !== undefined && ROWS_NAME_THEIR_EVENT[transport];
 
         activityStore.getState().appendActivity(
             resource,
             trackOperationFrames(push.connectionId, push.records, push.ended).map((record) =>
-                messageEntry(record, push.environmentId),
+                messageEntry(record, push.environmentId, named),
             ),
             push.dropped,
         );
@@ -176,6 +237,7 @@ export function useConnectionPushes(): void {
             // A composer holds a file of the collection: renaming it is a rename, never a close.
             followComposerEventMoves(),
             followOperationMoves(),
+            followSubscriptionEdits(),
             // What this app can send through: the collection writes frames and never learns sockets.
             registerOutboundPort(connectionOutbound()),
         ];

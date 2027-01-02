@@ -39,9 +39,10 @@ describe('what the code leaves waiting when a test file ends (timerLedger)', () 
         const writes = [];
 
         ledger.start((/** @type {string} */ id) => writes.push(id), 400, 'orders');
-        ledger.runLeftovers();
-        ledger.runLeftovers();
 
+        // Whoever asks again after waiting for what ran knows when there is nothing more.
+        expect(ledger.runLeftovers()).toBe(true);
+        expect(ledger.runLeftovers()).toBe(false);
         expect(writes).toEqual(['orders']);
         expect(host.armed.size).toBe(0);
     });

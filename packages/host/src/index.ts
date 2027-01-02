@@ -5,6 +5,7 @@
 export type { ChooseSavePath } from './export/choose-save-path.js';
 export { systemSaveDialog } from './export/system-save-dialog.js';
 export { systemOpenDialog } from './import/system-open-dialog.js';
+export { registerGrpcDefinitionHandlers } from './grpc/grpc-definition.handlers.js';
 export { failureOf } from './ipc/failure-of.js';
 export { rootedHandler } from './ipc/rooted-handler.js';
 export { checkedRequest, type ToldAt } from './ipc/checked-request.js';
@@ -18,6 +19,7 @@ export { reshapeRepo } from './repo/reshape-repo.js';
 
 export type { HandlerIpc } from './ipc/handler-ipc.js';
 export { pushToWindow, type PushTarget } from './ipc/push-to-window.js';
+export { cutOnReload } from './window/cut-on-reload.js';
 
 export { readSecret } from './origin/secret-store.js';
 export { systemNetworkFor } from './network/system-network-for.js';

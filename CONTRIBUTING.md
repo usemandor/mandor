@@ -111,7 +111,8 @@ tree, uncommitted changes included.
 ## Layout
 
 Two Electron apps, one codebase. `apps/async` speaks realtime protocols (WebSocket, Socket.IO,
-AsyncAPI); `apps/sync` speaks request and response (HTTP, GraphQL, OpenAPI, Postman, HAR, curl).
+GraphQL subscriptions, gRPC streams, SSE, MQTT, STOMP, AsyncAPI); `apps/sync` speaks request and
+response (HTTP, GraphQL, gRPC, OpenAPI, Postman, HAR, curl).
 They never import each other.
 
 A package's layer comes from its dependencies: with `react` it is **dom**, with `electron` it is
@@ -191,7 +192,7 @@ by something.
 
 `schema-depends-on-nothing` · `ipc-is-types-only` · `ui-knows-no-domain` ·
 `pure-packages-have-no-runtime-host` · `store-fs-does-not-run-git` ·
-`merge-touches-neither-git-nor-disk` · `vars-imports-only-schema` · `validate-imports-only-itself`
+`merge-touches-neither-git-nor-disk` · `vars-imports-only-schema` · `validate-imports-only-itself` · `event-stream-imports-only-itself`
 · `interop-imports-only-schema-and-itself` ·
 `formats-do-not-import-formats` ·
 `a-format-library-stays-in-its-format` · `listing-a-format-loads-no-parser` · `transport-stays-a-leaf` ·

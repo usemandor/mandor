@@ -15,6 +15,7 @@ import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
 import { enginePathWritable, namespaceWritable } from '../../lib/typed-socket-options.js';
 import { AckTimeoutRow } from './AckTimeoutRow.js';
 import { MessageSizeRow } from './MessageSizeRow.js';
+import { VerifyCertificateRow } from './VerifyCertificateRow.js';
 
 type SocketIoSettingsRowsProps = {
     connection: Connection;
@@ -35,7 +36,8 @@ const VERSION_LABELS: Record<SocketIoVersion, string> = {
 /**
  * The rows a Socket.IO connection dials with: the protocol its server speaks, the namespace it
  * joins, where the server mounts Engine.IO, how the bytes travel underneath, and how long an
- * emit waits for its ack and how big a frame it takes — those two over the defaults of the app.
+ * emit waits for its ack, how big a frame it takes and whether it checks the certificate — those
+ * three over the defaults of the app.
  * Every change writes the socketio group as the file has it, so the entries it does not touch
  * stay as they were.
  */
@@ -120,6 +122,7 @@ export function SocketIoSettingsRows({
             </SettingRow>
             <AckTimeoutRow editing={appDefaulted} />
             <MessageSizeRow editing={appDefaulted} />
+            <VerifyCertificateRow editing={appDefaulted} scheme="https" />
         </>
     );
 }

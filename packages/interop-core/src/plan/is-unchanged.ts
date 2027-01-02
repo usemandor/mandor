@@ -80,6 +80,7 @@ const COMPARISONS: Record<ResourcePlace, Comparison> = {
     folder: folderAsWritten,
     globals: notComparable,
     'graphql-schema': claimedAsWritten,
+    'grpc-definition': claimedAsWritten,
     item: itemAsWritten,
     model: claimedAsWritten,
     response: claimedAsWritten,

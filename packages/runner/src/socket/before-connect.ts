@@ -15,7 +15,6 @@ import { scriptPlaceOf } from '../script/script-place.js';
 import { variableSnapshot } from '../script/variable-snapshot.js';
 import { signingScopeOf } from '../script/signing-scope.js';
 import { success, type ErrorCode, type Result, type WsOpenRequest } from '@mandor/ipc';
-import { scriptNotice } from '@mandor/schema';
 import { readModelSchemas } from '@mandor/store-fs';
 
 import {
@@ -51,8 +50,6 @@ export type ConnectionGuard = {
 /** The guard the open goes out with, or why it does not; and what the scripts said either way. */
 export type BeforeConnect = {
     output: ChainResult | undefined;
-    /** A script truly ran: a retry of the socket would reuse what it fetched once. */
-    ran: boolean;
     result: Result<ConnectionGuard>;
 };
 
@@ -87,13 +84,6 @@ export function beforeConnectEntries(input: WsOpenRequest): ChainEntry[] {
             enabled: entry.enabled,
         },
     ];
-}
-
-/** Whether some script of the chain ran: not switched off, not skipped, not off by itself. */
-function ranAny(entries: readonly ChainEntry[], output: ChainResult): boolean {
-    const enabled = entries.filter((entry) => entry.enabled !== false).length;
-
-    return enabled > output.skipped.length + output.switchedOff;
 }
 
 type BeforeRun = {
@@ -138,15 +128,11 @@ function runBefore(deps: ConnectionScriptDeps, run: BeforeRun): Promise<ChainRes
     );
 }
 
-/** The line a socket whose script ran leaves: it stops retrying on its own. */
-const NO_RECONNECT_NOTE = scriptNotice('no-reconnect');
-
 /**
  * The script of `onBeforeConnect`, then the guard the open resolves with. The disk is read once
  * here for the scripts, the variables and the auth. An open that skips its scripts still resolves
  * with what scripts set before, and with the rule of destination. A script that fails, or a chain
- * that runs out of time, keeps the socket from opening. A socket whose script ran does not
- * reconnect on its own, and the console says so.
+ * that runs out of time, keeps the socket from opening.
  */
 export async function scriptsBeforeConnect(
     deps: ConnectionScriptDeps,
@@ -162,10 +148,9 @@ export async function scriptsBeforeConnect(
         entries.length === 0
             ? undefined
             : await runBefore(deps, { scope, at, input, entries, signal, root: place.root });
-    const ran = output !== undefined && ranAny(entries, output);
 
     if (output?.error !== undefined) {
-        return { output, ran, result: chainFailure(output.error, CODE_OF_END) };
+        return { output, result: chainFailure(output.error, CODE_OF_END) };
     }
 
     const applied =
@@ -173,10 +158,6 @@ export async function scriptsBeforeConnect(
             ? untouched(input.template)
             : applyConnectionEffects(input.template, output.effects);
     const script = deps.scriptVariables.values(at);
-    const said =
-        output !== undefined && ran
-            ? { ...output, logs: [...output.logs, NO_RECONNECT_NOTE] }
-            : output;
 
-    return { output: said, ran, result: success({ scope, script, base: input.template, applied }) };
+    return { output, result: success({ scope, script, base: input.template, applied }) };
 }

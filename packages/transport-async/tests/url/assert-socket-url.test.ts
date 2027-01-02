@@ -51,6 +51,40 @@ describe('assertSocketUrl', () => {
         }).toThrow(SocketUrlError);
     });
 
+    it('lets an http url through when the transport reads server-sent events', () => {
+        expect(assertSocketUrl('sse', 'http://localhost:3000/events').protocol).toBe('http:');
+        expect(assertSocketUrl('sse', 'https://example.com/events').protocol).toBe('https:');
+        expect(() => {
+            assertSocketUrl('sse', 'ws://example.com/events');
+        }).toThrow(SocketUrlError);
+    });
+
+    it('lets through the four schemes a broker is reached by, and no other', () => {
+        for (const url of ['mqtt://a', 'mqtts://a:8883', 'ws://a/mqtt', 'wss://a/mqtt']) {
+            expect(assertSocketUrl('mqtt', url).hostname).toBe('a');
+        }
+
+        expect(reasonOf('mqtt', 'http://example.com')).toBe('scheme');
+        expect(reasonOf('mqtt', 'tcp://example.com')).toBe('scheme');
+    });
+
+    /** `mqtt:` is no special scheme of a URL: it parses with an empty host. */
+    it('refuses a broker address without a host', () => {
+        expect(reasonOf('mqtt', 'mqtt:///topic')).toBe('unparsable');
+    });
+
+    it('lets a websocket or a bare socket url through when the transport speaks stomp', () => {
+        for (const scheme of ['ws', 'wss', 'stomp', 'stomps']) {
+            expect(assertSocketUrl('stomp', `${scheme}://broker:61613`).protocol).toBe(
+                `${scheme}:`,
+            );
+        }
+
+        expect(reasonOf('stomp', 'http://broker')).toBe('scheme');
+        expect(reasonOf('stomp', 'stomp:///queue/a')).toBe('unparsable');
+        expect(reasonOf('stomp', 'stomp:broker')).toBe('unparsable');
+    });
+
     it('keeps the path and the query of what it lets through', () => {
         const url = assertSocketUrl('websocket', 'wss://example.com/socket?token=abc');
 
@@ -112,6 +146,17 @@ describe('assertSocketUrl', () => {
         ['socketio', 'file:///etc/passwd', 'scheme'],
     ] as const)('says why %s refuses %s: %s', (transport, value, reason) => {
         expect(reasonOf(transport, value)).toBe(reason);
+    });
+
+    /** The CLI and the MCP print this message as it comes. */
+    it.each([
+        ['mqtt', 'https://example.com', 'mqtt://, mqtts://, ws://, wss://'],
+        ['stomp', 'http://example.com', 'ws://, wss://, stomp://, stomps://'],
+        ['socketio', 'ws://example.com', 'http://, https://'],
+    ] as const)('names what %s dials when it refuses %s', (transport, value, dialed) => {
+        expect(() => {
+            assertSocketUrl(transport, value);
+        }).toThrow(`it dials ${dialed}`);
     });
 
     it('refuses a string that is not a url at all', () => {

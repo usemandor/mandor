@@ -486,8 +486,20 @@ export {
     type ActivityRecord,
     type WsActivityPush,
 } from './ws/ws-activity.js';
-export { localEndOf, operationEndOf, type LocalEnd } from './ws/operation-end.js';
+export { crossedTheWire } from './ws/crossed-the-wire.js';
+export { localEndOf, operationEndOf, operationIdOf, type LocalEnd } from './ws/operation-end.js';
 export type { WsArea } from './ws/ws-area.js';
+export {
+    wsCallRequestSchema,
+    wsCallSendRequestSchema,
+    wsCallStartRequestSchema,
+    wsGrpcContractRequestSchema,
+    type WsCallRequest,
+    type WsCallSendRequest,
+    type WsCallStartRequest,
+    type WsGrpcContractRequest,
+} from './ws/ws-grpc-call.js';
+export { wsGrpcFrameSchema, type WsGrpcFrame, type WsGrpcFrameKind } from './ws/ws-grpc-frame.js';
 export {
     wsActivityConfigureRequestSchema,
     type WsActivityConfigureRequest,
@@ -511,10 +523,29 @@ export {
     type WsOperationStopRequest,
 } from './ws/ws-operation-stop.js';
 export {
+    wsAcknowledgeRequestSchema,
+    wsAcknowledgementResultSchema,
+    wsAcknowledgementSchema,
+    type WsAcknowledgeRequest,
+    type WsAcknowledgement,
+} from './ws/ws-acknowledge.js';
+export {
+    wsSubscribeRequestSchema,
+    wsUnsubscribeRequestSchema,
+    type WsSubscribeRequest,
+    type WsSubscriptionState,
+    type WsUnsubscribeRequest,
+} from './ws/ws-subscription.js';
+export type {
+    RecordedBrokerNotice,
+    RecordedMessageProperties,
+    WsSubscriptionOutcome,
+} from './ws/ws-broker-fields.js';
+export {
     wsGraphqlSchemaRequestSchema,
     type WsGraphqlSchemaRequest,
 } from './ws/ws-graphql-schema.js';
-export { WS_FAILURE_CODE, type WsFailureReason } from './ws/ws-failure-reason.js';
+export { WS_FAILURE_CODE, wsFailureCode, type WsFailureReason } from './ws/ws-failure-reason.js';
 export { graphqlCloseError } from './ws/graphql-close-error.js';
 export { wsStatePushSchema, type WsState, type WsStatePush } from './ws/ws-state.js';
 export {
@@ -560,6 +591,14 @@ export {
     type RequestScriptOutput,
 } from './request/request-script-output.js';
 export {
+    LIVE_BYTES_KEPT,
+    LIVE_EVENT_BYTES,
+    LIVE_EVENTS_KEPT,
+    requestLiveSchema,
+    type LiveEvent,
+    type RequestLive,
+} from './request/request-live.js';
+export {
     requestSendLogSchema,
     SEND_LOG_BODY_MAX,
     type RequestSendLog,
@@ -567,6 +606,32 @@ export {
 export type { RequestArea } from './request/request-area.js';
 
 export type { GraphqlArea } from './graphql/graphql-area.js';
+export type { GrpcArea } from './grpc/grpc-area.js';
+export type { GrpcDefinitionsArea } from './grpc/grpc-definitions-area.js';
+export {
+    grpcContractRequestSchema,
+    grpcContractResultSchema,
+    type GrpcContractRequest,
+} from './grpc/grpc-contract-read.js';
+export {
+    grpcContractSummarySchema,
+    type GrpcContractSummary,
+    type GrpcMethodView,
+    type GrpcServiceView,
+} from './grpc/grpc-contract-summary.js';
+export {
+    grpcDefinitionAddRequestSchema,
+    grpcDefinitionAddResultSchema,
+    grpcDefinitionDeleteRequestSchema,
+    grpcDefinitionListRequestSchema,
+    grpcDefinitionListResultSchema,
+    grpcDefinitionRenameRequestSchema,
+    type GrpcDefinitionAddRequest,
+    type GrpcDefinitionDeleteRequest,
+    type GrpcDefinitionListRequest,
+    type GrpcDefinitionRenameRequest,
+} from './grpc/grpc-definitions.js';
+
 export {
     graphqlIntrospectResultSchema,
     type GraphqlIntrospectRequest,

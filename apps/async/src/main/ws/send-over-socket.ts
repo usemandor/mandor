@@ -1,6 +1,7 @@
 import type { AppHandlerContext } from '@mandor/host';
-import { failure, wsSendRequestSchema, type Empty, type Result } from '@mandor/ipc';
+import { failure, wsSendRequestSchema, type Empty, type ErrorCode, type Result } from '@mandor/ipc';
 import { type OpenedSocket, type ReadSecretValue, resolveWsSend } from '@mandor/runner';
+import type { ConnectionTransport } from '@mandor/schema';
 
 import { socketAttempt } from './socket-attempt.js';
 import type { SocketManager } from './socket-manager.js';
@@ -12,6 +13,16 @@ type SendDeps = {
     opened: Map<string, OpenedSocket>;
     readSecret: ReadSecretValue;
     scriptVariables: AppHandlerContext['scriptVariables'] | undefined;
+};
+
+/** What a frame that names nowhere to go is refused with, on the transports that need it. */
+const UNNAMED: Partial<Record<ConnectionTransport, { code: ErrorCode; message: string }>> = {
+    mqtt: { code: 'mqtt-topic', message: 'a publish names the topic it is published to' },
+    stomp: { code: 'stomp-destination', message: 'a message names the destination it is sent to' },
+    socketio: {
+        code: 'bad-request',
+        message: 'a Socket.IO emission names the event it is emitted to',
+    },
 };
 
 /** Sends one frame over a socket main holds, resolved against what that socket opened with. */
@@ -35,8 +46,10 @@ export async function sendOverSocket(deps: SendDeps, raw: unknown): Promise<Resu
 
     // The transports that speak names refuse an unnamed emission at the border: refusing the
     // request costs less than an empty frame the peer never asked for.
-    if (openedSocket.transport === 'socketio' && data.event === undefined) {
-        return failure('bad-request', 'a Socket.IO emission names the event it is emitted to');
+    const unnamed = UNNAMED[openedSocket.transport];
+
+    if (unnamed !== undefined && data.event === undefined) {
+        return failure(unnamed.code, unnamed.message);
     }
 
     return socketAttempt('ws-send-failed', async () => {

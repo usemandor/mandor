@@ -85,6 +85,27 @@ describe('what the tools of the settings are sent is what the file keeps', () =>
             websocket: { subprotocols: ['chat.v1'], verifyCertificate: false },
             socketio: { namespace: '/chat', version: 'v4' },
             graphql: { ackTimeoutMs: 500 },
+            sse: { maximumMessageSizeKiB: 64, verifyCertificate: false },
+            mqtt: {
+                version: '3.1.1',
+                will: { topic: 'gone', payload: 'bye', qos: 1, retain: true },
+            },
+            stomp: {
+                version: '1.1',
+                host: 'main',
+                connectHeaders: [{ key: 'client-id', value: 'a', enabled: true }],
+                heartbeatOutMs: 0,
+                verifyCertificate: false,
+            },
+            grpc: { definition: 'echo', authority: 'echo.test', deadlineMs: 500 },
+            subscriptions: [
+                { destination: 'room/#', enabled: false, color: 'violet', mqtt: { qos: 2 } },
+                {
+                    destination: '/queue/a',
+                    enabled: true,
+                    stomp: { ack: 'client', headers: [{ key: 'x', value: '1', enabled: true }] },
+                },
+            ],
             retry: { attempts: 3, initialWaitMs: 100, maximumWaitMs: 1000, spread: 0 },
             keepalive: { enabled: false },
             handshake: { timeoutMs: 1000, encodeUrl: false },

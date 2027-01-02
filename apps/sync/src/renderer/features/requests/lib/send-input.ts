@@ -1,24 +1,46 @@
 import { itemTitle } from '@mandor/collections';
 import { envStore } from '@mandor/env';
 import type { RequestSendRequest } from '@mandor/ipc';
-import { effectiveRequestSettings, type SendableBase, type SendableItem } from '@mandor/schema';
+import {
+    effectiveRequestSettings,
+    type RequestSettings,
+    type RequestSettingsOverrides,
+    type SendableItem,
+    type SendableKind,
+} from '@mandor/schema';
 
 import { requestDefaultsStore } from '../request-defaults-store.js';
 import { requestsStore } from '../requests-store.js';
 import { requestPartsOf } from './request-parts.js';
 
+/** What of the effective settings a kind sends: all of them, but what it decides on its own. */
+type Followed = (
+    effective: RequestSettings,
+    own: RequestSettingsOverrides,
+) => RequestSettingsOverrides;
+
+function every(effective: RequestSettings): RequestSettingsOverrides {
+    return effective;
+}
+
+const FOLLOWED: Readonly<Record<SendableKind, Followed>> = {
+    graphql: every,
+    // A gRPC call receives more by itself than the limit of the app allows a response of HTTP.
+    grpc: (effective, own) => ({ ...effective, maxResponseSizeMiB: own.maxResponseSizeMiB }),
+    request: every,
+};
+
 /**
  * The request as it goes out: what it kept of its own settings, over the defaults of the app.
  * Main fills nothing from the defaults, which live here; it only reads what arrives.
  */
-export function withRequestDefaults<T extends SendableBase>(request: T): T {
-    return {
-        ...request,
-        settings: effectiveRequestSettings(
-            request.settings,
-            requestDefaultsStore.getState().defaults,
-        ),
-    };
+export function withRequestDefaults<T extends SendableItem>(request: T): T {
+    const effective = effectiveRequestSettings(
+        request.settings,
+        requestDefaultsStore.getState().defaults,
+    );
+
+    return { ...request, settings: FOLLOWED[request.kind](effective, request.settings) };
 }
 
 export type SendInput = Omit<RequestSendRequest, 'sendId'>;
@@ -44,7 +66,7 @@ export function snippetInputOf(resource: string): SendInput | null {
 }
 
 /** The request saying it sends its url as typed, where the defaults of the app are what say so. */
-function withUrlEncodingOff<T extends SendableBase>(request: T): T {
+function withUrlEncodingOff<T extends SendableItem>(request: T): T {
     const { encodeUrl } = withRequestDefaults(request).settings;
 
     return encodeUrl === false
@@ -57,7 +79,7 @@ function withUrlEncodingOff<T extends SendableBase>(request: T): T {
  * tree and the file, not the draft read before. Main names the request with it where a script of
  * it breaks, and the console heads the send with it. One the tree does not hold keeps its own.
  */
-function named<T extends SendableBase>(resource: string, request: T): T {
+function named<T extends SendableItem>(resource: string, request: T): T {
     const shown = itemTitle(resource);
 
     return shown === '' ? request : { ...request, name: shown };

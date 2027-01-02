@@ -98,7 +98,7 @@ function spellsAny(message: unknown, reach: Reach): boolean {
 
     if (typeof message === 'object' && message !== null) {
         return (
-            (isBytesRecord(message) && spellsText(reach, textOfBytes(message.data))) ||
+            encodedIn(message).some(([, data]) => spellsText(reach, textOfBytes(data))) ||
             Object.values(message).some((value: unknown) => spellsAny(value, reach))
         );
     }
@@ -116,27 +116,38 @@ function redactAgainst(message: unknown, reach: Reach): unknown {
     }
 
     if (typeof message === 'object' && message !== null) {
-        const copy = Object.fromEntries(
-            Object.entries(message).map(([name, value]: [string, unknown]) => [
+        return Object.fromEntries([
+            ...Object.entries(message).map(([name, value]: [string, unknown]) => [
                 name,
                 redactAgainst(value, reach),
             ]),
-        );
-
-        return isBytesRecord(message) ? { ...copy, data: hiddenBytes(message.data, reach) } : copy;
+            ...encodedIn(message).flatMap(([name, data]) => hiddenBytes(name, data, reach)),
+        ]);
     }
 
     return message;
 }
 
-/** A frame of bytes as the activity records it: its bytes written in base64. */
-function isBytesRecord(message: object): message is { binary: true; data: string } {
-    return (
-        'binary' in message &&
-        message.binary === true &&
-        'data' in message &&
-        typeof message.data === 'string'
-    );
+/** Where a record may carry base64, of whatever the message is made. */
+type Encoded = { binary?: unknown; data?: unknown; correlationData?: unknown };
+
+/**
+ * What the activity records in base64: the bytes of a frame that is no text, and the correlation
+ * data that travels beside an MQTT message.
+ */
+function encodedIn(message: Encoded): [name: string, data: string][] {
+    const { binary, data, correlationData } = message;
+    const encoded: [string, string][] = [];
+
+    if (binary === true && typeof data === 'string') {
+        encoded.push(['data', data]);
+    }
+
+    if (typeof correlationData === 'string') {
+        encoded.push(['correlationData', correlationData]);
+    }
+
+    return encoded;
 }
 
 /** No spelling of a value lines up with base64, so the bytes are read decoded. */
@@ -144,10 +155,11 @@ function textOfBytes(data: string): string {
     return Buffer.from(data, 'base64').toString('utf8');
 }
 
-function hiddenBytes(data: string, reach: Reach): string {
+/** The bytes again with what they spell hidden; none when they spell nothing. */
+function hiddenBytes(name: string, data: string, reach: Reach): [string, string][] {
     const text = textOfBytes(data);
 
     return spellsText(reach, text)
-        ? Buffer.from(hideSpellings(reach, text)).toString('base64')
-        : data;
+        ? [[name, Buffer.from(hideSpellings(reach, text)).toString('base64')]]
+        : [];
 }

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { HistoryGraphqlSent } from '../../../../src/renderer/features/history/components/detail/HistoryGraphqlSent.js';
+import { HistoryGrpcSent } from '../../../../src/renderer/features/history/components/detail/HistoryGrpcSent.js';
 import { HistoryHttpSent } from '../../../../src/renderer/features/history/components/detail/HistoryHttpSent.js';
 import { HistorySentBody } from '../../../../src/renderer/features/history/components/detail/HistorySentBody.js';
 import { HistorySentHeaders } from '../../../../src/renderer/features/history/components/detail/HistorySentHeaders.js';
@@ -105,6 +106,28 @@ describe('what a GraphQL send carried', () => {
 
         expect(document.querySelector('[data-part="response-body"]')).not.toBeNull();
         expect(document.querySelector('[data-part="history-sent-text"]')).toBeNull();
+    });
+});
+
+describe('what a gRPC send carried (HistoryGrpcSent)', () => {
+    it('reads its message and its metadata', () => {
+        draw(<HistoryGrpcSent request={requestWith('{"id":"7"}')} resource="r" />);
+
+        expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+            'Message',
+            'Metadata',
+        ]);
+        expect(document.querySelector('[data-part="history-sent-text"]')).not.toBeNull();
+
+        open('Metadata');
+
+        expect(screen.getByRole('cell', { name: 'accept' })).toBeVisible();
+    });
+
+    it('draws a message it does not hold as text with the views of a body', () => {
+        draw(<HistoryGrpcSent request={requestWith(null)} resource="r" />);
+
+        expect(screen.getByText('This send had no body.')).toBeVisible();
     });
 });
 

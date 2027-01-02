@@ -11,7 +11,7 @@ describe('bodyAccept', () => {
         expect(bodyAccept({ type: 'graphql' })).toBe(GRAPHQL_RESPONSE_ACCEPT);
     });
 
-    it.each(['json', 'xml', 'text', 'urlencoded', 'form', 'none', 'binary'] as const)(
+    it.each(['grpc', 'json', 'xml', 'text', 'urlencoded', 'form', 'none', 'binary'] as const)(
         'says a %s body implies none: the default of the send stands',
         (type) => {
             expect(bodyAccept({ type })).toBeNull();

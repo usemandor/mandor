@@ -1,7 +1,7 @@
 import { afterEach } from 'vitest';
 
 import type { AsyncClientEvents } from '../../src/client/async-client.js';
-import type { SocketIoVersion } from '../../src/client/socketio-dial.js';
+import type { SocketIoVersion } from '../../src/client/socketio-version.js';
 import {
     startRawEngineServer,
     type RawEngineScript,

@@ -1,0 +1,16 @@
+mandor: workspace
+formatVersion: 1
+app: async
+workspace:
+    name: A message of Socket.IO
+collections:
+    - name: Chat
+      items:
+          - kind: socketio
+            name: Say hello
+            body:
+                event: chat:message # left out when it is the name
+                payload: '{"text":"hello"}'
+                expectAck:
+                    enabled: true
+                    timeoutMs: 5000

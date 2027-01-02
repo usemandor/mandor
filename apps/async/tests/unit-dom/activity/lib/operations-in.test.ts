@@ -27,13 +27,26 @@ describe('the operations a timeline speaks of', () => {
             ),
         ];
 
-        expect(operationsIn(entries)).toEqual([{ name: 'Tick', operationId: 'one' }]);
+        expect(operationsIn(entries)).toEqual([
+            { name: 'Tick', operationId: 'one', transport: 'graphql' },
+        ]);
     });
 
     it('leaves the name empty for an operation nobody named', () => {
         const entries = [messageEntryOf({ graphql: { message: 'next', operationId: 'one' } })];
 
-        expect(operationsIn(entries)).toEqual([{ name: null, operationId: 'one' }]);
+        expect(operationsIn(entries)).toEqual([
+            { name: null, operationId: 'one', transport: 'graphql' },
+        ]);
+    });
+
+    it('names a call nobody named after its method, and says which speaks it', () => {
+        const grpc = { callId: 'c1', method: 'shop.Orders/Talk' };
+        const entries = [messageEntryOf({ grpc: { ...grpc, frame: 'start' } })];
+
+        expect(operationsIn(entries)).toEqual([
+            { name: 'Orders/Talk', operationId: 'c1', transport: 'grpc' },
+        ]);
     });
 
     it('skips what speaks of no operation: plain frames, the protocol and the socket', () => {

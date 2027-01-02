@@ -13,9 +13,14 @@ type Words = {
 
 const MESSAGE = { body: 'noMessageOpenBody', title: 'noMessageOpen' } as const;
 
-const WORDS: Readonly<Record<ConnectionTransport, Words>> = {
+/** A transport that only listens misses nothing: it has no words, and no half. */
+const WORDS: Readonly<Record<ConnectionTransport, Words | undefined>> = {
     graphql: { body: 'noOperationOpenBody', title: 'noOperationOpen' },
+    grpc: MESSAGE,
+    mqtt: MESSAGE,
     socketio: MESSAGE,
+    sse: undefined,
+    stomp: MESSAGE,
     websocket: MESSAGE,
 };
 
@@ -31,14 +36,18 @@ type NothingMountedProps = PropsWithChildren<{ transport: ConnectionTransport }>
  */
 export function NothingMounted({ children, transport }: NothingMountedProps) {
     const messages = useMessages('connections');
-    const { body, title } = WORDS[transport];
+    const words = WORDS[transport];
+
+    if (words === undefined) {
+        return null;
+    }
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="nothing-mounted">
             <EmptyState
-                description={messages(body)}
+                description={messages(words.body)}
                 icon={TRANSPORT_ICONS[transport]}
-                title={messages(title)}
+                title={messages(words.title)}
             >
                 {children}
             </EmptyState>

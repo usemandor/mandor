@@ -1,5 +1,8 @@
 import { sendAuthorized } from '../auth/send-authorized.js';
 import { sendWithCookies } from '../cookie/send-with-cookies.js';
+import type { LiveHead } from '../live/live-port.js';
+import { liveUnless } from '../live/live-unless.js';
+import { AfterRedirectError } from './after-redirect-error.js';
 import type { RedirectHop } from './redirect-hop.js';
 import { heldByGuard, leadsToHttp, redirectedRequest } from './redirected-request.js';
 import type { SyncRequest } from '../request/sync-request.js';
@@ -34,13 +37,36 @@ function locationOf(
     return location !== '' && URL.canParse(location, base) ? location : undefined;
 }
 
-/** A response cut after a redirect still says where it came through. */
+/** Whether the loop asks again after this head: a redirect it follows. */
+function goesOn(request: SyncRequest, { status, headers }: LiveHead): boolean {
+    const location = locationOf(headers, request.url);
+
+    if (!REDIRECT_STATUS.has(status) || !request.redirects.follow || location === undefined) {
+        return false;
+    }
+
+    return leadsToHttp(location, request.url) && !heldByGuard(request, status, location);
+}
+
+/** The request as one turn of the loop sends it, watched only if its answer is the one that stays. */
+function leavingOf(asked: SyncRequest, live: SyncRequest['live']): SyncRequest {
+    return {
+        ...asked,
+        // What a signature covers is what leaves, not what was typed about the connection.
+        headers: headersOnWire(asked.headers, asked.body),
+        live: liveUnless(live, (head) => goesOn(asked, head)),
+    };
+}
+
+/** A failure after a redirect says so, and a response cut there still says where it came through. */
 function redirected(error: unknown, hops: RedirectHop[]): unknown {
     if (error instanceof CutResponseError) {
         error.response = { ...error.response, redirects: hops };
+
+        return error;
     }
 
-    return error;
+    return hops.length === 0 ? error : new AfterRedirectError(error);
 }
 
 /**
@@ -63,8 +89,7 @@ export async function followRedirects(
     let current = request;
 
     for (;;) {
-        // What a signature covers is what leaves, not what was typed about the connection.
-        const leaving = { ...current, headers: headersOnWire(current.headers, current.body) };
+        const leaving = leavingOf(current, request.live);
         const response = await sendAuthorized(leaving, origin, (one) =>
             sendWithCookies(one, sendOne),
         ).catch((error: unknown) => {

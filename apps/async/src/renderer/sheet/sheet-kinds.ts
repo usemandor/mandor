@@ -24,6 +24,24 @@ export const SHEET_KINDS: Readonly<Record<ComposedKind, SheetKind>> = {
         transport: 'socketio',
         typeName: 'messageType',
     },
+    mqtt: {
+        emptyHint: 'noConnectionMessage',
+        openHeading: 'openMessage',
+        transport: 'mqtt',
+        typeName: 'messageType',
+    },
+    stomp: {
+        emptyHint: 'noConnectionMessage',
+        openHeading: 'openMessage',
+        transport: 'stomp',
+        typeName: 'messageType',
+    },
+    'grpc-message': {
+        emptyHint: 'noConnectionMessage',
+        openHeading: 'openMessage',
+        transport: 'grpc',
+        typeName: 'messageType',
+    },
     operation: {
         emptyHint: 'noConnectionOperation',
         openHeading: 'openOperation',

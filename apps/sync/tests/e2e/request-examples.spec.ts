@@ -202,5 +202,6 @@ test('an example dragged onto another request moves there, and its tab goes with
         .toContain(name);
     await expect.poll(requestFile).not.toContain(`name: ${name}`);
     await expect(exampleRows()).toHaveCount(before);
-    await expect(page.getByRole('tab', { name: new RegExp(name, 'u') })).toBeVisible();
+    // The tab of the copy deleted above stays open under its own name, which starts the same.
+    await expect(page.getByRole('tab', { exact: true, name })).toBeVisible();
 });

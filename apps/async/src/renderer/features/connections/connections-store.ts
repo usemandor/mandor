@@ -12,7 +12,13 @@ import {
 } from './connections.slice.js';
 import type { AskedSettings } from './lib/asked-settings.js';
 import type { DialedTarget } from './lib/dialed-target.js';
-import { updatedDialed, updatedOpenings, updatedReleased, without } from './lib/live-state.js';
+import {
+    updatedDialed,
+    updatedFaults,
+    updatedOpenings,
+    updatedReleased,
+    without,
+} from './lib/live-state.js';
 
 type ConnectionsActions = {
     /** Shows the settings of a connection, or closes the ones shown. */
@@ -33,7 +39,13 @@ type ConnectionsActions = {
         answer?: string,
     ) => void;
     setConnections: (connections: Connection[]) => void;
-    setConnectionState: (connectionId: string, state: WsState, attempt?: number) => void;
+    tellFailure: (connectionId: string, fault: ConnectionFault) => void;
+    setConnectionState: (
+        connectionId: string,
+        state: WsState,
+        attempt?: number,
+        waitMs?: number,
+    ) => void;
     setDialed: (connectionId: string, target: DialedTarget | undefined) => void;
     setHomes: (workspaceId: string, connections: readonly Connection[]) => void;
     setRecording: (connectionId: string, recording: RecordStatus) => void;
@@ -53,34 +65,6 @@ function upsert<T extends { id: string }>(list: readonly T[], entry: T): T[] {
     return [...list, entry];
 }
 
-function sameWords(fault: ConnectionFault, said: Pick<ConnectionFault, 'answer' | 'message'>) {
-    return fault.message === said.message && fault.answer === said.answer;
-}
-
-function updatedFaults(
-    faults: Record<string, ConnectionFault>,
-    connectionId: string,
-    code: ErrorCode | null,
-    said: Pick<ConnectionFault, 'answer' | 'message'>,
-): Record<string, ConnectionFault> {
-    const current = faults[connectionId];
-
-    if (code === null && current === undefined) {
-        return faults;
-    }
-
-    if (code !== null && current?.code === code && sameWords(current, said)) {
-        return faults;
-    }
-
-    if (code === null) {
-        return Object.fromEntries(Object.entries(faults).filter(([key]) => key !== connectionId));
-    }
-
-    // The moment of the failure is stamped on arrival: it is what puts the row in the timeline.
-    return { ...faults, [connectionId]: { at: Date.now(), code, ...said } };
-}
-
 /** The window without anything it held of the socket under an id. */
 function withoutLive(state: ConnectionsSlice, connectionId: string) {
     return {
@@ -91,6 +75,7 @@ function withoutLive(state: ConnectionsSlice, connectionId: string) {
         recordings: without(state.recordings, connectionId),
         revivable: without(state.revivable, connectionId),
         states: without(state.states, connectionId),
+        waits: without(state.waits, connectionId),
     };
 }
 
@@ -110,7 +95,7 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
             set({ askedSettings });
         },
         dropList: () => {
-            set({ activeConnectionId: null, connections: [], renaming: null });
+            set({ activeConnectionId: null, connections: [], read: false, renaming: null });
         },
         /** What is gone from disk is gone from memory, live state included. */
         removeConnection: (connectionId) => {
@@ -138,12 +123,20 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
             set({ activeConnectionId });
         },
         setConnectionError: (connectionId, code, message, answer) => {
-            const said = { message, answer };
+            set((state) => {
+                const transport = state.connections.find(
+                    ({ id }) => id === connectionId,
+                )?.transport;
+                const said = { message, answer, transport };
 
-            set((state) => ({ faults: updatedFaults(state.faults, connectionId, code, said) }));
+                return { faults: updatedFaults(state.faults, connectionId, code, said) };
+            });
+        },
+        tellFailure: (connectionId, fault) => {
+            set({ failure: { connectionId, fault } });
         },
         setConnections: (connections) => {
-            set({ connections: [...connections] });
+            set({ connections: [...connections], read: true });
         },
         setDialed: (connectionId, target) => {
             set((state) => ({
@@ -179,8 +172,12 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
                 };
             });
         },
-        setConnectionState: (connectionId, wsState, attempt) => {
+        setConnectionState: (connectionId, wsState, attempt, waitMs) => {
             set((state) => ({
+                waits:
+                    waitMs === undefined
+                        ? without(state.waits, connectionId)
+                        : { ...state.waits, [connectionId]: waitMs },
                 states: { ...state.states, [connectionId]: wsState },
                 dialed: updatedDialed(state.dialed, connectionId, wsState),
                 openedAt: updatedOpenings(state.openedAt, connectionId, wsState),

@@ -94,6 +94,7 @@ describe('compiled messages', () => {
             'export',
             'faults',
             'graphql',
+            'grpc',
             'history',
             'import',
             'menu',

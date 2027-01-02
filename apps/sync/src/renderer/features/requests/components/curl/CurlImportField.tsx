@@ -1,18 +1,18 @@
 import { useImportDialog } from '@mandor/exchange';
 import { useMessages } from '@mandor/i18n';
-import { REQUEST_ITEM_KIND } from '@mandor/schema';
 import { fireAndForget, shellStore } from '@mandor/shell';
 import { CodeInput, StatusText, type PasteAround } from '@mandor/ui';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { useCurlReader } from '../../hooks/useCurlReader.js';
-import { applyCurl } from '../../lib/apply-curl.js';
-import { looksLikeCurl } from '../../lib/looks-like-curl.js';
+import { commandFillOf } from '../../lib/command-fill.js';
+import { looksLikeCommand } from '../../lib/looks-like-curl.js';
+import { REQUEST_KIND_WORD } from '../../lib/loose-resource.js';
 import { openLooseRequest } from '../../lib/open-loose-request.js';
 
 /**
- * A curl command brought in by hand, in the import: it skips the document and opens as a request
+ * A curl or grpcurl command brought in by hand, in the import: it skips the document and opens as a request
  * saved nowhere yet, filled with what the command says, in the group in front. Pasting it is
  * enough, and Enter does the same for one typed. The import closes as the request opens; a text
  * that cannot be opened stays in the field with the reason under it.
@@ -38,7 +38,7 @@ export function CurlImportField() {
 
         const asked = wanted.current;
 
-        if (!looksLikeCurl(command)) {
+        if (!looksLikeCommand(command)) {
             setReason(labels('curlInvalid.notCurl'));
 
             return;
@@ -58,14 +58,18 @@ export function CurlImportField() {
 
         // The dialog goes first: still up, it would take the focus back from the new request.
         flushSync(close);
+
+        const fill = commandFillOf(reading.parsed);
+        const { activeGroupId } = shellStore.getState();
+
         openLooseRequest(
-            shellStore.getState().activeGroupId,
-            REQUEST_ITEM_KIND,
-            labels('httpRequest'),
+            activeGroupId,
+            fill.kind,
+            labels(REQUEST_KIND_WORD[fill.kind]),
             (blank) => {
                 tell(blank.name, reading.parsed);
 
-                return applyCurl(blank, reading.parsed.request);
+                return fill.apply(blank);
             },
         );
     }
@@ -83,7 +87,7 @@ export function CurlImportField() {
 
     /** A command pasted is the whole of it; anything else joins what the line already holds. */
     function paste(pasted: string, { head, tail }: PasteAround): boolean {
-        const command = looksLikeCurl(pasted) ? pasted : `${head}${pasted}${tail}`;
+        const command = looksLikeCommand(pasted) ? pasted : `${head}${pasted}${tail}`;
 
         setText(command);
         setReason(null);

@@ -5,6 +5,7 @@ import {
     formatSocketEnd,
     httpVersionLabel,
     statusFamilyOf,
+    statusRefused,
 } from '../../../src/renderer/response/lib/format-response.js';
 
 describe('a phase of a send', () => {
@@ -27,6 +28,19 @@ describe('the protocol and the family of a response', () => {
         expect(statusFamilyOf(302)).toBe('redirect');
         expect(statusFamilyOf(404)).toBe('client-error');
         expect(statusFamilyOf(503)).toBe('server-error');
+    });
+
+    it('reads a code of gRPC, where zero alone went through', () => {
+        expect(statusFamilyOf(0)).toBe('success');
+        expect(statusFamilyOf(5)).toBe('client-error');
+        expect([0, 16, 200, 302, 404, 500].map(statusRefused)).toEqual([
+            false,
+            true,
+            false,
+            false,
+            true,
+            true,
+        ]);
     });
 
     it('writes an end of the socket the way a URL does, an IPv6 address in brackets', () => {

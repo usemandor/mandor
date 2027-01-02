@@ -1,17 +1,19 @@
 import {
     type DialNetwork,
     networkFieldsOf,
-    NO_RECONNECT,
     type OpenedSocket,
     type SocketOpenRequest,
 } from '@mandor/runner';
+import type { SubscriptionEntry } from '@mandor/schema';
 
 import type { SocketManager } from './socket-manager.js';
+import type { SubscriptionNames } from './subscription-names.js';
 
 /** Where a socket goes once its open is resolved: the port that carries it and the slot it holds. */
 type PortDeps = {
     manager: SocketManager;
     opened: Map<string, OpenedSocket>;
+    names: SubscriptionNames;
 };
 
 /** The socket of an open that is resolved, with what it takes to dial it. */
@@ -19,8 +21,8 @@ export type PortedOpen = {
     entry: OpenedSocket;
     request: SocketOpenRequest;
     network: DialNetwork;
-    /** A script ran before the open: the socket does not retry on its own. */
-    ran: boolean;
+    /** The subscriptions as the connection writes them. */
+    written?: readonly SubscriptionEntry[] | undefined;
 };
 
 /**
@@ -29,20 +31,17 @@ export type PortedOpen = {
  */
 export async function portSocket(
     deps: PortDeps,
-    { entry, request, network, ran }: PortedOpen,
+    { entry, request, network, written }: PortedOpen,
     run: { ported: boolean },
 ): Promise<void> {
     const id = request.connectionId;
 
     deps.opened.set(id, entry);
+    deps.names.opened(id, request.subscriptions, written);
     run.ported = true;
 
     try {
-        await deps.manager.open({
-            ...request,
-            ...(ran ? { reconnect: NO_RECONNECT } : {}),
-            ...networkFieldsOf(network),
-        });
+        await deps.manager.open({ ...request, ...networkFieldsOf(network) });
     } catch (error) {
         // Another open may hold the slot by now: only this open's entry leaves with it.
         if (deps.opened.get(id) === entry) {

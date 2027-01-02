@@ -31,6 +31,16 @@ describe('what a socket that never opened says', () => {
         );
     });
 
+    it('shows the words of the library for a failure it has no name for', () => {
+        expect(new SocketOpenError('unknown', new Error('Invalid URL: ws//x')).answer).toBe(
+            'Invalid URL: ws//x',
+        );
+        expect(new SocketOpenError('unknown', new AggregateError([])).answer).toBeUndefined();
+        expect(new SocketOpenError('refused', new Error('connect ECONNREFUSED')).answer).toBe(
+            undefined,
+        );
+    });
+
     it('falls back on its reason when the cause says nothing', () => {
         expect(new SocketOpenError('unknown', new AggregateError([])).message).toBe(
             'the socket closed before it opened: unknown',

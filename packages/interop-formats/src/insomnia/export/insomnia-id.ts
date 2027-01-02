@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 
 /** The prefixes Insomnia gives the ids of what it exports. */
-export type InsomniaIdKind = 'env' | 'fld' | 'req' | 'wrk' | 'ws-req';
+export type InsomniaIdKind = 'env' | 'fld' | 'req' | 'greq' | 'wrk' | 'ws-req';
 
 /**
  * The id of a thing in the file, drawn from where it sits and not from the clock: the same

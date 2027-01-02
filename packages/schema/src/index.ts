@@ -76,7 +76,7 @@ export {
 export { parseFolderSettings } from './collection/parse-folder-settings.js';
 export { itemOriginSchema } from './collection/item-origin-schema.js';
 export { type ItemOrigin, type ItemOriginKind } from './collection/item-origin.js';
-export { itemBodyProblem } from './collection/item-bodies.js';
+export { itemBodyProblem, type ItemKind } from './collection/item-bodies.js';
 export { parseCollectionItem } from './collection/parse-collection-item.js';
 export { parseCollectionsFile } from './collection/parse-collections-file.js';
 export { reconciledOrder } from './collection/reconciled-order.js';
@@ -103,6 +103,7 @@ export {
     URL_UNREADABLE,
     urlMatchesTransport,
 } from './connection/connection-url-schema.js';
+export { DEFAULT_SCHEME, SCHEME_RULE, writtenSchemesOf } from './connection/transport-schemes.js';
 export { urlForTransport } from './connection/url-for-transport.js';
 export { CONNECTION_MAXIMA } from './connection/connection-maxima.js';
 export { connectionTransportSchema } from './connection/connection-transport-schema.js';
@@ -120,11 +121,19 @@ export {
     type ResolvedRetry,
     resolvedSocketio,
     type ResolvedSocketio,
+    resolvedSse,
+    type ResolvedSse,
     resolvedWebsocket,
     type ResolvedWebsocket,
     type SocketioDefaults,
     type WebsocketDefaults,
 } from './connection/connection-settings.js';
+export {
+    resolvedMqtt,
+    resolvedStomp,
+    type ResolvedMqtt,
+    type ResolvedStomp,
+} from './connection/broker-settings.js';
 export { openFieldsOf, type OpenFields, openParamsOf } from './connection/open-fields.js';
 export { openOptionsOf, type OpenSocketOptions } from './connection/open-options.js';
 export {
@@ -151,6 +160,32 @@ export {
     type SocketIoEngineTransport,
     type SocketIoVersion,
 } from './connection/socketio-options.js';
+export { sseOptionsSchema } from './connection/sse-options.js';
+export {
+    DEFAULT_MQTT_OPTIONS,
+    MQTT_VERSIONS,
+    mqttOptionsSchema,
+    type MqttLastWill,
+    type MqttOptions,
+    type MqttVersionChoice,
+} from './connection/mqtt-options.js';
+export {
+    DEFAULT_STOMP_OPTIONS,
+    STOMP_VERSION_CHOICES,
+    stompOptionsSchema,
+    type StompOptions,
+    type StompVersionChoice,
+} from './connection/stomp-options.js';
+export {
+    SUBSCRIPTION_COLORS,
+    subscriptionEntrySchema,
+    type MqttSubscriptionEntry,
+    STOMP_ACK_MODES,
+    type StompAckChoice,
+    type StompSubscriptionEntry,
+    type SubscriptionColor,
+    type SubscriptionEntry,
+} from './connection/subscription-entry.js';
 export {
     DEFAULT_WEBSOCKET_OPTIONS,
     SUBPROTOCOL_PATTERN,
@@ -277,6 +312,40 @@ export {
 export { parseMessageItem } from './message/parse-message-item.js';
 export { parseSocketIoMessageItem } from './message/parse-socketio-message-item.js';
 export { socketIoMessageItemBody } from './message/socketio-message-item-body.js';
+export {
+    createMqttMessageItem,
+    type CreateMqttMessageItemInput,
+} from './message/create-mqtt-message-item.js';
+export { mqttMessageItemBody } from './message/mqtt-message-item-body.js';
+export { MQTT_MESSAGE_ITEM_KIND } from './message/mqtt-message-item-kind.js';
+export {
+    mqttMessageItemSchema,
+    mqttMessagePropertiesSchema,
+} from './message/mqtt-message-item-schema.js';
+export type { MqttMessageItem, MqttMessageProperties } from './message/mqtt-message-item.js';
+export { parseMqttMessageItem } from './message/parse-mqtt-message-item.js';
+export {
+    createStompMessageItem,
+    type CreateStompMessageItemInput,
+} from './message/create-stomp-message-item.js';
+export { stompMessageItemBody } from './message/stomp-message-item-body.js';
+export { STOMP_MESSAGE_ITEM_KIND } from './message/stomp-message-item-kind.js';
+export { stompMessageItemSchema } from './message/stomp-message-item-schema.js';
+export type { StompMessageItem } from './message/stomp-message-item.js';
+export { parseStompMessageItem } from './message/parse-stomp-message-item.js';
+export { stompDeliveryOf } from './message/stomp-delivery.js';
+export {
+    createGrpcMessageItem,
+    type CreateGrpcMessageItemInput,
+} from './message/create-grpc-message-item.js';
+export { grpcMessageItemBody } from './message/grpc-message-item-body.js';
+export { GRPC_MESSAGE_ITEM_KIND } from './message/grpc-message-item-kind.js';
+export { grpcMessageItemSchema } from './message/grpc-message-item-schema.js';
+export type { GrpcMessageItem } from './message/grpc-message-item.js';
+export { parseGrpcMessageItem } from './message/parse-grpc-message-item.js';
+export { grpcOptionsSchema, type GrpcOptions } from './connection/grpc-options.js';
+export { resolvedGrpc, type ResolvedGrpc } from './connection/grpc-settings.js';
+export { topicMatches } from './message/topic-matches.js';
 export { socketIoMessageItemSchema } from './message/socketio-message-item-schema.js';
 export { SOCKETIO_MESSAGE_ITEM_KIND } from './message/socketio-message-item-kind.js';
 export type { SocketIoMessageItem } from './message/socketio-message-item.js';
@@ -293,6 +362,20 @@ export { createSendableItem } from './request/create-sendable-item.js';
 export { requestItemBody } from './request/request-item-body.js';
 export { REQUEST_ITEM_KIND } from './request/request-item-kind.js';
 export { GRAPHQL_REQUEST_ITEM_KIND } from './request/graphql-request-item-kind.js';
+export { GRPC_REQUEST_ITEM_KIND } from './request/grpc-request-item-kind.js';
+export type { GrpcRequestItem } from './request/grpc-request-item.js';
+export { grpcRequestItemSchema } from './request/grpc-request-item-schema.js';
+export { parseGrpcRequestItem } from './request/parse-grpc-request-item.js';
+export { grpcBlockSchema, type GrpcBlock } from './grpc/grpc-block.js';
+export {
+    grpcDefinitionEntrySchema,
+    grpcDefinitionFileSchema,
+    grpcDefinitionSchema,
+    type GrpcDefinition,
+    type GrpcDefinitionEntry,
+    type GrpcDefinitionFile,
+    type GrpcProtoFile,
+} from './grpc/grpc-definition.js';
 export type { GraphqlRequestItem } from './request/graphql-request-item.js';
 export { graphqlRequestItemSchema } from './request/graphql-request-item-schema.js';
 export {
@@ -313,8 +396,15 @@ export {
 } from './request/legacy-graphql-body.js';
 export type { SendableBody, SendableBodyOf } from './request/sendable-body.js';
 export { httpSendOf, isSentOverHttp, parseHttpSend, type HttpSend } from './request/http-send.js';
-export { GRAPHQL_MARK, sendableItemMark } from './request/sendable-item-mark.js';
+export { GRAPHQL_MARK, GRPC_MARK, sendableItemMark } from './request/sendable-item-mark.js';
+
 export { curlCommandFrom } from './request/curl-command.js';
+export { grpcurlCommandFrom } from './request/grpcurl-command.js';
+export {
+    type CommandParse,
+    commandParseSchema,
+    type GrpcurlRequest,
+} from './request/command-parse.js';
 export { type CurlInvalidReason, type CurlNotice } from './request/curl-notice.js';
 export {
     curlParseSchema,
@@ -325,6 +415,7 @@ export {
 export {
     SNIPPET_TARGETS,
     snippetTargetSchema,
+    snippetTargetsOf,
     type SnippetTarget,
 } from './request/snippet-target.js';
 export {
@@ -404,9 +495,10 @@ export {
 } from './saved-graphql-schema/saved-graphql-schema.js';
 export { conflictRecordSchema, type ConflictRecord } from './conflict/conflict-record.js';
 export { historyEntrySchema } from './history/history-entry-schema.js';
-export type { HistoryEntry, HistoryGraphql } from './history/history-entry.js';
+export type { HistoryEntry, HistoryGraphql, HistoryGrpc } from './history/history-entry.js';
 export {
     historySummaryOf,
+    stoppedByPerson,
     historySummarySchema,
     type HistorySummary,
 } from './history/history-summary.js';

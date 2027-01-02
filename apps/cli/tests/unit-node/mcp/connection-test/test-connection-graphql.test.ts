@@ -111,10 +111,40 @@ describe('a test of a GraphQL connection', () => {
 
         await fixture.connection('mute', { transport: 'graphql', url: mute.url });
         const hello = await operation('hello', '{ hello }');
-        const report = await fixture.test({ id: 'chat/mute', send: [hello], timeoutMs: 2_000 });
+        const ticks = await operation('ticks', 'subscription { ticks }');
+        const report = await fixture.test({ id: 'chat/mute', send: [hello], timeoutMs: 1_000 });
 
         expect(report).toMatchObject({ opened: true, ended: 'timeout' });
+        expect(report).toMatchObject({ passed: false, failure: 'ack' });
+
+        // A subscription may have nothing to say yet.
+        const quiet = await fixture.test({ id: 'chat/mute', send: [ticks], timeoutMs: 1_000 });
+
+        expect(quiet).toMatchObject({ ended: 'timeout', passed: true });
         await mute.close();
+    });
+
+    /** How a server of GraphQL turns away who may not ask: it lets them in and closes on the ask. */
+    it('does not pass when the server closes instead of answering an operation', async () => {
+        const closing = await startScriptedServer('graphql-transport-ws', (socket) => {
+            socket.on('message', (data: Buffer) => {
+                if (data.toString('utf8').includes('connection_init')) {
+                    socket.send('{"type":"connection_ack"}');
+
+                    return;
+                }
+
+                socket.close(4401, 'Unauthorized');
+            });
+        });
+
+        await fixture.connection('closing', { transport: 'graphql', url: closing.url });
+        const ticks = await operation('ticks', 'subscription { ticks }');
+        const report = await fixture.test({ id: 'chat/closing', send: [ticks] });
+
+        expect(report).toMatchObject({ ended: 'closed', closure: { code: 4401 } });
+        expect(report).toMatchObject({ passed: false, failure: 'closed' });
+        await closing.close();
     });
 
     it('says the server closed it in the middle of a subscription', async () => {
@@ -137,7 +167,7 @@ describe('a test of a GraphQL connection', () => {
         });
     });
 
-    it('stops at 100 frames of a subscription that floods it', async () => {
+    it('stops at 100 messages of a subscription that floods it', async () => {
         const flood = await startScriptedServer('graphql-transport-ws', (socket) => {
             socket.on('message', (data: Buffer) => {
                 const sent = JSON.parse(data.toString('utf8')) as { type: string; id?: string };
@@ -162,8 +192,29 @@ describe('a test of a GraphQL connection', () => {
             waitFor: { messages: 100 },
         });
 
-        expect(report.ended).toBe('max-messages');
-        expect(report.frames).toHaveLength(100);
+        expect(report).toMatchObject({ ended: 'condition', passed: true });
+        expect(report.frames.filter(({ message }) => message === 'next')).toHaveLength(100);
+        await flood.close();
+    });
+
+    /** Lines that are no message have a ceiling of their own, so nothing grows without end. */
+    it('stops at 200 lines that are no message', async () => {
+        const flood = await startScriptedServer('graphql-transport-ws', (socket) => {
+            socket.on('message', () => {
+                socket.send('{"type":"connection_ack"}');
+
+                for (let index = 0; index < 300; index += 1) {
+                    socket.send('{"type":"ping"}');
+                }
+            });
+        });
+
+        await fixture.connection('pings', { transport: 'graphql', url: flood.url });
+
+        const report = await fixture.test({ id: 'chat/pings', waitFor: { messages: 1 } });
+
+        expect(report).toMatchObject({ ended: 'max-messages', failure: 'wait' });
+        expect(report.frames).toHaveLength(200);
         await flood.close();
     });
 

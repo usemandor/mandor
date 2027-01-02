@@ -15,6 +15,7 @@ import { EMPTY_UI_SESSION } from '../session/ui-session.js';
 import { success } from '../result/success.js';
 import type { WsActivityPush } from '../ws/ws-activity.js';
 import type { WsArea } from '../ws/ws-area.js';
+import { noGrpcContract } from './default-grpc.js';
 import type { WsScriptNote } from '../ws/ws-script-note.js';
 import type { WsStatePush } from '../ws/ws-state.js';
 
@@ -173,9 +174,18 @@ export function defaultWs(
         send: () => Promise.resolve(success({})),
         close: () => Promise.resolve(success({})),
         retryNow: () => Promise.resolve(success({})),
+        checkLines: () => Promise.resolve(success({})),
         configureActivity: () => Promise.resolve(success({})),
         operationStart: () => Promise.resolve(success({})),
         operationStop: () => Promise.resolve(success({})),
+        subscribe: () => Promise.resolve(success({})),
+        unsubscribe: () => Promise.resolve(success({})),
+        acknowledge: () => Promise.resolve(success({ confirmed: true })),
+        grpcContract: () => Promise.resolve(success(noGrpcContract())),
+        callStart: () => Promise.resolve(success({})),
+        callSend: () => Promise.resolve(success({})),
+        callEnd: () => Promise.resolve(success({})),
+        callCancel: () => Promise.resolve(success({})),
         readGraphqlSchema: () => Promise.resolve(success(null)),
         introspectGraphqlSchema: () =>
             Promise.resolve(

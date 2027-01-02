@@ -1,7 +1,14 @@
 import type { KeepaliveSettings } from '../client/keepalive-watchdog.js';
 import type { ClientProxy, ClientTls } from '../client/client-network.js';
-import type { EngineTransport, SocketIoVersion } from '../client/socketio-dial.js';
+import type { EngineTransport } from '../client/socketio-dial.js';
+import type { SocketIoVersion } from '../client/socketio-version.js';
+import type { MessageDelivery } from '../client/message-delivery.js';
+import type { Subscription } from '../client/subscriptions-channel.js';
+import type { StompGreeting } from '../stomp/stomp-greeting.js';
+import type { Acknowledgement } from '../stomp/stomp-operations.js';
 import type { GraphqlPayload, GraphqlProtocol } from '../graphql/graphql-protocol.js';
+import type { GrpcDialSettings } from '../grpc/grpc-settings.js';
+import type { MqttSettings } from '../mqtt/mqtt-settings.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
 import type { ReconnectPolicy } from './reconnect-policy.js';
 
@@ -40,9 +47,36 @@ export type OpenConnectionRequest = {
     graphqlProtocol?: 'auto' | GraphqlProtocol | undefined;
     /** What the greeting of a GraphQL socket carries, already resolved. */
     connectionParams?: Record<string, unknown> | undefined;
-    /** How long a GraphQL server may take to acknowledge the greeting. Absent: ten seconds. */
+    /**
+     * How long a GraphQL server may take to acknowledge the greeting, ten seconds when absent;
+     * and how long a broker may take to answer, the wait of the handshake when absent.
+     */
     ackTimeoutMs?: number | undefined;
+    /** What only a gRPC connection is opened with. */
+    grpc?: GrpcDialSettings | undefined;
+    /** What only an MQTT connection is opened with. */
+    mqtt?: MqttSettings | undefined;
+    /** What a broker is asked for as soon as it takes the connection. */
+    subscriptions?: Subscription[] | undefined;
+    /** What the CONNECT frame of a STOMP connection says, already resolved. */
+    stomp?: StompGreeting | undefined;
+    /**
+     * This request as it would be made now, asked before each attempt to come back: a token may
+     * have run out since. Absent: every attempt dials what the connection opened with.
+     */
+    renew?: ((signal: AbortSignal) => Promise<OpenConnectionRequest>) | undefined;
 };
+
+/** What a broker is asked to deliver on a connection. */
+export type SubscribeRequest = Subscription & { connectionId: string };
+
+export type UnsubscribeRequest = { connectionId: string; destination: string };
+
+/** What the next line of a connection is to ask for: the subscription, or none of that name. */
+export type RememberRequest = UnsubscribeRequest & { subscription?: Subscription | undefined };
+
+/** The answer to a message a connection delivered. */
+export type AcknowledgeRequest = Acknowledgement & { connectionId: string };
 
 /**
  * Mirrors the `SocketSendRequest` of the host port field for field: the frame already
@@ -57,6 +91,8 @@ export type SendConnectionRequest = {
     event?: string | undefined;
     /** The wait for an answer, resolved by the caller; absent is fire and forget. */
     expectAck?: { timeoutMs: number } | undefined;
+    /** How a broker is to deliver it; `event` is the topic. The other transports ignore it. */
+    delivery?: MessageDelivery | undefined;
     /** The caller read the frame against a schema and found it wanting. */
     schemaUnmet?: boolean | undefined;
     /** The caller could not read the frame against its schema: it says neither way. */

@@ -2,6 +2,8 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { JSDOM } from 'jsdom';
+
 import { SITE_URL } from '../../../site/build-site.mjs';
 import { MOVED } from '../../../site/moved.mjs';
 
@@ -11,6 +13,14 @@ export const SITE_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../../
 /** The words of the site; its languages are its keys, the first one at the root. */
 export const WORDS = JSON.parse(await readFile(join(SITE_DIR, 'i18n.json'), 'utf8'));
 export const CODES = Object.keys(WORDS);
+
+/** One window for every page: a window of its own each time, hundreds of them, fills the memory. */
+const PARSER = new new JSDOM('').window.DOMParser();
+
+/** A built page as a browser parses it. */
+export async function documentOf(outDir, page) {
+    return PARSER.parseFromString(await readFile(join(outDir, page), 'utf8'), 'text/html');
+}
 
 /** Every tag that names a place in a page, and the addresses it holds. */
 const TAG = /<(?<name>a|link|img|source|script)\b(?<attrs>[^>]*)>/giu;

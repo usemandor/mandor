@@ -1,10 +1,12 @@
 import { GraphqlPayloadError } from '@mandor/graphql';
 import { failure, type Err, type ErrorCode, type SendResult } from '@mandor/ipc';
-import type { SyncResponse, SyncSendReason } from '@mandor/transport-sync';
+import type { SyncSendReason } from '@mandor/transport-sync';
 
 import { failureOfRun } from '../failure/failure-of-run.js';
+import type { CutAnswer } from '../grpc/cut-answer.js';
+import { GrpcSendError } from '../grpc/grpc-send-error.js';
 import { RepoFileError } from './repo-file-error.js';
-import { httpResponseOf } from './response-of.js';
+import { typedResponseOf } from './response-of.js';
 import type { SyncTransport } from './sync-transport.js';
 
 const CODE_OF_REASON: Record<SyncSendReason, ErrorCode> = {
@@ -13,6 +15,7 @@ const CODE_OF_REASON: Record<SyncSendReason, ErrorCode> = {
     'timeout-total': 'request-timeout',
     tls: 'request-tls',
     'tls-plain': 'network-tls-plain',
+    'tls-cut': 'network-tls-cut',
     'tls-client-required': 'network-tls-client-required',
     'tls-versions': 'network-tls-version-range',
     'tls-mismatch': 'network-tls-mismatch',
@@ -28,7 +31,8 @@ const CODE_OF_REASON: Record<SyncSendReason, ErrorCode> = {
     unreadable: 'request-unreadable',
     invalid: 'request-invalid',
     'redirect-scheme': 'request-redirect',
-    'redirect-limit': 'request-redirect',
+    'redirect-limit': 'request-redirect-limit',
+    'redirect-unreached': 'request-redirect-unreached',
     'proxy-scheme': 'network-proxy',
     'proxy-url': 'network-proxy-url',
     'proxy-auth': 'network-proxy-auth',
@@ -93,6 +97,10 @@ export function failureOfSend(
         return failure(graphqlPayloadCode(error), error.message);
     }
 
+    if (error instanceof GrpcSendError) {
+        return failure(error.code, error.message);
+    }
+
     if (error instanceof RepoFileError) {
         return failure('request-file', error.message);
     }
@@ -100,21 +108,37 @@ export function failureOfSend(
     return failureOfRun(error);
 }
 
+/** What a failed send had of its answer: the transport knows of HTTP, a gRPC call its own. */
+export function cutAnswerOf(
+    error: unknown,
+    cutResponseOf: SyncTransport['cutResponseOf'],
+): CutAnswerRead {
+    if (error instanceof GrpcSendError) {
+        return error.cut ?? {};
+    }
+
+    return { response: cutResponseOf(error) };
+}
+
+/** A cut answer as it is read: either part may be missing. */
+type CutAnswerRead = { [K in keyof CutAnswer]?: CutAnswer[K] | undefined };
+
 /**
  * The refusal with what arrived of the response before the send failed, marked as not whole. `url`
  * is the one asked, as it left.
  */
 export function withCutResponse(
     refused: Err,
-    cut: SyncResponse | undefined,
+    { response, answerType }: CutAnswerRead,
+
     url: string | undefined,
 ): SendResult {
-    if (cut === undefined || url === undefined) {
+    if (response === undefined || url === undefined) {
         return refused;
     }
 
     return {
         ...refused,
-        response: { ...httpResponseOf(cut, new Date(), url), incomplete: true },
+        response: { ...typedResponseOf(response, url, answerType), incomplete: true },
     };
 }

@@ -24,9 +24,7 @@ describe('exporting the timeline', () => {
 
         expect(code).toBeNull();
         expect(seen.value?.suggestedName).toBe('activity.jsonl');
-        expect(seen.value?.records).toEqual([
-            { at: 5, bytes: 9, direction: 'in', kind: 'connection-message', text: 'hola' },
-        ]);
+        expect(seen.value?.records).toEqual([{ at: 5, data: 'hola', direction: 'in' }]);
     });
 
     it('answers with the code of a failed write', async () => {

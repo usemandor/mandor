@@ -40,7 +40,8 @@ mandor tool list_items '{"workspace":"Payments"}'</code></pre>
 <ul>
     <li>
         <strong>send</strong>는 URL이나 curl 명령 전체를 받습니다. <code>--save</code>는 컬렉션에
-        저장하고 <code>--workspace</code>는 변수를 제공합니다.
+        저장하고 <code>--workspace</code>는 변수를 제공합니다. <code>text/event-stream</code> 응답은
+        도착하는 대로 출력되며 <kbd>Ctrl</kbd>+<kbd>C</kbd>로 멈춥니다.
     </li>
     <li>
         <strong>curl</strong>은 전송할 내용을 출력하며 시크릿은 <code>{{name}}</code> 형태로

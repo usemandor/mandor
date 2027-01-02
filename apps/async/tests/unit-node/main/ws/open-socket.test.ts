@@ -15,6 +15,8 @@ import { SocketOpenCancelledError, SocketOpenError } from '@mandor/transport-asy
 import { closeRepo, openRepo } from '@mandor/host/testing';
 import { openSocket } from '../../../../src/main/ws/open-socket.js';
 import type { SocketManager } from '../../../../src/main/ws/socket-manager.js';
+import { SubscriptionNames } from '../../../../src/main/ws/subscription-names.js';
+import { idleCalls } from './support/idle-calls.js';
 
 // openSocket, and the refusal socket-attempt gives when the network of the settings says no.
 
@@ -45,7 +47,13 @@ function port(refuse?: Error): SocketManager {
             return Promise.resolve();
         },
         retryNow: () => Promise.resolve(),
+        checkLines: () => undefined,
         startOperation: () => Promise.resolve(undefined),
+        subscribe: () => Promise.resolve(),
+        unsubscribe: () => Promise.resolve(),
+        rememberSubscription: () => undefined,
+        acknowledge: () => Promise.resolve({ confirmed: true }),
+        calls: idleCalls(),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
     };
@@ -56,6 +64,7 @@ function open(network: DialNetwork | Error, refuse?: Error) {
         {
             manager: port(refuse),
             opened: kept,
+            names: new SubscriptionNames(),
             opening: new Map(),
             assertUrl: (_transport, value) => new URL(value),
             readSecret: () => Promise.resolve(null),
@@ -95,6 +104,7 @@ describe('the network a socket opens through', () => {
                 connectionId: 'echo',
                 url: 'wss://echo.example/socket',
                 headers: {},
+                renew: expect.any(Function) as unknown,
             },
         ]);
     });

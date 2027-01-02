@@ -1,6 +1,6 @@
 # Requests
 
-HTTP and GraphQL requests of a Request workspace. Realtime items: [realtime.md](realtime.md).
+HTTP, GraphQL and gRPC requests of a Request workspace. Realtime items: [realtime.md](realtime.md).
 
 ## Find before you create
 
@@ -291,6 +291,51 @@ No method, no HTTP body: it goes out as a POST of JSON. `graphql` is sent whole;
 
 GraphQL test: `errors` absent too ([scripts.md](scripts.md)). Change one with
 `update_graphql_request`; drop a schema with `delete_graphql_schema`.
+
+## gRPC
+
+One message out; one back, or a stream. Client streaming and bidirectional calls are not sent from
+Request: a Realtime connection sends them ([realtime.md](realtime.md)).
+
+`url` is host and port, `localhost:50051`: no TLS unless it says `grpcs://`. `grpc` is sent whole;
+`message` is JSON **text**; metadata goes in `headers`. Keep the `.proto` texts in the workspace,
+each under the path its imports name; the answer lists the methods. Without `definition` the server
+is asked through reflection.
+
+```json save_grpc_definition
+{
+    "workspace": "Shop",
+    "name": "Orders proto",
+    "files": [
+        {
+            "path": "orders.proto",
+            "text": "syntax = \"proto3\"; package shop; message OrderId { string id = 1; } message Order { string id = 1; string status = 2; } service Orders { rpc Get (OrderId) returns (Order); }"
+        }
+    ]
+}
+```
+
+```json create_grpc_request
+{
+    "parent": "<id of Orders>",
+    "name": "Get order over gRPC",
+    "url": "{{grpcHost}}",
+    "grpc": {
+        "method": "shop.Orders/Get",
+        "message": "{ \"id\": \"ord-1\" }",
+        "definition": "<id of Orders proto>",
+        "deadlineMs": 5000
+    },
+    "description": "One order, by id."
+}
+```
+
+```json list_grpc_definitions
+{ "workspace": "Shop" }
+```
+
+Status is the gRPC code: `0` is OK, `5` NOT_FOUND. Test that code, not `200`. Change the call with
+`update_grpc_request`; drop a definition with `delete_grpc_definition`.
 
 ## Move and delete
 

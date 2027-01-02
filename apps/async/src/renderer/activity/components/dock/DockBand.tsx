@@ -1,5 +1,5 @@
 import { formatBytes, useLanguage, useMessages } from '@mandor/i18n';
-import { IconButton } from '@mandor/ui';
+import { IconButton, Tooltip } from '@mandor/ui';
 import { use, type PropsWithChildren } from 'react';
 
 import type { ActivityEntry } from '../../activity-entry.js';
@@ -57,13 +57,17 @@ export function DockBand({ children, entry }: DockBandProps) {
     );
 }
 
-/** The event or the operation the entry is about, when it has one. */
+/** The event or the operation the entry is about, when it has one; a long topic is whole on hover. */
 function DockName({ name }: { name: string | undefined }) {
     if (name === undefined) {
         return null;
     }
 
-    return <span className="max-w-45 min-w-0 truncate text-text-secondary">{name}</span>;
+    return (
+        <Tooltip content={name} whenCut>
+            <span className="max-w-45 min-w-0 truncate text-text-secondary">{name}</span>
+        </Tooltip>
+    );
 }
 
 function DockClose() {

@@ -8,16 +8,21 @@ import {
 } from '../collection/item-bodies.js';
 import { writtenEntrySchema } from '../named-response/shared-entry.js';
 import { connectionAsWrittenSchema } from '../connection/connection-schema.js';
+import { grpcDefinitionSchema } from '../grpc/grpc-definition.js';
 import { docNameSchema } from '../doc/doc-name-schema.js';
 import { environmentSchema } from '../environment/environment-schema.js';
 import { plainVariableSchema } from '../environment/plain-variable-schema.js';
 import { variableSchema } from '../environment/variable-schema.js';
 import { writtenResponseHeaderSchema } from '../response/response-header.js';
 import { entityNameSchema } from '../fields/entity-name-schema.js';
+import { GRPC_MESSAGE_ITEM_KIND } from '../message/grpc-message-item-kind.js';
 import { MESSAGE_ITEM_KIND } from '../message/message-item-kind.js';
+import { MQTT_MESSAGE_ITEM_KIND } from '../message/mqtt-message-item-kind.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from '../message/socketio-message-item-kind.js';
+import { STOMP_MESSAGE_ITEM_KIND } from '../message/stomp-message-item-kind.js';
 import { OPERATION_ITEM_KIND } from '../operation/operation-item-kind.js';
 import { GRAPHQL_REQUEST_ITEM_KIND } from '../request/graphql-request-item-kind.js';
+import { GRPC_REQUEST_ITEM_KIND } from '../request/grpc-request-item-kind.js';
 import { oldGraphqlBodySchema } from '../request/legacy-graphql-body.js';
 import { REQUEST_ITEM_KIND } from '../request/request-item-kind.js';
 import { requestBodySchema, requestLineSchema } from '../request/request-item-schema.js';
@@ -92,12 +97,22 @@ const syncItemSchema = z.discriminatedUnion('kind', [
             ...operationFields,
         }),
     ),
+    itemOf(
+        GRPC_REQUEST_ITEM_KIND,
+        itemBodySchemas[GRPC_REQUEST_ITEM_KIND].extend({
+            ...writtenSettings,
+            ...operationFields,
+        }),
+    ),
 ]);
 
 const asyncItemSchema = z.discriminatedUnion('kind', [
     itemOf(MESSAGE_ITEM_KIND, itemBodySchemas[MESSAGE_ITEM_KIND]),
     itemOf(SOCKETIO_MESSAGE_ITEM_KIND, itemBodySchemas[SOCKETIO_MESSAGE_ITEM_KIND]),
     itemOf(OPERATION_ITEM_KIND, itemBodySchemas[OPERATION_ITEM_KIND]),
+    itemOf(MQTT_MESSAGE_ITEM_KIND, itemBodySchemas[MQTT_MESSAGE_ITEM_KIND]),
+    itemOf(STOMP_MESSAGE_ITEM_KIND, itemBodySchemas[STOMP_MESSAGE_ITEM_KIND]),
+    itemOf(GRPC_MESSAGE_ITEM_KIND, itemBodySchemas[GRPC_MESSAGE_ITEM_KIND]),
 ]);
 
 /** What a collection or a folder declares of itself, before what hangs from it. */
@@ -161,6 +176,7 @@ const sharedFields = {
         .default([]),
     models: z.array(bundleModelSchema).default([]),
     graphqlSchemas: z.array(savedGraphqlSchemaSchema).default([]),
+    grpcDefinitions: z.array(grpcDefinitionSchema).default([]),
 };
 
 const syncDocumentSchema = z

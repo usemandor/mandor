@@ -16,11 +16,13 @@ describe('the starting point of the connections slice', () => {
             homes: {},
             openedAt: {},
             pending: [],
+            read: false,
             recordings: {},
             released: {},
             renaming: null,
             revivable: {},
             states: {},
+            waits: {},
         });
     });
 

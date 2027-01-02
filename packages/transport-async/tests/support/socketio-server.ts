@@ -31,6 +31,8 @@ export type SocketIoServer = {
      * finds out at its next one, which asks for a session nobody knows.
      */
     cutClients(): void;
+    /** Disconnects every client and goes on listening, the way a server sends one away. */
+    kickClients(): void;
     /** Emits one named event to every client, with the arguments given: none, one or several. */
     broadcast(event: string, ...data: unknown[]): void;
     /**
@@ -147,6 +149,11 @@ export async function startSocketIoServer(port?: number): Promise<SocketIoServer
                 socket.conn.close(true);
             }
         },
+        kickClients: () => {
+            for (const socket of clients) {
+                socket.disconnect(true);
+            }
+        },
         broadcast: (event, ...data) => {
             emitNamed(server)(event, ...data);
         },
@@ -174,10 +181,8 @@ export async function startSocketIoServer(port?: number): Promise<SocketIoServer
 
             closed = true;
 
-            for (const socket of clients) {
-                socket.disconnect(true);
-            }
-
+            // No goodbye per socket: a server that goes down takes its lines with it, and one
+            // that disconnects a client on purpose is `kickClients`.
             await new Promise<void>((resolve, reject) => {
                 void server.close((error: Error | undefined) => {
                     if (error === undefined) {

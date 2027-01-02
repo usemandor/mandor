@@ -6,14 +6,42 @@ import { type ComposedKind, composedKindOf } from '../../../../composer/composed
 import type { ComposerEvent } from '../../../../events/composer-events-store.js';
 import { ConnectionStrip } from '../strip/ConnectionStrip.js';
 import { ConnectionCrumbs } from './ConnectionCrumbs.js';
+import { GrpcConnectionMethod } from './GrpcConnectionMethod.js';
 import { NothingMounted } from './NothingMounted.js';
 import { OperationHalf } from './OperationHalf.js';
+import { WriteMessage } from './WriteMessage.js';
 
 /** Which transports name the event they emit to: the name is a field of the trail only there. */
 const NAMES_ITS_EVENT: Record<ConnectionTransport, boolean> = {
     graphql: false,
+    grpc: false,
+    mqtt: true,
     socketio: true,
+    sse: false,
+    stomp: true,
     websocket: false,
+};
+
+/** What the field of the trail is called, where there is one. */
+const FIELD_LABELS: Readonly<Record<ConnectionTransport, 'destination' | 'eventName' | 'topic'>> = {
+    graphql: 'eventName',
+    grpc: 'eventName',
+    mqtt: 'topic',
+    socketio: 'eventName',
+    sse: 'eventName',
+    stomp: 'destination',
+    websocket: 'eventName',
+};
+
+/** A broker message takes no address from its name: the empty field asks for one. */
+const NAMELESS: Partial<Record<ConnectionTransport, 'destination' | 'topic'>> = {
+    mqtt: 'topic',
+    stomp: 'destination',
+};
+
+/** What a transport picks in the trail itself, beside the names of the message. */
+const TRAIL_PICKS: Partial<Record<ConnectionTransport, ComponentType<{ connectionId: string }>>> = {
+    grpc: GrpcConnectionMethod,
 };
 
 /** What the strip takes from here: everything but what the event itself answers. */
@@ -32,12 +60,21 @@ type EventHalfProps = StripProps & {
 const HALVES: Readonly<Record<ComposedKind, ComponentType<EventHalfProps>>> = {
     message: MessageHalf,
     socketio: MessageHalf,
+    mqtt: MessageHalf,
+    stomp: MessageHalf,
+    'grpc-message': MessageHalf,
     operation: ConnectionOperationHalf,
 };
 
 /** The half of what is mounted on a connection, decided by what its transport sends. */
 export function EventHalf(props: EventHalfProps) {
-    const Half = HALVES[composedKindOf(props.connection.transport)];
+    const kind = composedKindOf(props.connection.transport);
+
+    if (kind === undefined) {
+        return null;
+    }
+
+    const Half = HALVES[kind];
 
     return <Half {...props} />;
 }
@@ -64,7 +101,11 @@ function MessageHalf({
     const { event } = strip;
 
     if (event === undefined) {
-        return <NothingMounted transport={connection.transport} />;
+        return (
+            <NothingMounted transport={connection.transport}>
+                <WriteMessage connectionId={strip.connectionId} transport={connection.transport} />
+            </NothingMounted>
+        );
     }
 
     return (
@@ -97,6 +138,7 @@ type EventOpenProps = {
  */
 function EventOpen({ crumbs, event, eventName, onClose, onEventChange, strip }: EventOpenProps) {
     const messages = useMessages('connections');
+    const asked = NAMELESS[strip.transport];
 
     function onKeyDown(keyEvent: KeyboardEvent<HTMLDivElement>): void {
         if (keyEvent.key !== 'Enter' || (!keyEvent.ctrlKey && !keyEvent.metaKey)) {
@@ -120,9 +162,9 @@ function EventOpen({ crumbs, event, eventName, onClose, onEventChange, strip }: 
                 field={
                     NAMES_ITS_EVENT[strip.transport]
                         ? {
-                              label: messages('eventName'),
+                              label: messages(FIELD_LABELS[strip.transport]),
                               onValueChange: onEventChange,
-                              placeholder: eventName,
+                              placeholder: asked === undefined ? eventName : messages(asked),
                               value: event.event,
                           }
                         : undefined
@@ -130,8 +172,23 @@ function EventOpen({ crumbs, event, eventName, onClose, onEventChange, strip }: 
                 onClose={onClose}
                 parts={crumbs}
                 transport={strip.transport}
-            />
+            >
+                <TrailPick connectionId={strip.connectionId} transport={strip.transport} />
+            </ConnectionCrumbs>
             <ConnectionStrip {...strip} event={event} payloadType={event.payloadType} />
         </div>
     );
+}
+
+type TrailPickProps = { connectionId: string; transport: ConnectionTransport };
+
+/** The pick of the transport in the trail; none for the one that names everything in writing. */
+function TrailPick({ connectionId, transport }: TrailPickProps) {
+    const Pick = TRAIL_PICKS[transport];
+
+    if (Pick === undefined) {
+        return null;
+    }
+
+    return <Pick connectionId={connectionId} />;
 }

@@ -6,13 +6,19 @@ import { Card } from '@mandor/ui';
 
 import type { MessageKind } from '../../composer/composed-kind.js';
 import { openEventInComposer } from '../../events/open-event-in-composer.js';
-import { SocketIoGlyph, WebSocketGlyph } from './components/mark/MessageGlyphs.js';
+import {
+    GrpcGlyph,
+    MqttGlyph,
+    SocketIoGlyph,
+    StompGlyph,
+    WebSocketGlyph,
+} from './components/mark/MessageGlyphs.js';
 import { MessageMark } from './components/mark/MessageMark.js';
 import { MessageSheet } from './components/sheet/MessageSheet.js';
 import { messagesStore } from './messages-store.js';
 
 /**
- * What Async knows that the collection does not: an item of either kind of message is drawn by
+ * What Async knows that the collection does not: an item of any kind of message is drawn by
  * this feature. The package never names a kind, so Sync declares its own and neither sees the
  * other.
  */
@@ -30,6 +36,24 @@ export function MessageItemKinds() {
                 kind="socketio"
                 newLabel="messages:socketioMessage"
                 transport="socketio"
+            />
+            <MessageKindDeclaration
+                glyph={MqttGlyph}
+                kind="mqtt"
+                newLabel="messages:mqttMessage"
+                transport="mqtt"
+            />
+            <MessageKindDeclaration
+                glyph={StompGlyph}
+                kind="stomp"
+                newLabel="messages:stompMessage"
+                transport="stomp"
+            />
+            <MessageKindDeclaration
+                glyph={GrpcGlyph}
+                kind="grpc-message"
+                newLabel="messages:grpcMessage"
+                transport="grpc"
             />
         </>
     );

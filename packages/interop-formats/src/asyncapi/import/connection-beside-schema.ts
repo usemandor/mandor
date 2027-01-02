@@ -1,4 +1,11 @@
-import { requestLineSchema, socketIoOptionsSchema, websocketOptionsSchema } from '@mandor/schema';
+import {
+    mqttOptionsSchema,
+    requestLineSchema,
+    socketIoOptionsSchema,
+    stompOptionsSchema,
+    subscriptionEntrySchema,
+    websocketOptionsSchema,
+} from '@mandor/schema';
 import { z } from 'zod';
 
 /**
@@ -13,6 +20,10 @@ export const BESIDE_SCHEMA = z.object({
     variables: z.record(z.string(), z.string().nullable()).optional(),
     headers: z.array(requestLineSchema).optional(),
     params: z.array(requestLineSchema).optional(),
-    socketio: socketIoOptionsSchema.optional(),
+    socketio: socketIoOptionsSchema.omit({ verifyCertificate: true }).optional(),
     websocket: websocketOptionsSchema.omit({ verifyCertificate: true }).optional(),
+    mqtt: mqttOptionsSchema.omit({ verifyCertificate: true }).optional(),
+    stomp: stompOptionsSchema.omit({ verifyCertificate: true }).optional(),
+    subscriptions: z.array(subscriptionEntrySchema).optional(),
+    auth: z.object({ type: z.literal('none') }).optional(),
 });

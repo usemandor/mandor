@@ -5,12 +5,13 @@ import { connectionsStore } from '../connections-store.js';
 
 import type { ConnectionRefused } from './create-connection.js';
 import { connectionBeingMade } from './pending-connection-write.js';
+import { reportFailure } from './report-failure.js';
 
 import type { WorkspaceScope } from './workspace-scope.js';
 
 /**
  * Persists a rename the store already applied optimistically. A refusal puts the previous name
- * back, over whatever else was written since, and lands the code on the connection; the interface
+ * back, over whatever else was written since, and tells the code on the timeline; the interface
  * translates the code, never the raw message.
  */
 export async function renameConnection(
@@ -42,6 +43,6 @@ export async function renameConnection(
         store.upsertConnection({ ...now, name: connection.name });
     }
 
-    store.setConnectionError(connection.id, result.error.code);
+    reportFailure(connection.id, result.error);
     refused?.(result.error.code, name);
 }

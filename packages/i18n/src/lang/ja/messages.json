@@ -15,5 +15,8 @@
     "binaryEncodingLabel": "バイナリのエンコーディング",
     "binaryEncodingText": "テキスト（UTF-8）",
     "binaryUnreadableBase64": "Base64ではないため、送信されません。",
-    "binaryUnreadableHex": "Hexではないため、送信されません。"
+    "binaryUnreadableHex": "Hexではないため、送信されません。",
+    "mqttMessage": "MQTT メッセージ",
+    "stompMessage": "STOMP メッセージ",
+    "grpcMessage": "gRPC メッセージ"
 }

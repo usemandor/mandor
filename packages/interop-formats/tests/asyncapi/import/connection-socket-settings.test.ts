@@ -23,6 +23,7 @@ const CHAT = {
         engineTransport: 'websocket-only' as const,
         version: 'v4' as const,
         ackTimeoutMs: 2000,
+        verifyCertificate: false,
         auth: { token: '{{token}}', client: 'literal-pass' },
         disabledAuth: { old: 'literal-old' },
     },

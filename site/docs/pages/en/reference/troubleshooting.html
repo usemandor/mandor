@@ -20,7 +20,7 @@ description: What to check when a request fails, a variable goes out as written,
     </li>
     <li>
         <q>The request timed out before the full response arrived.</q> Raise
-        <strong>Timeout</strong>, or <strong>Handshake timeout</strong> in Realtime. If the message
+        <strong>Timeout</strong>, or <strong>Connection timeout</strong> in Realtime. If the message
         says the server may have applied the change, check before you send again.
     </li>
     <li>
@@ -32,8 +32,11 @@ description: What to check when a request fails, a variable goes out as written,
         <a href="{{docs}}request/network.html#redirects">redirects</a>.
     </li>
     <li>
-        WebSocket and GraphQL take <code>ws</code> or <code>wss</code> addresses; Socket.IO takes
-        <code>http</code> or <code>https</code>.
+        WebSocket and GraphQL take <code>ws</code> or <code>wss</code> addresses; Socket.IO and
+        Server-Sent Events take <code>http</code> or <code>https</code>. MQTT takes
+        <code>mqtt</code>, <code>mqtts</code>, <code>ws</code> or <code>wss</code>. STOMP takes
+        <code>stomp</code>, <code>stomps</code>, <code>ws</code> or <code>wss</code>. gRPC takes
+        <code>grpc</code> or <code>grpcs</code>.
     </li>
 </ul>
 

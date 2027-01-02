@@ -1,11 +1,12 @@
+import { decoderOf } from '@mandor/event-stream/decoder';
 import type { Transform } from 'node:stream';
 
+import type { BodyWatch } from '../live/body-watch.js';
 import type { SpillPort } from '../request/sync-request.js';
 import { SyncSendError } from '../send/sync-send-error.js';
 import type { SyncBody } from '../response/sync-body.js';
 import type { SyncSizes } from '../response/sync-sizes.js';
 import { BodyStore } from './body-store.js';
-import { decoderOf } from './decoder-of.js';
 import { endOf, wirePipe, type WirePipe } from './wire-pipe.js';
 
 export type ReadBodyOutcome = {
@@ -24,8 +25,11 @@ export type ReadBodyOutcome = {
 export class BodyReader {
     /** Starts a reader for one response; `encodings` is the raw `content-encoding` header value(s). */
     static start(encodings: readonly string[], port: SpillPort, limitBytes?: number): BodyReader {
-        return new BodyReader(decoderOf(encodings), encodings, new BodyStore(port), limitBytes);
+        return new BodyReader(decoderOf(encodings), new BodyStore(port), limitBytes);
     }
+
+    /** Told each piece as it is kept, when someone watches the body arrive. */
+    watcher: BodyWatch | undefined;
 
     private pipe: WirePipe | null = null;
     private transferredBytes = 0;
@@ -35,7 +39,6 @@ export class BodyReader {
 
     private constructor(
         private readonly transforms: Transform[] | null,
-        private readonly encodings: readonly string[],
         private readonly store: BodyStore,
         private readonly limitBytes: number | undefined,
     ) {}
@@ -62,16 +65,17 @@ export class BodyReader {
 
     /** True when the response head named only encodings this transport can undo, or named none. */
     get decoded(): boolean {
-        return (
-            this.transforms !== null || this.encodings.every((encoding) => encoding.trim() === '')
-        );
+        return this.transforms !== null;
     }
 
     /** Feeds one raw wire chunk; decoding, hashing and the spill happen as it settles. */
     onWireChunk(chunk: Buffer): void {
+        const transforms = this.transforms ?? [];
+
         this.transferredBytes += chunk.length;
 
-        if (this.transforms === null) {
+        // A plain body, or one nothing here undoes, is kept as it travels.
+        if (transforms.length === 0) {
             this.onDecoded(chunk);
 
             return;
@@ -83,7 +87,7 @@ export class BodyReader {
             return;
         }
 
-        this.decoding(this.transforms).wire.push(chunk);
+        this.decoding(transforms).wire.push(chunk);
     }
 
     /**
@@ -166,7 +170,14 @@ export class BodyReader {
     private onDecoded(chunk: Buffer): void {
         this.decodedBytes += chunk.length;
         // Past the limit the body is kept up to it, and not a byte more.
-        this.store.keep(chunk.subarray(0, (this.limitBytes ?? Infinity) - this.store.bytes));
+        const kept = chunk.subarray(0, (this.limitBytes ?? Infinity) - this.store.bytes);
+
+        this.store.keep(kept);
+
+        // Bytes of an encoding nothing here undoes are no text to read events out of.
+        if (this.decoded) {
+            this.watcher?.(kept, this.transferredBytes);
+        }
 
         if (this.failure !== undefined) {
             this.stop();

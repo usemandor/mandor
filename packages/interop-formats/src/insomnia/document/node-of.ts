@@ -89,6 +89,24 @@ export function requestOf(parts: InsomniaNodeParts, description: string): Insomn
     };
 }
 
+/** A gRPC request of the tree: a POST whose headers are its metadata and whose body is its call. */
+export function grpcOf(parts: InsomniaNodeParts, description: string): InsomniaRequest {
+    const call = {
+        mimeType: 'application/grpc',
+        method: parts.protoMethodName ?? '',
+        text: parts.body?.text ?? '',
+        fileName: '',
+        params: [],
+    };
+
+    return {
+        ...requestOf(parts, description),
+        method: 'POST',
+        headers: rowsOf(parts.metadata),
+        body: call,
+    };
+}
+
 /** A WebSocket request of the tree: the parts a request shares, minus the method and the body. */
 export function websocketOf(parts: InsomniaNodeParts, description: string): InsomniaWebSocket {
     return {

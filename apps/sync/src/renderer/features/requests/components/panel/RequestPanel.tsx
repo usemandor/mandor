@@ -7,6 +7,7 @@ import { Card, SplitHalf, SplitPane } from '@mandor/ui';
 import type { KeyboardEvent, PropsWithChildren } from 'react';
 import { useStore } from 'zustand';
 
+import { AnswerCard } from '../../../../response/AnswerCard.js';
 import { useAnswerSchema } from '../../hooks/useAnswerSchema.js';
 import { useExampleActions } from '../../hooks/useExampleActions.js';
 import { useCurlPaste } from '../../hooks/useCurlPaste.js';
@@ -15,13 +16,13 @@ import { useRequestEnvironment } from '../../hooks/useRequestEnvironment.js';
 import { useRequestCode } from '../../hooks/useRequestCode.js';
 import { useRequestPlace } from '../../hooks/useRequestPlace.js';
 import { cancelItem } from '../../lib/cancel-item.js';
+import { editedUrl } from '../../lib/edited-url.js';
 import { declareVariables } from '../../lib/declare-variables.js';
 import { graphqlBlockOf } from '../../lib/graphql-block-of.js';
 import { keepResponse } from '../../lib/keep-when-done.js';
 import { withPathValue } from '../../lib/path-rows.js';
 import { keyIntent } from '../../lib/send-shortcut.js';
 import { sendItem } from '../../lib/send-item.js';
-import { splitBarUrl } from '../../lib/split-bar-url.js';
 import { composeUrlOf } from '../../lib/url-query.js';
 import { requestsStore } from '../../requests-store.js';
 import { IDLE_SEND } from '../../responses.slice.js';
@@ -30,6 +31,8 @@ import { RequestBar } from '../bar/RequestBar.js';
 import { RequestBreadcrumb } from '../bar/RequestBreadcrumb.js';
 import { RequestMethod } from '../bar/RequestMethod.js';
 import { RequestCodeDialog } from '../code/RequestCodeDialog.js';
+import { GrpcMethod } from '../grpc/GrpcMethod.js';
+
 import { SendResponse } from '../response/SendResponse.js';
 import { RequestSections } from './RequestSections.js';
 import { useRequestDraft } from './useRequestDraft.js';
@@ -110,7 +113,7 @@ export function RequestPanel() {
                         onSend={send}
                         onUndo={curl.undo}
                         onUrl={(line) => {
-                            edit(splitBarUrl(resource, line, current.query));
+                            edit(editedUrl(resource, current, line));
                         }}
                         onVariablesChange={declare}
                         operation={graphqlBlockOf(current)}
@@ -132,6 +135,7 @@ export function RequestPanel() {
                             }}
                             request={current}
                         />
+                        <GrpcMethod onChange={edit} request={current} resource={resource} />
                     </RequestBar>
                 </Card>
                 <RequestSplit label={labels('resizeSplit')}>
@@ -147,7 +151,10 @@ export function RequestPanel() {
                         </Card>
                     </SplitHalf>
                     <SplitHalf>
-                        <Card aria-label={labels('responseLabel')}>
+                        <AnswerCard
+                            answer={'sendId' in entry ? entry.sendId : undefined}
+                            label={labels('responseLabel')}
+                        >
                             <SendResponse
                                 entry={entry}
                                 onClear={() => {
@@ -156,7 +163,7 @@ export function RequestPanel() {
                                 resource={resource}
                                 schema={schema}
                             />
-                        </Card>
+                        </AnswerCard>
                     </SplitHalf>
                 </RequestSplit>
                 <RequestCodeDialog {...code.dialog} />

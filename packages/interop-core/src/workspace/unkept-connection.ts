@@ -46,14 +46,21 @@ const HOLDS: Readonly<Record<ConnectionDetail, (dialed: Dialed) => boolean>> = {
         (auth !== undefined && !isUnsaidAuth(auth) && holdsCredential(auth)) ||
         holdsHandshakeValue(connection.socketio),
     dialing: ({ connection }) => {
-        const { autoConnect, handshake, keepalive, retry, websocket } = connection;
+        const { autoConnect, handshake, keepalive, retry } = connection;
         const written = [handshake, keepalive, retry].some(
             (options) => Object.keys(options ?? {}).length > 0,
         );
 
-        return autoConnect === true || written || websocket?.verifyCertificate !== undefined;
+        return autoConnect === true || written || saysCertificate(connection);
     },
 };
+
+/** Whether the connection decides if the certificate of its server is checked, whatever its transport. */
+function saysCertificate({ mqtt, socketio, sse, stomp, websocket }: Connection): boolean {
+    return [mqtt, socketio, sse, stomp, websocket].some(
+        (options) => options?.verifyCertificate !== undefined,
+    );
+}
 
 function connectionLossesOf(dialed: Dialed, lost: LostOfConnection = {}): OutlineLoss[] {
     return CONNECTION_DETAILS.filter((detail) => HOLDS[detail](dialed)).flatMap(
@@ -71,17 +78,19 @@ function connectionScriptsLossOf(
 
 /** Whether the connection holds a setting beside its address, rows and auth. */
 function holdsSettings(connection: Connection): boolean {
-    const { autoConnect, handshake, keepalive, retry, websocket, environmentId } = connection;
-
-    return [
+    const { autoConnect, handshake, keepalive, retry, sse, stomp, websocket } = connection;
+    const held = [
         autoConnect,
         handshake,
         keepalive,
         retry,
+        sse?.maximumMessageSizeKiB,
         websocket?.maximumMessageSizeKiB,
-        websocket?.verifyCertificate,
-        environmentId,
+        stomp?.maximumMessageSizeKiB,
+        connection.environmentId,
     ].some((setting) => setting !== undefined && setting !== null);
+
+    return held || saysCertificate(connection);
 }
 
 /** What a format loses of a connection: where it ends up, what it holds, and the rows it keeps. */

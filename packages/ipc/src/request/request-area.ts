@@ -4,6 +4,7 @@ import type { Empty, Result } from '../result/result.js';
 import type { BodyWindow, RequestBodyReadRequest } from './request-body-read.js';
 import type { RequestBodySaveRequest } from './request-body-save.js';
 import type { RequestCancelRequest } from './request-cancel.js';
+import type { RequestLive } from './request-live.js';
 import type { RequestScriptOutput } from './request-script-output.js';
 import type { RequestSendLog } from './request-send-log.js';
 import type { RequestSendRequest, SendResult } from './request-send.js';
@@ -25,6 +26,8 @@ export type RequestArea = {
     hideSecrets: (response: HttpResponse) => Promise<Result<HttpResponse>>;
     /** What the scripts of a send said, pushed as each of its phases ends; gives the unsubscribe. */
     onScriptOutput: (handler: (push: RequestScriptOutput) => void) => () => void;
+    /** An answer of events as it arrives: its head, then its events; gives the unsubscribe. */
+    onLive: (handler: (push: RequestLive) => void) => () => void;
     /** What left and what came back of every send, pushed once it ends; gives the unsubscribe. */
     onSendLog: (handler: (push: RequestSendLog) => void) => () => void;
 };

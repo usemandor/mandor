@@ -38,6 +38,10 @@ describe('the hosts a pattern of the settings names', () => {
         ['api.test:443', 'wss://api.test'],
         ['api.test:80', 'http://api.test'],
         ['api.test:80', 'ws://api.test'],
+        ['api.test:1883', 'mqtt://api.test'],
+        ['api.test:8883', 'mqtts://api.test'],
+        ['api.test:61613', 'stomp://api.test'],
+        ['api.test:61614', 'stomps://api.test'],
     ])('counts the default port of the scheme: %s against %s', (pattern, url) => {
         expect(matches(pattern, url)).toBe(true);
     });

@@ -71,6 +71,42 @@ describe('a test of a Socket.IO connection', () => {
         expect(report.ended).toBe('settled');
     });
 
+    it('fails a test whose connection dropped with an ack still to come', async () => {
+        server.ignore('join');
+
+        const join = await fixture.saved('join', 'socketio', message('join', '1', ACKED));
+        const running = fixture.test({ id: 'chat/io', send: [join] });
+
+        await waitFor(() => {
+            expect(server.receivedArgs()).toHaveLength(1);
+        });
+        server.cutClients();
+
+        const report = await running;
+
+        expect(report).toMatchObject({ ended: 'closed', failure: 'ack', passed: false });
+        expect(report.frames.at(-1)).toMatchObject({ direction: 'in', lost: true });
+    });
+
+    /** Socket.IO gives no reason with it: a server done with a client has no other way to say no. */
+    it('does not pass when the server puts the client out before answering', async () => {
+        server.ignore('ping');
+
+        const ping = await fixture.saved('ping', 'socketio', message('ping', '1'));
+        const running = fixture.test({ id: 'chat/io', send: [ping] });
+
+        await waitFor(() => {
+            expect(server.receivedArgs()).toHaveLength(1);
+        });
+        server.kickClients();
+
+        await expect(running).resolves.toMatchObject({
+            ended: 'closed',
+            passed: false,
+            failure: 'closed',
+        });
+    });
+
     it('waits for the event it was asked to wait for', async () => {
         const ping = await fixture.saved('ping', 'socketio', message('ping', '1'));
         const run = fixture.session.json(
@@ -130,6 +166,25 @@ describe('a test of a Socket.IO connection', () => {
         const report: unknown = JSON.parse((await run).text);
 
         expect(report).toMatchObject({ opened: true, ended: 'closed' });
+    });
+
+    it('says it was the server that disconnected it, which is no drop', async () => {
+        const bye = await fixture.saved('bye', 'socketio', message('bye', '1'));
+        const run = fixture.session.json(
+            'test_connection',
+            { id: 'chat/io', send: [bye], waitFor: { messages: 5 } },
+            REPORT,
+        );
+
+        await waitFor(() => {
+            expect(server.receivedArgs()).toHaveLength(1);
+        });
+        server.kickClients();
+
+        await expect(run).resolves.toMatchObject({
+            ended: 'closed',
+            closure: { code: 1000, reason: 'io server disconnect' },
+        });
     });
 
     it('stops at 100 frames of a server that floods it', async () => {

@@ -205,4 +205,35 @@ describe('a connection that dials Socket.IO through the manager', () => {
 
         await watched.manager.close({ connectionId: 'gateway' });
     });
+
+    /** The protocol asks a socket its server disconnected not to come back by itself. */
+    it('does not dial again a socket the server disconnected, and says it was the server', async () => {
+        server = await startSocketIoServer();
+        const watched = watchManager({
+            reconnect: { baseMs: 5, ceilingMs: 10, maxAttempts: 5, spread: 0 },
+        });
+
+        await watched.manager.open({
+            connectionId: 'gateway',
+            transport: 'socketio',
+            url: server.url,
+        });
+        server.kickClients();
+
+        await waitFor(() => {
+            expect(watched.states).toHaveLength(4);
+        });
+        expect(watched.states.slice(2)).toEqual([
+            { connectionId: 'gateway', state: 'closed', byServer: true },
+            {
+                connectionId: 'gateway',
+                state: 'closed',
+                byServer: true,
+                closure: { code: 1000, reason: 'io server disconnect' },
+                reason: 'closed',
+            },
+        ]);
+        expect(server.accepted()).toBe(1);
+        watched.manager.disposeAll();
+    });
 });

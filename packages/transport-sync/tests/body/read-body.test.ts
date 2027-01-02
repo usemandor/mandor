@@ -65,6 +65,18 @@ describe('BodyReader', () => {
         });
     });
 
+    it('tells the watcher of a body whose encoding is identity, as of a plain one', async () => {
+        const reader = BodyReader.start(['identity'], port(memorySpill()));
+        const told: string[] = [];
+
+        reader.watcher = (piece) => told.push(piece.toString());
+        reader.onWireChunk(Buffer.from('data: a'));
+        const outcome = await reader.finish();
+
+        expect(told).toEqual(['data: a']);
+        expect(outcome.sizes.decoded).toBe(true);
+    });
+
     it('leaves an unknown encoding raw and says so', async () => {
         const reader = BodyReader.start(['compress'], port(memorySpill()));
 

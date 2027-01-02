@@ -9,7 +9,13 @@ import type {
 import { FormRow, Select } from '@mandor/ui';
 
 import { useAuthAsides } from '../../hooks/useAuthAsides.js';
-import { ALL_SCHEMES, asksForToken, offeredKinds, shownKind } from '../../lib/auth-kinds.js';
+import {
+    ALL_SCHEMES,
+    asksForToken,
+    type AuthDescriptions,
+    offeredKinds,
+    shownKind,
+} from '../../lib/auth-kinds.js';
 import { AuthDescription } from './AuthDescription.js';
 import { SchemeFields } from './AuthSchemeFields.js';
 import { TokenStatus } from './TokenStatus.js';
@@ -20,6 +26,8 @@ type AuthEditorProps = {
     /** The auth this level carries. Undefined says it inherits, and it is the same as absent. */
     value: AuthConfig | undefined;
     onChange: (auth: AuthConfig | undefined) => void;
+    /** What a type does here, where it is not what it does with an HTTP request. */
+    descriptions?: AuthDescriptions | undefined;
     /** Where an API key may go in this app. The app that mounts the editor decides. */
     placements: readonly ApiKeyPlacement[];
     /** The schemes this app applies; every one when it names none. The app decides. */
@@ -46,6 +54,7 @@ export function AuthEditor({
     level,
     value,
     onChange,
+    descriptions,
     placements,
     schemes = ALL_SCHEMES,
     environment,
@@ -78,7 +87,11 @@ export function AuthEditor({
                         value={kind}
                     />
                 </FormRow>
-                <AuthDescription inheritedLabel={inheritedLabel} kind={kind} />
+                <AuthDescription
+                    descriptions={descriptions}
+                    inheritedLabel={inheritedLabel}
+                    kind={kind}
+                />
             </div>
             <SchemeFields
                 auth={value}

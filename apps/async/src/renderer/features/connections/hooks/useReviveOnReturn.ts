@@ -3,6 +3,7 @@ import type { ErrorCode } from '@mandor/ipc';
 import { fireAndForget } from '@mandor/shell';
 import { useEffect, useEffectEvent } from 'react';
 
+import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionDefaultsStore } from '../connection-defaults-store.js';
 import { connectionsStore } from '../connections-store.js';
 import { openSocket } from '../lib/open-socket.js';
@@ -37,6 +38,7 @@ async function reopen(connection: Connection, scope: WorkspaceScope): Promise<vo
 /**
  * Opens again, when the network returns, the connections that ran out of tries while it was
  * gone. It asks nobody and tells nobody: the console of each connection already says it opened.
+ * The ones main still holds, open or waiting their next try, it asks main to check.
  *
  * Each connection loses its mark before it is dialled, so one return of the network is one
  * attempt, and a second one with no new drop in between has nothing left to open; a dial that
@@ -46,6 +48,8 @@ async function reopen(connection: Connection, scope: WorkspaceScope): Promise<vo
 export function useReviveOnReturn(): void {
     const scope = useWorkspaceScope();
     const revive = useEffectEvent(() => {
+        fireAndForget(asyncBridge.ws.checkLines());
+
         if (scope === null) {
             return;
         }

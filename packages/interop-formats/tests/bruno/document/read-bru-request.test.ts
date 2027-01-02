@@ -68,6 +68,14 @@ describe('requestOfBru', () => {
         expect(skipped).toEqual([]);
     });
 
+    it('reads a gRPC request that has no call written yet as an empty one', () => {
+        const text = 'meta {\n  name: C\n  type: grpc\n}\n';
+
+        expect(requestOfBru(file('C.bru', text), [])).toMatchObject([
+            { method: 'POST', url: '', headers: [], body: bodyNode('grpc'), leftOut: [] },
+        ]);
+    });
+
     it('reads a GraphQL request as a request', () => {
         const text =
             'meta {\n  name: G\n  type: graphql\n}\n\npost {\n  url: u\n  body: graphql\n}\n';
@@ -127,12 +135,12 @@ describe('requestOfBru', () => {
         ]);
     });
 
-    it('leaves out a request of a kind that is not HTTP and says what it was', () => {
+    it('leaves out a request of a kind the app does not send and says what it was', () => {
         const skipped: BrunoSkipped[] = [];
-        const text = 'meta {\n  name: Feed\n  type: grpc\n}\n\ngrpc {\n  url: x\n}\n';
+        const text = 'meta {\n  name: Feed\n  type: soap\n}\n';
 
         expect(requestOfBru(file('Feed.bru', text), skipped)).toEqual([]);
-        expect(skipped).toEqual([{ kind: 'grpc', name: 'Feed' }]);
+        expect(skipped).toEqual([{ kind: 'soap', name: 'Feed' }]);
     });
 
     it('says which file the parser refused', () => {

@@ -1,6 +1,10 @@
 import { entityNameSchema, slugSchema } from '@mandor/schema';
 import { z } from 'zod';
 
+import { brokerFieldsShape, type BrokerFields } from './ws-broker-fields.js';
+import { wsGrpcFrameSchema, type WsGrpcFrame } from './ws-grpc-frame.js';
+import { wsSubscriptionStateSchema, type WsSubscriptionState } from './ws-subscription.js';
+
 /** The frames a GraphQL socket carries, named as the timeline names them, whichever protocol. */
 const GRAPHQL_FRAME_KINDS = [
     'init',
@@ -22,7 +26,7 @@ const GRAPHQL_FRAME_KINDS = [
 type GraphqlFrameKind = (typeof GRAPHQL_FRAME_KINDS)[number];
 
 /** One frame seen on the socket, inbound or outbound. */
-export type ActivityRecord = {
+export type ActivityRecord = BrokerFields & {
     direction: 'in' | 'out';
     /** The text of the frame, or the base64 of its bytes when `binary` says so. */
     data: string;
@@ -45,6 +49,8 @@ export type ActivityRecord = {
     id?: string | undefined;
     /** The identifier of the emission this frame answers. */
     replyTo?: string | undefined;
+    /** The id the server gave a server-sent event. */
+    eventId?: string | undefined;
     /** Whether this frame is the close of a wait that ran out of time. */
     timedOut?: boolean | undefined;
     /** Whether the frame left without meeting the schema its item promised. */
@@ -62,11 +68,19 @@ export type ActivityRecord = {
     asString?: boolean | undefined;
     /** Whether this answer came after the wait for it had run out. */
     lateReply?: boolean | undefined;
+    /** Whether this closes a wait whose connection dropped: nobody knows what the server did. */
+    lost?: boolean | undefined;
+    /** The number of a frame this side sent: what is learned of it later comes under it. */
+    sendId?: number | undefined;
+    /** Whether the frame of that number never left: its line went first. */
+    unsent?: boolean | undefined;
     /**
      * What a GraphQL socket made of the frame: its kind, and the operation it belongs to. The
      * frames of the socket itself — the greeting, a ping — belong to none.
      */
     graphql?: { message: GraphqlFrameKind; operationId?: string | undefined } | undefined;
+    /** What a gRPC connection says of one of its calls. */
+    grpc?: WsGrpcFrame | undefined;
 };
 
 const activityRecordSchema = z.object({
@@ -79,6 +93,7 @@ const activityRecordSchema = z.object({
     event: z.string().optional(),
     id: z.string().min(1).optional(),
     replyTo: z.string().min(1).optional(),
+    eventId: z.string().optional(),
     timedOut: z.boolean().optional(),
     schemaUnmet: z.boolean().optional(),
     schemaUnchecked: z.boolean().optional(),
@@ -86,12 +101,17 @@ const activityRecordSchema = z.object({
     args: z.number().int().nonnegative().optional(),
     asString: z.boolean().optional(),
     lateReply: z.boolean().optional(),
+    lost: z.boolean().optional(),
+    sendId: z.number().int().positive().optional(),
+    unsent: z.boolean().optional(),
+    ...brokerFieldsShape,
     graphql: z
         .object({
             message: z.enum(GRAPHQL_FRAME_KINDS),
             operationId: z.string().min(1).optional(),
         })
         .optional(),
+    grpc: wsGrpcFrameSchema.optional(),
 }) satisfies z.ZodType<ActivityRecord>;
 
 /**
@@ -119,6 +139,11 @@ export type WsActivityPush = {
     /** The concrete environment used when this socket was opened. */
     environmentId: string | null;
     records: ActivityRecord[];
+    /**
+     * What a broker made of the subscriptions of the batch, said apart: the window knows each even
+     * when main left its frame behind.
+     */
+    subscriptions?: WsSubscriptionState[] | undefined;
 };
 
 export const wsActivityPushSchema = z.object({
@@ -127,4 +152,5 @@ export const wsActivityPushSchema = z.object({
     ended: z.array(z.string().min(1)).optional(),
     environmentId: slugSchema.nullable(),
     records: z.array(activityRecordSchema),
+    subscriptions: z.array(wsSubscriptionStateSchema).optional(),
 }) satisfies z.ZodType<WsActivityPush>;

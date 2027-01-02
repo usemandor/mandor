@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import type { SendableItem } from '@mandor/schema';
+import type { SendableItem, SendableKind } from '@mandor/schema';
 import { TabsList, TabsStrip, TabsTab } from '@mandor/ui';
 
 import { CookiesButton } from '../../../cookies/index.js';
@@ -14,9 +14,26 @@ type RequestSectionStripProps = {
     verdicts: Partial<Record<RequestSection, SectionVerdict | undefined>>;
 };
 
+/** What a kind calls a section it shares: the headers of a gRPC call are its metadata. */
+const SECTION_WORDS: Readonly<
+    Record<SendableKind, Partial<Record<RequestSection, 'metadata' | undefined>>>
+> = {
+    graphql: {},
+    grpc: { headers: 'metadata' },
+    request: {},
+};
+
+/** The kinds that go out with the cookies of the jar: a call of gRPC has none. */
+const SENDS_COOKIES: Readonly<Record<SendableKind, boolean>> = {
+    graphql: true,
+    grpc: false,
+    request: true,
+};
+
 /**
  * The strip of the sections of a request, each tab with the mark of what it holds, and the jar
- * of cookies at its end: the same for every kind of request, whatever its sections.
+ * of cookies at its end where the request takes them: the same for every kind, whatever its
+ * sections.
  */
 export function RequestSectionStrip({ request, sections, verdicts }: RequestSectionStripProps) {
     const labels = useMessages('requests');
@@ -27,13 +44,21 @@ export function RequestSectionStrip({ request, sections, verdicts }: RequestSect
                 {sections.map((each) => (
                     <TabsTab
                         key={each}
-                        label={labels(each)}
+                        label={labels(SECTION_WORDS[request.kind][each] ?? each)}
                         value={each}
                         {...marksOf(request, each, verdicts[each])}
                     />
                 ))}
             </TabsList>
-            <CookiesButton />
+            <CookieJar kind={request.kind} />
         </TabsStrip>
     );
+}
+
+function CookieJar({ kind }: { kind: SendableKind }) {
+    if (!SENDS_COOKIES[kind]) {
+        return null;
+    }
+
+    return <CookiesButton />;
 }

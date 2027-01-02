@@ -1,6 +1,7 @@
 import { calledModels, textContract } from '@mandor/runner';
 import {
     type CollectionItem,
+    type ConnectionTransport,
     INBOUND_ADDRESS,
     inboundAddressOf,
     inboundCandidates,
@@ -9,10 +10,14 @@ import {
     judgedPayload,
     MESSAGE_ITEM_KIND,
     type MessageItem,
+    type MqttMessageItem,
     parseCollectionItem,
     parseMessageItem,
+    parseMqttMessageItem,
     parseSocketIoMessageItem,
+    parseStompMessageItem,
     type SocketIoMessageItem,
+    type StompMessageItem,
 } from '@mandor/schema';
 import { itemFile, readCollectionTree, readHashed } from '@mandor/store-fs';
 
@@ -28,6 +33,10 @@ export type ArrivedFrame = {
     binary?: boolean | undefined;
     args?: number | undefined;
     asString?: boolean | undefined;
+    /** Only MQTT says it: the name of the frame is then a topic. */
+    qos?: number | undefined;
+    /** Only a broker carries them; with no `qos`, the name is a STOMP destination. */
+    properties?: object | undefined;
 };
 
 type Verdict = Awaited<ReturnType<typeof textContract>>;
@@ -42,9 +51,13 @@ type Saved = { name: string; address: string | undefined; incoming: boolean; sch
 
 type SavedOf = (kind: InboundKind) => Promise<Saved[]>;
 
-const READ: Record<InboundKind, (item: CollectionItem) => MessageItem | SocketIoMessageItem> = {
+type Judging = MessageItem | MqttMessageItem | SocketIoMessageItem | StompMessageItem;
+
+const READ: Record<InboundKind, (item: CollectionItem) => Judging> = {
     message: parseMessageItem,
+    mqtt: parseMqttMessageItem,
     socketio: parseSocketIoMessageItem,
+    stomp: parseStompMessageItem,
 };
 
 async function savedMessages({ found }: Target, kind: InboundKind): Promise<Saved[]> {
@@ -85,9 +98,20 @@ function readsAsJson(data: string): boolean {
     }
 }
 
-/** Only a WebSocket has messages with no channel, and only a JSON object is judged by one. */
+/** The transports whose server may send a message that no channel or event names. */
+const TAKES_UNNAMED: Record<ConnectionTransport, boolean> = {
+    websocket: true,
+    socketio: false,
+    graphql: false,
+    mqtt: false,
+    sse: true,
+    stomp: false,
+    grpc: false,
+};
+
+/** Only some have messages with no channel, and only a JSON object is judged by one. */
 function judgedWithoutChannel({ open }: Target, frame: ArrivedFrame): boolean {
-    return open.transport === 'websocket' && judgeableFrame(frame) && readsAsJson(frame.data);
+    return TAKES_UNNAMED[open.transport] && judgeableFrame(frame) && readsAsJson(frame.data);
 }
 
 /** A message the server sends on no channel of its own: any frame that names none may be it. */
@@ -143,7 +167,7 @@ async function contractOf(
 
 /**
  * Each frame that came in against the schema of the message that judges it, by the rule the
- * timeline of the app follows; a WebSocket frame that names no channel is read against every
+ * timeline of the app follows; a WebSocket or stream frame that names no channel is read against every
  * message of the server that has none. A frame nothing documents is left without a verdict.
  */
 export async function receivedContracts(

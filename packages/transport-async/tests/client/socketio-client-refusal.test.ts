@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { serverAnswerOf } from '../../src/client/server-answer.js';
 import { socketFailureReasonOf } from '../../src/client/socket-failure-reason.js';
 import type { SocketIoClientOptions } from '../../src/client/socketio-client.js';
-import type { SocketIoVersion } from '../../src/client/socketio-dial.js';
+import type { SocketIoVersion } from '../../src/client/socketio-version.js';
+import { DEEP_JSON } from '../support/deep-json.js';
 import type { Closable } from '../support/network-servers.js';
 import { rawEngineClients } from '../support/raw-engine-client.js';
 import { startRawEngineServer } from '../support/raw-engine-server.js';
@@ -95,6 +96,21 @@ describe('the words a server refuses a namespace with', () => {
 
         expect(socketFailureReasonOf(error)).toBe('rejected');
         expect(serverAnswerOf(error)).toBe(answer);
+    });
+
+    it.each<[SocketIoVersion, string]>([
+        ['v4', `44{"message":"no","data":${DEEP_JSON}}`],
+        ['v2', `44${DEEP_JSON}`],
+    ])('are told by a %s socket however deep they nest', async (version, packet) => {
+        const script = version === 'v4' ? { joined: packet } : { unasked: packet };
+        const server = await startRawEngineServer(script);
+
+        opened.push(server);
+
+        const error = await errorOf(server.url, { version, engineTransport: 'websocket-only' });
+
+        expect(socketFailureReasonOf(error)).toBe('rejected');
+        expect(serverAnswerOf(error)).toContain('{"1":{"1":');
     });
 });
 

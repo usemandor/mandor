@@ -27,6 +27,11 @@ function variablesOf(text: string): { variables?: unknown } {
     return { variables: variables === undefined ? text : variables };
 }
 
+/** A request that sends no body, or keeps it somewhere else. */
+function noBody(): undefined {
+    return undefined;
+}
+
 /** What a field of a form says of its value: a text is written as is, a file by the path it names. */
 const FIELD_VALUES = {
     text: ({ value, contentType }: RequestFormField) => ({
@@ -38,7 +43,7 @@ const FIELD_VALUES = {
 
 /** One handler per body type: a type added to the schema must add its row here. */
 const BODIES: KeyHandlers<'type', SendableBody, FormatDocument | undefined> = {
-    none: () => undefined,
+    none: noBody,
     json: textBody('application/json'),
     text: textBody('text/plain'),
     xml: textBody('application/xml'),
@@ -60,6 +65,8 @@ const BODIES: KeyHandlers<'type', SendableBody, FormatDocument | undefined> = {
             })),
     }),
     binary: (body) => ({ mimeType: 'application/octet-stream', fileName: body.file }),
+    // A call is no body to Insomnia: its request says the method and its message apart.
+    grpc: noBody,
     graphql: (body) => ({
         mimeType: 'application/graphql',
         text: exactJsonText({

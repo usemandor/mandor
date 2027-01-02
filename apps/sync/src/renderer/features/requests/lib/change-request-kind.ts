@@ -2,6 +2,7 @@ import {
     createSendableItem,
     freeName,
     GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
     REQUEST_ITEM_KIND,
     type SendableBase,
     type SendableItem,
@@ -34,6 +35,7 @@ const SHARED_OF: { [K in SendableKind]: (item: SendableOf<K>) => SendableBase } 
     [REQUEST_ITEM_KIND]: (item) =>
         without(item, ['kind', 'method', 'body', 'bodySchema', 'bodyRequired']),
     [GRAPHQL_REQUEST_ITEM_KIND]: (item) => without(item, ['kind', 'graphql', 'schema']),
+    [GRPC_REQUEST_ITEM_KIND]: (item) => without(item, ['kind', 'grpc']),
 };
 
 function sharedOfKind<K extends SendableKind>(item: SendableOf<K>): SendableBase {

@@ -31,6 +31,7 @@ export function defaultRequest(): RequestArea {
         saveBody: () => Promise.resolve(success({ path: null })),
         hideSecrets: (response) => Promise.resolve(success(response)),
         onScriptOutput: () => () => undefined,
+        onLive: () => () => undefined,
         onSendLog: () => () => undefined,
     };
 }

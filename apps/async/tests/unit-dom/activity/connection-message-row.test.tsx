@@ -2,12 +2,12 @@ import { allByPart, byPart } from '@mandor/ui/testing';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import type { FollowedRecord } from '../../../src/renderer/activity/activity-entry.js';
+import type { ConnectionMessage } from '../../../src/renderer/activity/activity-entry.js';
 import { ConnectionMessageRow } from '../../../src/renderer/activity/components/row/ConnectionMessageRow.js';
 import { AppProviders } from '../support/app-providers.js';
 import { messageEntryOf } from '../support/activity-entries.js';
 
-function draw(record: Partial<FollowedRecord> = {}): void {
+function draw(record: Partial<ConnectionMessage> = {}): void {
     render(
         <AppProviders>
             <ConnectionMessageRow entry={messageEntryOf(record)} />
@@ -42,6 +42,27 @@ describe('one message of the timeline', () => {
         expect(preview()).toHaveClass('truncate', 'text-text-primary');
         expect(preview().textContent).toBe('first line second line');
         expect(screen.queryByText('chat:message')).toBeNull();
+    });
+
+    it('says the name the server gave before the payload, where the row is told to', () => {
+        draw({ data: 'tick', event: 'price', namedInRow: true });
+
+        expect(preview().textContent).toBe('pricetick');
+        expect(byPart('activity-event-name')).toHaveClass('text-text-secondary');
+    });
+
+    it('says no name for an event the server did not name', () => {
+        draw({ data: 'tick', namedInRow: true });
+
+        expect(preview().textContent).toBe('tick');
+        expect(allByPart('activity-event-name')).toHaveLength(0);
+    });
+
+    /** The id a stream gave is not in the row: its mark and its detail say it. */
+    it('says on its mark the id the server gave the event', () => {
+        draw({ data: 'tick', event: 'price', eventId: '42' });
+
+        expect(screen.getByRole('img', { name: 'Received · price · id 42' })).toBeVisible();
     });
 
     it('reads as its event, aside, when it carried nothing to show', () => {

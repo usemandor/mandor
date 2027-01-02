@@ -75,6 +75,18 @@ describe('which message judges a frame that came in', () => {
         );
         expect(INBOUND_ADDRESS.socketio({ name: 'order:paid' })).toBe('order:paid');
         expect(INBOUND_ADDRESS.socketio({ name: 'Paid', event: 'order:paid' })).toBe('order:paid');
+        expect(INBOUND_ADDRESS.mqtt({ name: 'Paid', topic: 'orders/paid' })).toBe('orders/paid');
+        expect(INBOUND_ADDRESS.mqtt({ name: 'Paid' })).toBeUndefined();
+        expect(INBOUND_ADDRESS.stomp({ name: 'Paid', destination: '/queue/paid' })).toBe(
+            '/queue/paid',
+        );
+    });
+
+    it('tells a broker name apart from an event by what else the frame carries', () => {
+        const frame = { direction: 'in', data: '{}', event: 'a' };
+
+        expect(inboundAddressOf({ ...frame, qos: 0 })?.kind).toBe('mqtt');
+        expect(inboundAddressOf({ ...frame, properties: {} })?.kind).toBe('stomp');
     });
 
     it('asks first the messages of the kind the server sends, keeping the rest in order', () => {

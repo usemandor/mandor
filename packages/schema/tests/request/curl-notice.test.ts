@@ -24,6 +24,12 @@ describe('what a pasted curl said that the request could not keep', () => {
     });
 
     it('lists the reasons a paste is not read at all', () => {
-        expect(CURL_INVALID_REASONS).toEqual(['notCurl', 'noUrl', 'syntax', 'missingArgument']);
+        expect(CURL_INVALID_REASONS).toEqual([
+            'notCurl',
+            'noUrl',
+            'syntax',
+            'missingArgument',
+            'notACall',
+        ]);
     });
 });

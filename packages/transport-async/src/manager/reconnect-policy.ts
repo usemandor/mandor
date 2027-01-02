@@ -41,21 +41,30 @@ type RetryableConnection = {
     openedOnce: boolean;
     openedAt: number | undefined;
     reconnectTimer: Timer | undefined;
+    /** The attempt that is still renewing its request, which has no timer left. */
+    renewing?: AbortController | undefined;
     userClosed: boolean;
+    /** The wait of the attempt now armed, kept only when a server asked for one. */
+    waitMs?: number | undefined;
 };
 
 type Timer = ReturnType<typeof setTimeout>;
+
+/** The longest wait a timer holds: past it Node fires at once. */
+const MAX_TIMER_MS = 2 ** 31 - 1;
 
 /**
  * Schedules the next attempt with backoff, unless the user closed the connection, the socket
  * never got to open — the first attempt failing is not the server hanging up — or the policy
  * ran out of attempts. The timer lives on the connection, so canceling is one lookup. Tells the
- * caller whether it scheduled, gave up (`exhausted`), or neither applied (`skipped`).
+ * caller whether it scheduled, gave up (`exhausted`), or neither applied (`skipped`). The wait is
+ * never shorter than `leastMs`, what a server asked for.
  */
 export function scheduleRetry(
     connection: RetryableConnection,
     policy: ReconnectPolicy,
     retry: () => void,
+    leastMs = 0,
 ): 'exhausted' | 'scheduled' | 'skipped' {
     if (connection.userClosed || !connection.openedOnce) {
         return 'skipped';
@@ -65,9 +74,13 @@ export function scheduleRetry(
         return 'exhausted';
     }
 
-    const delay = reconnectDelay(connection.attempts, policy);
+    const delay = Math.min(
+        Math.max(reconnectDelay(connection.attempts, policy), leastMs),
+        MAX_TIMER_MS,
+    );
 
     connection.attempts += 1;
+    connection.waitMs = leastMs > 0 ? Math.round(delay) : undefined;
 
     connection.reconnectTimer = setTimeout(() => {
         connection.reconnectTimer = undefined;
@@ -122,25 +135,47 @@ const STATE_OF_OUTCOME: Record<'exhausted' | 'scheduled', 'error' | 'reconnectin
     scheduled: 'reconnecting',
 };
 
+type RetryPush = {
+    attempt: number;
+    connectionId: string;
+    state: 'error' | 'reconnecting';
+    waitMs?: number;
+};
+
 /** The state push a retry outcome reports, or none when the outcome changes nothing visible. */
 export function retryStatePush(
     connectionId: string,
-    connection: Pick<RetryableConnection, 'attempts'>,
+    connection: Pick<RetryableConnection, 'attempts' | 'waitMs'>,
     outcome: 'exhausted' | 'scheduled' | 'skipped',
-): { attempt: number; connectionId: string; state: 'error' | 'reconnecting' } | undefined {
+): RetryPush | undefined {
+    const { attempts, waitMs } = connection;
+
     if (outcome === 'skipped') {
         return undefined;
     }
 
     return {
-        attempt: connection.attempts,
+        attempt: attempts,
         connectionId,
         state: STATE_OF_OUTCOME[outcome],
+        ...(outcome === 'scheduled' && waitMs !== undefined ? { waitMs } : {}),
     };
 }
 
-/** Forgets the wait of a connection that is going away or being replaced. */
-export function cancelRetry(connection: Pick<RetryableConnection, 'reconnectTimer'>): void {
+/** Whether the next attempt is still to be dialed: waiting its turn, or renewing its request. */
+export function isWaitingToDial(
+    connection: Pick<RetryableConnection, 'reconnectTimer' | 'renewing'>,
+): boolean {
+    return connection.reconnectTimer !== undefined || connection.renewing !== undefined;
+}
+
+/** Forgets the attempt to come of a connection that is going away or being replaced. */
+export function cancelRetry(
+    connection: Pick<RetryableConnection, 'reconnectTimer' | 'renewing'>,
+): void {
+    connection.renewing?.abort();
+    connection.renewing = undefined;
+
     if (connection.reconnectTimer === undefined) {
         return;
     }
@@ -149,12 +184,11 @@ export function cancelRetry(connection: Pick<RetryableConnection, 'reconnectTime
     connection.reconnectTimer = undefined;
 }
 
-/** Cancels a pending reconnect and retries right away. Does nothing with none pending. */
-export function retryConnectionNow<C extends Pick<RetryableConnection, 'reconnectTimer'>>(
-    connection: C | undefined,
-    retry: (connection: C) => void,
-): void {
-    if (connection?.reconnectTimer === undefined) {
+/** Drops the attempt to come and dials right away. Does nothing with none to come. */
+export function retryConnectionNow<
+    C extends Pick<RetryableConnection, 'reconnectTimer' | 'renewing'>,
+>(connection: C | undefined, retry: (connection: C) => void): void {
+    if (connection === undefined || !isWaitingToDial(connection)) {
         return;
     }
 

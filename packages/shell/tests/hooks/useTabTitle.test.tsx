@@ -64,6 +64,35 @@ describe('the title of one drawn tab', () => {
         expect(result.current).toBe('Second');
     });
 
+    /** Its tab stays open on nothing: struck out as «Untitled» it would not say what was lost. */
+    it('keeps the last name of a thing that is gone, until it is named again', () => {
+        let name = 'Payments';
+        let notify = (): void => undefined;
+        const spec = kind({
+            id: 'kept',
+            subscribeTitles: (onChange) => {
+                notify = onChange;
+
+                return () => undefined;
+            },
+            title: () => name,
+        });
+        const { result } = renderHook(() => useTabTitle(spec, 'r'), { wrapper: Wrapper });
+
+        function becomes(next: string): string {
+            name = next;
+            act(() => {
+                notify();
+            });
+
+            return result.current;
+        }
+
+        expect(becomes('')).toBe('Payments');
+        expect(becomes('Refunds')).toBe('Refunds');
+        expect(becomes('')).toBe('Refunds');
+    });
+
     it('stops listening to the kind when the tab goes', () => {
         const stop = vi.fn();
         const spec = kind({ subscribeTitles: () => stop });

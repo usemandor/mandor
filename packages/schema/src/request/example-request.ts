@@ -10,6 +10,7 @@ export const EXAMPLE_OVERRIDE_KEYS = [
     'pathParams',
     'body',
     'graphql',
+    'grpc',
     'auth',
     'settings',
     'description',
@@ -17,14 +18,14 @@ export const EXAMPLE_OVERRIDE_KEYS = [
 
 /**
  * A request an example can hang from, whatever its kind: an HTTP one says what it sends in its
- * body, a GraphQL one in its query and variables, and each leaves the other one absent. A request
- * as it leaves (`HttpSend`) says it in its body, whatever its kind.
+ * body, a GraphQL one in its query and variables, a gRPC one in its call, and each leaves the
+ * others absent. A request as it leaves (`HttpSend`) says it in its body, whatever its kind.
  */
 type ExampleParent<B extends SendableBody> = Omit<
     RequestItem<B>,
     'method' | 'body' | 'bodySchema' | 'bodyRequired'
 > &
-    Pick<RequestExampleOverrides<B>, 'body' | 'graphql'>;
+    Pick<RequestExampleOverrides<B>, 'body' | 'graphql' | 'grpc'>;
 
 /** The request an example sends: the parent as it is now, with what the example changed on top. */
 export function exampleRequest<T extends ExampleParent<B>, B extends SendableBody = RequestBody>(

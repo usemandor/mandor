@@ -1,6 +1,7 @@
 import {
     folderSettingsSchema,
     graphqlRequestItemSchema,
+    grpcMessageItemSchema,
     messageItemSchema,
     operationItemSchema,
     parseCollectionItem,
@@ -198,6 +199,19 @@ const SENT: Sent[] = [
         write: (sent) => itemWritten('create_socketio_message', 'Chat', sent),
     },
     {
+        what: 'a gRPC message',
+        keys: Object.keys(grpcMessageItemSchema.shape),
+        // Written to a call, it is always JSON.
+        skip: ['payloadType', 'binaryEncoding'],
+        sent: {
+            ...without(MESSAGE, ['payloadType', 'direction']),
+            // Laid out as the tool keeps a payload of JSON.
+            payload: '{\n  "room": "{{room}}"\n}',
+            method: 'helloworld.Greeter/SayHello',
+        },
+        write: (sent) => itemWritten('create_grpc_message', 'Chat', sent),
+    },
+    {
         what: 'a GraphQL operation',
         keys: Object.keys(operationItemSchema.shape),
         skip: [],
@@ -260,7 +274,7 @@ describe('what the tools are sent is what the file keeps', () => {
         expect(Object.keys(EXAMPLE).filter((key) => !(key in sent))).toEqual(['$ref']);
         expect(
             Object.keys(EXAMPLE.request.unwrap().shape).filter(
-                (key) => key !== 'graphql' && !(key in EXAMPLE_SENT.request),
+                (key) => !['graphql', 'grpc'].includes(key) && !(key in EXAMPLE_SENT.request),
             ),
         ).toEqual([]);
         expect(Object.keys(REQUEST.settings)).toEqual(

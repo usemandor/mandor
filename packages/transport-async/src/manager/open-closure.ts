@@ -1,3 +1,5 @@
+import { GrpcUrlError, MetadataError } from '@mandor/grpc';
+
 import type { SocketFailureReason } from '../client/socket-failure-reason.js';
 import type { SocketClosure } from './connection-manager-events.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
@@ -8,7 +10,11 @@ import { SocketOpenError } from './socket-open-error.js';
 /** Whether the code a socket closed with says why: only the GraphQL protocols give theirs meaning. */
 const CLOSE_CODE_TELLS_WHY: Record<SocketTransport, boolean> = {
     graphql: true,
+    grpc: false,
+    mqtt: false,
     socketio: false,
+    sse: false,
+    stomp: false,
     websocket: false,
 };
 
@@ -30,6 +36,14 @@ export function settlePendingOpen(connection: Pick<LiveConnection, 'pendingOpen'
     connection.pendingOpen = undefined;
 }
 
+/** The open still waiting for a socket that is let go on purpose: cancelled, never left waiting. */
+export function cancelPendingOpen(
+    connection: Pick<LiveConnection, 'pendingOpen' | 'request'>,
+): void {
+    connection.pendingOpen?.reject(new SocketOpenCancelledError(connection.request.connectionId));
+    connection.pendingOpen = undefined;
+}
+
 /**
  * The open still waiting for its socket, turned down with the reason and the close that ended it.
  * A socket the person closed while it dialled is no failure of the socket: the open learns it
@@ -45,20 +59,22 @@ export function refusePendingOpen(
     }
 
     if (connection.userClosed) {
-        connection.pendingOpen.reject(
-            new SocketOpenCancelledError(connection.request.connectionId),
-        );
-        connection.pendingOpen = undefined;
+        cancelPendingOpen(connection);
 
         return;
     }
 
-    connection.pendingOpen.reject(
-        new SocketOpenError(
-            reason,
-            connection.lastError,
-            openClosureOf(connection.request.transport, closure),
-        ),
-    );
+    connection.pendingOpen.reject(refusalOf(connection, reason, closure));
     connection.pendingOpen = undefined;
+}
+
+/** What gRPC cannot dial with, a header or an address, is no failure of the socket: it is named. */
+function refusalOf(
+    { lastError, request }: LiveConnection,
+    reason: SocketFailureReason,
+    closure: SocketClosure,
+): Error {
+    return lastError instanceof MetadataError || lastError instanceof GrpcUrlError
+        ? lastError
+        : new SocketOpenError(reason, lastError, openClosureOf(request.transport, closure));
 }

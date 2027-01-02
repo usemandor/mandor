@@ -7,6 +7,7 @@ import {
     type Variable,
 } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
+import { addressToKeep } from '@mandor/vars';
 
 import { scheduleConnectionWrite, type ConnectionWrite } from '../lib/pending-connection-write.js';
 import { updateConnectionEnvironment } from '../lib/update-connection-environment.js';
@@ -80,6 +81,13 @@ export function useConnectionEditing({
         edit({ url });
     }
 
+    /** Leaving the address writes it whole: what was typed with no scheme shows the one it has. */
+    function onUrlLeave(): void {
+        if (connection !== undefined) {
+            onUrlChange(addressToKeep(connection.url, connection.transport));
+        }
+    }
+
     function onVariablesChange(variables: readonly Variable[]): void {
         if (scope !== null && connection !== undefined && environment !== undefined) {
             fireAndForget(
@@ -94,6 +102,7 @@ export function useConnectionEditing({
         onEnvironmentChange,
         onTransportChange,
         onUrlChange,
+        onUrlLeave,
         onVariablesChange,
     };
 }

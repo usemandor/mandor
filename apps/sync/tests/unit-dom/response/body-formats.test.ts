@@ -27,9 +27,11 @@ describe('body-formats', () => {
         expect(previewableOf('binary', true)).toBe(false);
     });
 
-    it('opens an image drawn and nothing else', () => {
-        expect(previewsFirst('image')).toBe(true);
-        expect(previewsFirst('html')).toBe(false);
+    it('opens an image drawn, a list of events while it is small, and nothing else', () => {
+        expect(previewsFirst('image', false)).toBe(true);
+        expect(previewsFirst('events', true)).toBe(true);
+        expect(previewsFirst('events', false)).toBe(false);
+        expect(previewsFirst('html', true)).toBe(false);
     });
 
     it('colours a format in its language, and nothing past the size it lays out', () => {

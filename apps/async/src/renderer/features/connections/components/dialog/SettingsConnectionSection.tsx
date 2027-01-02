@@ -1,12 +1,17 @@
 import type { Connection, ConnectionTransport, Environment, Variable } from '@mandor/schema';
-import type { ComponentType } from 'react';
+import type { ComponentProps, ComponentType } from 'react';
 
 import { useConnectionOverrides } from '../../hooks/useConnectionOverrides.js';
+import { opensOverHttp } from '../../lib/opens-over-http.js';
 import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
 import { EncodeUrlRow } from './EncodeUrlRow.js';
 import { GraphqlSettingsRows } from './GraphqlSettingsRows.js';
+import { GrpcSettingsRows } from './GrpcSettingsRows.js';
 import { HandshakeTimeoutRow } from './HandshakeTimeoutRow.js';
+import { MqttSettingsRows } from './MqttSettingsRows.js';
 import { SocketIoSettingsRows } from './SocketIoSettingsRows.js';
+import { SseSettingsRows } from './SseSettingsRows.js';
+import { StompSettingsRows } from './StompSettingsRows.js';
 import { WebsocketSettingsRows } from './WebsocketSettingsRows.js';
 
 type SettingsConnectionSectionProps = {
@@ -18,6 +23,8 @@ type SettingsConnectionSectionProps = {
 
 type TransportSettingsRowsProps = SettingsConnectionSectionProps;
 
+type EncodedUrlProps = ComponentProps<typeof EncodeUrlRow> & { connection: Connection };
+
 /**
  * The rows each transport dials with, keyed by the transport that owns them. A transport that
  * arrives later brings its rows file and its entry here; the section below never asks which
@@ -25,9 +32,27 @@ type TransportSettingsRowsProps = SettingsConnectionSectionProps;
  */
 const TRANSPORT_SETTINGS: Record<ConnectionTransport, ComponentType<TransportSettingsRowsProps>> = {
     graphql: GraphqlSettingsRows,
+    grpc: GrpcSettingsRows,
+    mqtt: MqttSettingsRows,
     socketio: SocketIoSettingsRows,
+    sse: SseSettingsRows,
+    stomp: StompSettingsRows,
     websocket: WebsocketSettingsRows,
 };
+
+/**
+ * The row over how the url is written, for a connection whose address has a path and a query: a
+ * gRPC channel and a broker on its own line have neither. One that already decides it keeps it.
+ */
+function EncodedUrl({ connection, ...props }: EncodedUrlProps) {
+    const written = connection.handshake?.encodeUrl !== undefined;
+
+    if (!written && !opensOverHttp(connection)) {
+        return null;
+    }
+
+    return <EncodeUrlRow {...props} />;
+}
 
 /**
  * What the connection dials with: the rows of the transport it speaks — the transport itself is
@@ -54,7 +79,7 @@ export function SettingsConnectionSection({
                 onVariablesChange={onVariablesChange}
             />
             <HandshakeTimeoutRow editing={handshake} />
-            <EncodeUrlRow editing={handshake} />
+            <EncodedUrl connection={connection} editing={handshake} />
         </div>
     );
 }

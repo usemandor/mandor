@@ -18,6 +18,7 @@ import enErrors from '../../lang/en/errors.json?raw';
 import enExport from '../../lang/en/export.json?raw';
 import enFaults from '../../lang/en/faults.json?raw';
 import enGraphql from '../../lang/en/graphql.json?raw';
+import enGrpc from '../../lang/en/grpc.json?raw';
 import enHistory from '../../lang/en/history.json?raw';
 import enImport from '../../lang/en/import.json?raw';
 import enMenu from '../../lang/en/menu.json?raw';
@@ -54,6 +55,7 @@ export function readMessages(): object {
         export: JSON.parse(enExport) as object,
         faults: JSON.parse(enFaults) as object,
         graphql: JSON.parse(enGraphql) as object,
+        grpc: JSON.parse(enGrpc) as object,
         history: JSON.parse(enHistory) as object,
         import: JSON.parse(enImport) as object,
         menu: JSON.parse(enMenu) as object,

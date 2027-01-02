@@ -6,7 +6,7 @@ export const SHOWN_FRAME_BYTES = 8 * 1024;
 const HIDDEN = '[redacted]';
 
 /** One frame as the agent reads it: when it was seen, counted from the start of the test. */
-export type FrameView = Omit<ActivityRecord, 'at' | 'graphql'> & {
+export type FrameView = Omit<ActivityRecord, 'at' | 'graphql' | 'sendId'> & {
     ms: number;
     /** `data` is only its start. */
     cut?: true;
@@ -28,12 +28,22 @@ function hiddenData({ data, binary }: ActivityRecord, hide: Hide): string {
     return hide(spelled) === spelled ? hide(data) : HIDDEN;
 }
 
+/** The server writes the message of a status: it is hidden as the data of a frame is. */
+function hiddenGrpc(grpc: ActivityRecord['grpc'], hide: Hide): ActivityRecord['grpc'] {
+    if (grpc?.status === undefined) {
+        return grpc;
+    }
+
+    return { ...grpc, status: { ...grpc.status, message: hide(grpc.status.message) } };
+}
+
 /**
  * A frame as it is answered: hidden first and cut after, so a cut never leaves the first
  * characters of a secret behind. Whole characters only, never half of one.
  */
 export function frameView(record: ActivityRecord, startedAt: number, hide: Hide): FrameView {
-    const { at, graphql, ...rest } = record;
+    // The number of a send is between the line and this test: an agent reads `unsent`.
+    const { at, graphql, ...rest } = { ...record, sendId: undefined };
     const hidden = hiddenData(record, hide);
     const { read } = new TextEncoder().encodeInto(hidden, new Uint8Array(SHOWN_FRAME_BYTES));
 
@@ -42,6 +52,7 @@ export function frameView(record: ActivityRecord, startedAt: number, hide: Hide)
         ms: Math.max(0, at - startedAt),
         data: hidden.slice(0, read),
         ...(read < hidden.length ? { cut: true } : {}),
+        grpc: hiddenGrpc(record.grpc, hide),
         message: graphql?.message,
         operationId: graphql?.operationId,
     };

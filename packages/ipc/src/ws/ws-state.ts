@@ -30,6 +30,8 @@ export type WsStatePush = {
     /** What the server answered to the attempt `reason` speaks of, when it said anything. */
     answer?: string | undefined;
     attempt?: number | undefined;
+    /** The server was who disconnected the socket, which is not dialled again. */
+    byServer?: boolean | undefined;
     /** How the socket the retry push follows ended: its close code and the reason it came with. */
     closure?: WsClosure | undefined;
     connectionId: string;
@@ -41,15 +43,22 @@ export type WsStatePush = {
     exhausted?: boolean | undefined;
     /** Why the attempt a retry push follows could not open. Absent: a live socket dropped. */
     reason?: WsFailureReason | undefined;
+    /** The id an open event stream asked to go on from: said only when the request sent it. */
+    resumedAfter?: string | undefined;
     state: WsState;
+    /** How long a retry waits, said only when the server asked to be waited. */
+    waitMs?: number | undefined;
 };
 
 export const wsStatePushSchema = z.object({
     answer: z.string().optional(),
     attempt: z.number().optional(),
+    byServer: z.boolean().optional(),
     closure: wsClosureSchema.optional(),
     connectionId: slugSchema,
     exhausted: z.boolean().optional(),
     reason: wsFailureReasonSchema.optional(),
+    resumedAfter: z.string().optional(),
     state: wsStateSchema,
+    waitMs: z.number().int().nonnegative().optional(),
 }) satisfies z.ZodType<WsStatePush>;

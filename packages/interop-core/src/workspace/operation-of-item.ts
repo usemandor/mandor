@@ -5,9 +5,13 @@ import {
     directionOfBody,
     MESSAGE_PAYLOAD_TYPES,
     type MessagePayloadType,
+    MQTT_MESSAGE_ITEM_KIND,
+    STOMP_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 
 import type { InteropMessage, InteropOperation } from '../ir/interop-document.js';
+import { MQTT_PUBLISH_KEYS, mqttPublishOf } from './mqtt-publish-of-item.js';
+import { STOMP_SEND_KEYS, stompSendOf } from './stomp-send-of-item.js';
 import { transportOfItem } from './transport-of-item.js';
 
 /**
@@ -33,6 +37,12 @@ export const CLAIMED_BODY_KEYS: ReadonlySet<string> = new Set([
     'direction',
     'security',
     'messageName',
+]);
+
+/** The keys only one kind of item claims, beside those every message does. */
+const CLAIMED_BY_KIND = new Map<string, readonly string[]>([
+    [MQTT_MESSAGE_ITEM_KIND, MQTT_PUBLISH_KEYS],
+    [STOMP_MESSAGE_ITEM_KIND, STOMP_SEND_KEYS],
 ]);
 
 /** The key an operation says the name of its item under: the wire calls it another way. */
@@ -65,7 +75,12 @@ export function operationOfItem(
     group: string,
     payloadSchema: string | undefined,
 ): InteropOperation {
+    const mqtt = mqttPublishOf(item);
+    const stomp = stompSendOf(item);
+
     return {
+        ...(mqtt === undefined ? {} : { mqtt }),
+        ...(stomp === undefined ? {} : { stomp }),
         name: item.name,
         channel,
         direction: directionOfBody(item.body),
@@ -101,9 +116,10 @@ function messageOf(item: CollectionItem, payloadSchema: string | undefined): Int
  */
 function extrasOf(item: CollectionItem): Record<string, unknown> {
     const extras: Record<string, unknown> = {};
+    const claimed = new Set([...CLAIMED_BODY_KEYS, ...(CLAIMED_BY_KIND.get(item.kind) ?? [])]);
 
     for (const [key, value] of Object.entries(item.body)) {
-        if (key !== '$ref' && !CLAIMED_BODY_KEYS.has(key)) {
+        if (key !== '$ref' && !claimed.has(key)) {
             extras[key] = value;
         }
     }

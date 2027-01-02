@@ -25,6 +25,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { registerJsonlExportHandlers } from '../../../src/main/export/jsonl.handlers.js';
 import type { SocketManagerEvents } from '../../../src/main/ws/socket-manager.js';
 import { registerWsHandlers } from '../../../src/main/ws/ws.handlers.js';
+import { idleCalls } from './ws/support/idle-calls.js';
 
 /** Long enough to be hidden, and shaped like what a user pastes into a token field. */
 const VALUE = 'tok_9f4c2ae7';
@@ -65,7 +66,13 @@ beforeEach(async () => {
                     disposeAll: () => undefined,
                     open: (request) => Promise.reject(new Error(JSON.stringify(request.headers))),
                     retryNow: () => Promise.resolve(),
+                    checkLines: () => undefined,
                     startOperation: () => Promise.resolve(undefined),
+                    subscribe: () => Promise.resolve(),
+                    unsubscribe: () => Promise.resolve(),
+                    rememberSubscription: () => undefined,
+                    acknowledge: () => Promise.resolve({ confirmed: true }),
+                    calls: idleCalls(),
                     stopOperation: () => Promise.resolve(),
                     send: () => Promise.resolve(),
                 };

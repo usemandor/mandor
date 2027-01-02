@@ -8,6 +8,7 @@ import { connectionsStore } from '../connections-store.js';
 import { writeConnectionAhead } from './connection-list.js';
 import { closeConnection, openConnection } from './open-connection.js';
 import { forgetConnectionWrites, holdConnectionWrites } from './pending-connection-write.js';
+import { reportFailure } from './report-failure.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
 function bringBack(scope: WorkspaceScope, connection: Connection, opened: boolean): void {
@@ -56,7 +57,7 @@ export async function deleteConnection(
             undo: (code) => {
                 takeBack();
                 bringBack(scope, connection, opened);
-                connectionsStore.getState().setConnectionError(connectionId, code);
+                reportFailure(connectionId, { code });
                 refused?.(code);
             },
         },

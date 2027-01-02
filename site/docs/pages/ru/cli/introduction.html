@@ -40,7 +40,9 @@ mandor tool list_items '{"workspace":"Payments"}'</code></pre>
 <ul>
     <li>
         <strong>send</strong> принимает URL или всю команду curl; <code>--save</code> сохраняет
-        запрос в коллекцию, а <code>--workspace</code> дает ему переменные.
+        запрос в коллекцию, а <code>--workspace</code> дает ему переменные. Ответ
+        <code>text/event-stream</code> выводится по мере получения; <kbd>Ctrl</kbd>+<kbd>C</kbd>
+        останавливает его.
     </li>
     <li>
         <strong>curl</strong> печатает то, что отправил бы запрос, оставляя секреты в виде

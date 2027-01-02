@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import type { CodegenSnippet } from '@mandor/ipc';
-import { SNIPPET_TARGETS, type SnippetTarget } from '@mandor/schema';
+import type { SnippetTarget } from '@mandor/schema';
 import { CodeEditor, Dialog, DialogBody, IconButton, Select, type EditorOptions } from '@mandor/ui';
 import type { ReactNode } from 'react';
 
@@ -11,11 +11,6 @@ import { SNIPPET_TARGET_LANGUAGES } from '../../lib/snippet-target-language.js';
 
 /** A viewer, not an editor: the code is read and copied, nobody types here. */
 const OPTIONS: EditorOptions = { lineNumbers: 'on', readOnly: true, wordWrap: 'on' };
-
-const TARGET_OPTIONS = SNIPPET_TARGETS.map((target) => ({
-    label: SNIPPET_TARGET_LABELS[target],
-    value: target,
-}));
 
 type LeftOutAuth = NonNullable<CodegenSnippet['leftOutAuth']>;
 
@@ -32,6 +27,7 @@ type RequestCodeDialogProps = {
     open: boolean;
     snippet: SnippetState | null;
     target: SnippetTarget;
+    targets: readonly SnippetTarget[];
 };
 
 type CodeViewProps = { snippet: SnippetState | null; target: SnippetTarget };
@@ -80,6 +76,7 @@ export function RequestCodeDialog({
     open,
     snippet,
     target,
+    targets,
 }: RequestCodeDialogProps): ReactNode {
     const labels = useMessages('requests');
     const leftOutFile = snippetLeftOutFile(snippet);
@@ -106,7 +103,10 @@ export function RequestCodeDialog({
                             className="w-56"
                             label={labels('codeTarget')}
                             onValueChange={onTargetChange}
-                            options={TARGET_OPTIONS}
+                            options={targets.map((target) => ({
+                                label: SNIPPET_TARGET_LABELS[target],
+                                value: target,
+                            }))}
                             value={target}
                         />
                         <IconButton

@@ -124,9 +124,15 @@ module.exports = {
         ),
         never(
             'transport-stays-a-leaf',
-            'transport-* moves bytes and nothing else: no React, no Electron, no other package of the monorepo.',
+            'transport-* moves bytes and nothing else: no React, no Electron, no other package of the monorepo but the reader of an event stream, which both of them receive, and the gRPC engine, which is a transport of its own.',
             '^packages/(transport-[^/]+)/',
-            '^packages/(?!$1/)',
+            '^packages/(?!$1/|event-stream/|grpc/)',
+        ),
+        never(
+            'event-stream-imports-only-itself',
+            'event-stream reads what comes down a stream, its coding and its events, and sees no socket, no request and no window: all three use it.',
+            '^packages/event-stream/',
+            '^packages/(?!event-stream/)',
         ),
         ...require('./tools/workspace/codegen-boundaries.cjs')(never),
         ...require('./tools/workspace/format-boundaries.cjs')(never),

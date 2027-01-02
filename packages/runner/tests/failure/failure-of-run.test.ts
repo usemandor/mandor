@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { ClientCertificateError } from '@mandor/grpc';
 import { FormatError, FormatVersionError, IdError } from '@mandor/schema';
 import { FileReadError } from '@mandor/store-fs';
 import { UnsafeAuthorityError } from '@mandor/vars';
 
 import { AuthTokenError } from '../../src/auth/auth-token-error.js';
 import { failureOfRun } from '../../src/failure/failure-of-run.js';
+import { GrpcSendError } from '../../src/grpc/grpc-send-error.js';
 import { NetworkFileError } from '../../src/network/network-file-error.js';
 import { UnsupportedProxyError } from '../../src/network/unsupported-proxy-error.js';
 
@@ -33,8 +35,24 @@ describe('the refusal an error of a run becomes', () => {
         ['an id the domain refuses', new IdError('..'), 'bad-request'],
         ['a shape the domain refuses', new FormatError(['broken']), 'bad-request'],
         ['a variable in the host of a url', new UnsafeAuthorityError('token'), 'bad-request'],
+        [
+            'a client certificate nothing can be dialled with',
+            new ClientCertificateError('client-certificate', 'bad pem'),
+            'network-tls-client-cert',
+        ],
+        [
+            'a passphrase that does not open the client key',
+            new ClientCertificateError('tls-passphrase', 'bad decrypt'),
+            'network-tls-passphrase',
+        ],
     ])('names %s', (_what, error, code) => {
         expect(failureOfRun(error)).toEqual({ ok: false, error: { code, message: error.message } });
+    });
+
+    it('keeps the code of a gRPC call that was refused', () => {
+        const refused = new GrpcSendError('grpc-streaming-method', 'streams from the client');
+
+        expect(failureOfRun(refused).error.code).toBe('grpc-streaming-method');
     });
 
     it('calls anything it does not recognise unknown', () => {

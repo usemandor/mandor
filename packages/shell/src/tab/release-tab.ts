@@ -2,6 +2,7 @@ import { leavesOf, type GridNode } from '@mandor/ipc';
 
 import { groupOfTab, leafOf } from '../grid/grid-leaf.js';
 import { previewTabOf } from '../grid/leaf-preview.js';
+import { forgetTitle } from './known-titles.js';
 import { tabKind } from './tab-kind-registry.js';
 import type { Tab } from './tab.js';
 
@@ -26,6 +27,7 @@ export function releaseTab(grid: GridNode, tabId: string, gone: ReadonlySet<stri
 
     if (!stillOpenElsewhere(grid, tab, gone)) {
         kind?.release?.(tabId, tab.resource);
+        forgetTitle(tab);
     }
 }
 

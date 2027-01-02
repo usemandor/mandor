@@ -87,6 +87,28 @@ describe('openOptionsOf', () => {
         expect(options.subprotocols).toEqual(['graphql-ws']);
     });
 
+    it('opens an event stream with its own cap and check, over what a websocket defaults to', () => {
+        const defaults = {
+            ...FACTORY_CONNECTION_DEFAULTS,
+            websocket: { maximumMessageSizeKiB: 1, verifyCertificate: false },
+        };
+        const stream = { transport: 'sse', url: 'http://localhost:3000' };
+
+        expect(openOptionsOf(connectionOf(stream), defaults)).toMatchObject({
+            maximumMessageSizeBytes: 1_024,
+            verifyCertificate: false,
+        });
+        expect(
+            openOptionsOf(
+                connectionOf({
+                    ...stream,
+                    sse: { maximumMessageSizeKiB: 2, verifyCertificate: true },
+                }),
+                defaults,
+            ),
+        ).toMatchObject({ maximumMessageSizeBytes: 2_048, verifyCertificate: true });
+    });
+
     it('turns a policy that is off into a policy that spends no attempt', () => {
         const options = openOptionsOf(
             connectionOf({ retry: { enabled: false, initialWaitMs: 250, maximumWaitMs: 4_000 } }),
@@ -127,7 +149,19 @@ describe('openOptionsOf', () => {
         );
 
         expect(options.subprotocols).toBeUndefined();
-        expect(options.verifyCertificate).toBeUndefined();
+    });
+
+    it('gives Socket.IO the certificate check it saved, or the one the app says', () => {
+        const defaults = {
+            ...FACTORY_CONNECTION_DEFAULTS,
+            socketio: { ...FACTORY_CONNECTION_DEFAULTS.socketio, verifyCertificate: false },
+        };
+        const socketio = { transport: 'socketio', url: 'https://localhost:3000' };
+        const decided = { ...socketio, socketio: { verifyCertificate: true } };
+
+        expect(openOptionsOf(connectionOf(socketio)).verifyCertificate).toBe(true);
+        expect(openOptionsOf(connectionOf(socketio), defaults).verifyCertificate).toBe(false);
+        expect(openOptionsOf(connectionOf(decided), defaults).verifyCertificate).toBe(true);
     });
 
     /** A Socket.IO frame is a websocket frame underneath, and takes the same ceiling. */
@@ -146,5 +180,44 @@ describe('openOptionsOf', () => {
                 defaults,
             ).maximumMessageSizeBytes,
         ).toBe(65_536);
+    });
+
+    it('caps a broker packet and checks its certificate as the connection says', () => {
+        const broker = {
+            transport: 'mqtt',
+            url: 'mqtts://localhost:8883',
+            mqtt: { maximumMessageSizeKiB: 2, verifyCertificate: false },
+        };
+
+        expect(openOptionsOf(connectionOf(broker))).toMatchObject({
+            maximumMessageSizeBytes: 2_048,
+            verifyCertificate: false,
+        });
+    });
+
+    it('caps a gRPC message and checks its certificate as the connection says', () => {
+        const server = {
+            transport: 'grpc',
+            url: 'grpcs://localhost:50051',
+            grpc: { maximumMessageSizeKiB: 2, verifyCertificate: false },
+        };
+
+        expect(openOptionsOf(connectionOf(server))).toMatchObject({
+            maximumMessageSizeBytes: 2_048,
+            verifyCertificate: false,
+        });
+    });
+
+    it('caps a STOMP frame and checks its certificate as the connection says', () => {
+        const broker = {
+            transport: 'stomp',
+            url: 'stomps://localhost:61614',
+            stomp: { maximumMessageSizeKiB: 2, verifyCertificate: false },
+        };
+
+        expect(openOptionsOf(connectionOf(broker))).toMatchObject({
+            maximumMessageSizeBytes: 2_048,
+            verifyCertificate: false,
+        });
     });
 });

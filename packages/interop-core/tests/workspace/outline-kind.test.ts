@@ -83,6 +83,27 @@ describe('unwrittenReasonOf', () => {
     });
 });
 
+describe('the kinds of gRPC', () => {
+    it('tells a connection and its message from the call a request of Request is', () => {
+        const item = (kind: string) => ({ kind, name: 'x', tags: [], body: {} });
+
+        expect(connectionKindOf('grpc')).toBe('grpcConnection');
+        expect(itemKindOf(item('grpc-message'))).toBe('grpcMessage');
+        expect(itemKindOf(item('grpc'))).toBe('grpc');
+        expect(besideKindOf('grpcConnection')).toBe('connection');
+    });
+
+    it('lets a format that says nothing of them answer as for any connection and message', () => {
+        expect(unwrittenReasonOf('grpcConnection', { connection: 'noConnections' })).toBe(
+            'noConnections',
+        );
+        expect(unwrittenReasonOf('grpcMessage', { message: 'messagesNotHttp' })).toBe(
+            'messagesNotHttp',
+        );
+        expect(unwrittenReasonOf('grpcConnection', { grpc: 'noGrpc' })).toBeUndefined();
+    });
+});
+
 describe('what may go along with a collection', () => {
     it('is an environment, a doc or a connection, whatever its transport', () => {
         expect(besideKindOf('environment')).toBe('environment');

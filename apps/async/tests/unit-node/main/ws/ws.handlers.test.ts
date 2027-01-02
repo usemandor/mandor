@@ -12,10 +12,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ActivityRecorder } from '../../../../src/main/record/activity-recorder.js';
 import type { SocketManager, SocketManagerEvents } from '../../../../src/main/ws/socket-manager.js';
 import { registerWsHandlers } from '../../../../src/main/ws/ws.handlers.js';
+import { idleCalls } from './support/idle-calls.js';
 import { type IpcSpy, spyIpc, spyWindow, type WindowSpy } from '@mandor/host/testing';
 
 type ManagerSpy = SocketManager & {
     closed: WsCloseRequest[];
+    checks: number;
     disposals: number;
 };
 
@@ -24,16 +26,26 @@ let window: WindowSpy;
 let manager: ManagerSpy;
 let events: SocketManagerEvents;
 let dispose: () => void;
+let wake: (() => void) | undefined;
 
 function spyManager(): ManagerSpy {
     const closed: WsCloseRequest[] = [];
 
     return {
         closed,
+        checks: 0,
         disposals: 0,
         open: () => Promise.resolve(),
         retryNow: () => Promise.resolve(),
+        checkLines: () => {
+            manager.checks += 1;
+        },
         startOperation: () => Promise.resolve(undefined),
+        subscribe: () => Promise.resolve(),
+        unsubscribe: () => Promise.resolve(),
+        rememberSubscription: () => undefined,
+        acknowledge: () => Promise.resolve({ confirmed: true }),
+        calls: idleCalls(),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
         close: (request) => {
@@ -64,6 +76,13 @@ beforeEach(() => {
             events = given;
 
             return manager;
+        },
+        onResume: (listener) => {
+            wake = listener;
+
+            return () => {
+                wake = undefined;
+            };
         },
     });
 });
@@ -110,6 +129,22 @@ describe('what the port pushes to the renderer', () => {
         events.onActivity({ connectionId: 'echo', records: [] });
 
         expect(window.sent).toEqual([]);
+    });
+
+    it('beside the frames, says what the broker said of each subscription', () => {
+        const record: ActivityRecord = {
+            at: 1,
+            data: '',
+            direction: 'in',
+            event: 'a/#',
+            subscription: 'subscribed',
+        };
+
+        events.onActivity({ connectionId: 'broker', records: [record] });
+
+        expect(window.sent[0]?.[1]).toMatchObject({
+            subscriptions: [{ destination: 'a/#', filter: 'a/#', outcome: 'subscribed' }],
+        });
     });
 
     /** The window drops the front of a flood on arrival; the recording keeps every frame. */
@@ -168,6 +203,24 @@ describe('what the port pushes to the renderer', () => {
     });
 });
 
+/** A socket that went dead while the machine slept, or on the other network, still says open. */
+describe('coming back from sleep or from another network', () => {
+    it('checks the lines when the window asks and when the machine wakes', async () => {
+        const answer = await call(CHANNELS.wsCheckLines, {});
+
+        wake?.();
+
+        expect(answer.ok).toBe(true);
+        expect(manager.checks).toBe(2);
+    });
+
+    it('stops hearing the machine once undone', () => {
+        dispose();
+
+        expect(wake).toBeUndefined();
+    });
+});
+
 describe('the disposer of the ws handlers', () => {
     it('closes what the port had open and leaves no channel registered', () => {
         expect(ipc.registered()).toEqual([
@@ -176,10 +229,19 @@ describe('the disposer of the ws handlers', () => {
             CHANNELS.wsSend,
             CHANNELS.wsClose,
             CHANNELS.wsRetryNow,
+            CHANNELS.wsCheckLines,
             CHANNELS.wsOperationStart,
             CHANNELS.wsOperationStop,
             CHANNELS.wsGraphqlSchemaRead,
             CHANNELS.wsGraphqlIntrospect,
+            CHANNELS.wsGrpcContract,
+            CHANNELS.wsCallStart,
+            CHANNELS.wsCallSend,
+            CHANNELS.wsCallEnd,
+            CHANNELS.wsCallCancel,
+            CHANNELS.wsSubscribe,
+            CHANNELS.wsUnsubscribe,
+            CHANNELS.wsAcknowledge,
         ]);
 
         dispose();

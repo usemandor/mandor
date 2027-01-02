@@ -2,10 +2,14 @@ import {
     type CollectionItem,
     type ConnectionTransport,
     GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_MESSAGE_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
     MESSAGE_ITEM_KIND,
+    MQTT_MESSAGE_ITEM_KIND,
     OPERATION_ITEM_KIND,
     REQUEST_ITEM_KIND,
     SOCKETIO_MESSAGE_ITEM_KIND,
+    STOMP_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 
 import type { BesideKind } from './workspace-data-in-scope.js';
@@ -16,15 +20,23 @@ export const OUTLINE_KINDS = [
     'doc',
     'docFolder',
     'environment',
+    'eventStream',
     'folder',
     'graphql',
+    'grpc',
+    'grpcConnection',
+    'grpcMessage',
     'message',
+    'mqtt',
+    'mqttMessage',
     'operation',
     'other',
     'request',
     'settings',
     'socketio',
     'socketioMessage',
+    'stomp',
+    'stompMessage',
 ] as const;
 
 /** What a node of the outline is: the kinds a format can have no place for are the ones named. */
@@ -81,10 +93,15 @@ export const OUTLINE_LOSSES = [
     'messagesNeedConnection',
     'messagesNotHttp',
     'noConnections',
+    'noEventStreams',
     'noGraphqlOperations',
     'noGraphqlSockets',
+    'noGrpc',
+    'noGrpcConnections',
+    'noMqtt',
     'noServerAddress',
     'noSocketio',
+    'noStomp',
     'noVariables',
     'noWebsocketMessages',
     'noWorkspaceNotes',
@@ -92,6 +109,7 @@ export const OUTLINE_LOSSES = [
     'operationIdRepeated',
     'operationNameDropped',
     'pathParamDetailsDropped',
+    'protoDropped',
     'repeatedNamesGrouped',
     'routeNotWritten',
     'rowsOnWhenRequired',
@@ -114,23 +132,35 @@ export type UnwrittenKinds = Readonly<Partial<Record<OutlineKind, OutlineLoss>>>
 
 /**
  * A connection is told by its transport: a format may write the WebSocket ones and have no place
- * for Socket.IO or GraphQL, which have protocols of their own.
+ * for Socket.IO, Server-Sent Events, GraphQL, MQTT, STOMP or gRPC, which have protocols of their own.
  */
 const CONNECTION_KINDS: Record<ConnectionTransport, OutlineKind> = {
     graphql: 'graphql',
+    grpc: 'grpcConnection',
+    mqtt: 'mqtt',
     socketio: 'socketio',
+    sse: 'eventStream',
+    stomp: 'stomp',
     websocket: 'connection',
 };
 
 /**
- * The kind a format answers for when it names none for the one asked: Socket.IO and GraphQL are
- * connections, and an operation and a Socket.IO message are messages.
+ * The kind a format answers for when it names none for the one asked: Socket.IO, GraphQL, gRPC,
+ * MQTT, STOMP and an event stream are connections, and an operation and a Socket.IO, gRPC, MQTT or
+ * STOMP message are messages. A gRPC call saved in Request is no message of a connection.
  */
 const FALLBACK_KINDS: Partial<Record<OutlineKind, OutlineKind>> = {
+    eventStream: 'connection',
     graphql: 'connection',
+    grpcConnection: 'connection',
+    grpcMessage: 'message',
+    mqtt: 'connection',
+    mqttMessage: 'message',
     operation: 'message',
     socketio: 'connection',
     socketioMessage: 'message',
+    stomp: 'connection',
+    stompMessage: 'message',
 };
 
 /** The kinds of item the outline tells apart; anything else is `other`. A GraphQL request is one. */
@@ -138,8 +168,12 @@ const ITEM_KINDS = new Map<string, OutlineKind>([
     [MESSAGE_ITEM_KIND, 'message'],
     [OPERATION_ITEM_KIND, 'operation'],
     [SOCKETIO_MESSAGE_ITEM_KIND, 'socketioMessage'],
+    [MQTT_MESSAGE_ITEM_KIND, 'mqttMessage'],
+    [STOMP_MESSAGE_ITEM_KIND, 'stompMessage'],
+    [GRPC_MESSAGE_ITEM_KIND, 'grpcMessage'],
     [REQUEST_ITEM_KIND, 'request'],
     [GRAPHQL_REQUEST_ITEM_KIND, 'request'],
+    [GRPC_REQUEST_ITEM_KIND, 'grpc'],
 ]);
 
 /** The kind a connection of this transport is outlined as. */
@@ -153,8 +187,12 @@ const BESIDE_KINDS: Partial<Record<OutlineKind, BesideKind>> = {
     doc: 'doc',
     docFolder: 'doc',
     environment: 'environment',
+    eventStream: 'connection',
     graphql: 'connection',
+    grpcConnection: 'connection',
+    mqtt: 'connection',
     socketio: 'connection',
+    stomp: 'connection',
 };
 
 /** The kind a format names in its `beside` for this node; none for what a collection holds itself. */

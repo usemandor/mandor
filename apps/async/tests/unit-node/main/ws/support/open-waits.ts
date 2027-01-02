@@ -7,6 +7,7 @@ import { createEnvironment } from '@mandor/schema';
 import { createWorkspace, writeEnvironment, writeRepoTree } from '@mandor/store-fs';
 
 import type { SocketManager } from '../../../../../src/main/ws/socket-manager.js';
+import { idleCalls } from './idle-calls.js';
 
 /** A wait the open reaches and the test releases: `reached` says the open is parked there. */
 export type Gate = { reached: Promise<void>; release: () => void; park: () => Promise<void> };
@@ -76,7 +77,13 @@ export function createOpenWaits(): OpenWaits {
             },
             send: () => Promise.resolve(),
             retryNow: () => Promise.resolve(),
+            checkLines: () => undefined,
             startOperation: () => Promise.resolve(undefined),
+            subscribe: () => Promise.resolve(),
+            unsubscribe: () => Promise.resolve(),
+            rememberSubscription: () => undefined,
+            acknowledge: () => Promise.resolve({ confirmed: true }),
+            calls: idleCalls(),
             stopOperation: () => Promise.resolve(),
             disposeAll: () => undefined,
         },

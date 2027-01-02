@@ -320,3 +320,18 @@ export { listPicked } from './import/list-picked.js';
 export type { ListFolder, PickedFile } from './import/list-picked.js';
 export { PICK_LIMITS, readListed, readPicked, type PickLimits } from './import/read-picked.js';
 export { PickTooLargeError } from './import/pick-too-large-error.js';
+export { deleteGrpcDefinition } from './grpc-definition/delete-grpc-definition.js';
+export { GrpcDefinitionMissingError } from './grpc-definition/grpc-definition-missing-error.js';
+export { grpcDefinitionFile, grpcDefinitionsDir } from './grpc-definition/grpc-definition-path.js';
+export {
+    listGrpcDefinitions,
+    type ListedGrpcDefinition,
+    type ListedGrpcDefinitions,
+} from './grpc-definition/list-grpc-definitions.js';
+export { readGrpcDefinition } from './grpc-definition/read-grpc-definition.js';
+export { renameGrpcDefinition } from './grpc-definition/rename-grpc-definition.js';
+export {
+    type GrpcDefinitionWrite,
+    putGrpcDefinition,
+    writeGrpcDefinition,
+} from './grpc-definition/write-grpc-definition.js';

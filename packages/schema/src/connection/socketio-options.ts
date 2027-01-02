@@ -49,6 +49,8 @@ export type SocketIoOptions = {
      * The v2 client keeps the ceiling of its own websocket.
      */
     maximumMessageSizeKiB?: number | undefined;
+    /** Whether https validates the server certificate. Off is a decision, never a default. */
+    verifyCertificate?: boolean | undefined;
 };
 
 // A namespace, and the route on the server Engine.IO is mounted at, are paths: each is led by a
@@ -69,6 +71,7 @@ export const socketIoOptionsSchema = z.object({
         .optional(),
     version: z.enum(SOCKETIO_VERSIONS).optional(),
     maximumMessageSizeKiB: maximumMessageSizeKiBSchema.optional(),
+    verifyCertificate: z.boolean().optional(),
 });
 
 /** What a connection without options of its own dials with. */
@@ -83,4 +86,5 @@ export const DEFAULT_SOCKETIO_OPTIONS = {
     ackTimeoutMs: 10_000,
     version: 'v4',
     maximumMessageSizeKiB: DEFAULT_MAXIMUM_MESSAGE_SIZE_KIB,
+    verifyCertificate: true,
 } satisfies SocketIoOptions;

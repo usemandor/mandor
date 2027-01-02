@@ -13,6 +13,7 @@ import {
     spreadIntoEnvironments,
     type Connection,
     type Environment,
+    type GrpcDefinition,
     type SavedGraphqlSchema,
     type Variable,
     type WorkspaceBundle,
@@ -108,6 +109,21 @@ function graphqlSchemaOf(schema: SavedGraphqlSchema, sourceId: string): ImportRe
     };
 }
 
+/** A definition keeps the id it had, as a GraphQL schema does. */
+function grpcDefinitionOf(definition: GrpcDefinition, sourceId: string): ImportResource {
+    const fields = { name: definition.name, files: definition.files };
+
+    return {
+        place: 'grpc-definition',
+        itemKind: null,
+        route: definition.id,
+        name: definition.name,
+        fields,
+        origin: mandorOrigin(sourceId, fingerprintOf(fields)),
+        degradations: [],
+    };
+}
+
 /**
  * The environments of the bundle, with the variables an older bundle kept on its workspace spread
  * into them the way a migrated origin has them: each environment gets the names it lacked, and
@@ -132,7 +148,7 @@ const BASE_NAME = 'Base';
 
 /**
  * What lives above the collections: the workspace file, environments, connections, notes, models,
- * shared responses and GraphQL schemas.
+ * shared responses, GraphQL schemas and gRPC definitions.
  */
 export function workspaceResourcesOf(bundle: WorkspaceBundle, sourceId: string): ImportResource[] {
     return [
@@ -143,5 +159,6 @@ export function workspaceResourcesOf(bundle: WorkspaceBundle, sourceId: string):
         ...bundle.models.map((model) => modelResourceOf(model, { kind: 'mandor', sourceId })),
         ...bundle.responses.map((each) => responseResourceOf(each, { kind: 'mandor', sourceId })),
         ...bundle.graphqlSchemas.map((schema) => graphqlSchemaOf(schema, sourceId)),
+        ...bundle.grpcDefinitions.map((each) => grpcDefinitionOf(each, sourceId)),
     ];
 }

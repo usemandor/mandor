@@ -11,6 +11,7 @@ import { useLayoutEffect } from 'react';
 import { HistorySettings, HistoryTabKinds } from '../features/history/index.js';
 import {
     GraphqlItemKind,
+    GrpcItemKind,
     LooseRequestTabKind,
     openUsedExample,
     RequestDefaultsSettings,
@@ -63,6 +64,7 @@ export function SyncTabKinds() {
             <SyncFolderSections />
             <RequestItemKind />
             <GraphqlItemKind />
+            <GrpcItemKind />
             <LooseRequestTabKind />
             <RequestExampleTabKind />
             <HistoryTabKinds onOpenDraft={openDraft} />

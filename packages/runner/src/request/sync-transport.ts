@@ -1,8 +1,10 @@
 import type {
+    assertUsableTls,
     cutResponseOf,
     headersOnWire,
     sendReasonOf,
     sendRequest,
+    tlsOptionsOf,
     withCookieHeader,
 } from '@mandor/transport-sync';
 
@@ -16,4 +18,7 @@ export type SyncTransport = {
     headersOnWire: typeof headersOnWire;
     sendReasonOf: typeof sendReasonOf;
     cutResponseOf: typeof cutResponseOf;
+    /** What a gRPC call, which dials on its own, is refused its TLS settings with. */
+    assertUsableTls: typeof assertUsableTls;
+    tlsOptionsOf: typeof tlsOptionsOf;
 };

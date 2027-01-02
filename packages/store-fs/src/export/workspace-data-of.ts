@@ -7,6 +7,7 @@ import {
     type ConcreteAuth,
     type FolderSettings,
     type ResponseContent,
+    type GrpcDefinition,
     type SavedGraphqlSchema,
 } from '@mandor/schema';
 import type {
@@ -28,6 +29,8 @@ import { readDocAt } from '../doc/read-doc.js';
 import { readDocTree } from '../doc/read-doc-tree.js';
 import { listEnvironments } from '../environment/list-environments.js';
 import { readGlobals } from '../globals/read-globals.js';
+import { listGrpcDefinitions } from '../grpc-definition/list-grpc-definitions.js';
+import { readGrpcDefinition } from '../grpc-definition/read-grpc-definition.js';
 import { listSavedGraphqlSchemas } from '../saved-graphql-schema/list-saved-graphql-schemas.js';
 import { readSavedGraphqlSchema } from '../saved-graphql-schema/read-saved-graphql-schema.js';
 import { readWorkspace } from '../workspace/read-workspace.js';
@@ -53,7 +56,7 @@ export type WorkspaceDataAsk = {
 /**
  * The workspace as the codec wants it, read straight off the disk this process owns: the
  * connections, the environments, the auth and variables of the workspace file, its docs, its
- * models and shared responses, its GraphQL schemas, and the tree of each collection, every level
+ * models and shared responses, its GraphQL schemas and gRPC definitions, and the tree of each collection, every level
  * with what it declares and every request with the shared responses it calls answered. With a
  * `collection` route only that collection is read; the rest of the tree is left alone.
  */
@@ -62,7 +65,10 @@ export async function workspaceDataOf(
     workspaceId: string,
     { schemaBytes, collection, keep, keepEmpty }: WorkspaceDataAsk,
 ): Promise<WorkspaceData> {
-    const responses = await responsesOfWorkspace(root, workspaceId);
+    const [responses, grpcDefinitions] = await Promise.all([
+        responsesOfWorkspace(root, workspaceId),
+        grpcDefinitionsOf(root, workspaceId),
+    ]);
     const [workspace, listed, environments, collections, docs, graphqlSchemas, models] =
         await Promise.all([
             readWorkspace(root, workspaceId),
@@ -90,6 +96,7 @@ export async function workspaceDataOf(
         docs,
         collections: foldersOf(collections.made),
         graphqlSchemas,
+        ...(grpcDefinitions.length > 0 && { grpcDefinitions }),
         ...(models.length > 0 && { models }),
         ...(responses.length > 0 && { responses }),
     };
@@ -149,6 +156,13 @@ async function graphqlSchemasOf(
     return Promise.all(
         schemas.map(({ id }) => readSavedGraphqlSchema(root, workspaceId, id, schemaBytes)),
     );
+}
+
+/** Every gRPC definition the workspace keeps, the texts of its `.proto` files whole. */
+async function grpcDefinitionsOf(root: string, workspaceId: string): Promise<GrpcDefinition[]> {
+    const { definitions } = await listGrpcDefinitions(root, workspaceId);
+
+    return Promise.all(definitions.map(({ id }) => readGrpcDefinition(root, workspaceId, id)));
 }
 
 /** What a level holds once read, and the place it takes in it. */

@@ -4,7 +4,10 @@ import { useRef, type ComponentProps } from 'react';
 
 import { VariableInput } from './VariableInput.js';
 
-type AddressFieldProps = Omit<ComponentProps<typeof VariableInput>, 'className' | 'variant'>;
+type AddressFieldProps = Omit<ComponentProps<typeof VariableInput>, 'className' | 'variant'> & {
+    /** The focus left the address: what was typed is what the person meant. */
+    onLeave?: (() => void) | undefined;
+};
 
 /**
  * The address of an `AddressBar`: a field that speaks variables, drawn without a box of its own
@@ -13,7 +16,7 @@ type AddressFieldProps = Omit<ComponentProps<typeof VariableInput>, 'className' 
  * focus lands on the address with the caret at its end. One that is disabled keeps the bar's
  * ground: it is read and not written, so it takes no box of its own.
  */
-export function AddressField({ editableRef, ...props }: AddressFieldProps) {
+export function AddressField({ editableRef, onLeave, ...props }: AddressFieldProps) {
     const ownEditable = useRef<HTMLSpanElement | null>(null);
     const line = editableRef ?? ownEditable;
 
@@ -29,11 +32,13 @@ export function AddressField({ editableRef, ...props }: AddressFieldProps) {
     });
 
     return (
-        <VariableInput
-            {...props}
-            className={cn('h-full min-w-0 flex-1', props.disabled === true && 'bg-transparent')}
-            editableRef={line}
-            variant="bare"
-        />
+        <div className="contents" data-part="address-field" onBlur={onLeave}>
+            <VariableInput
+                {...props}
+                className={cn('h-full min-w-0 flex-1', props.disabled === true && 'bg-transparent')}
+                editableRef={line}
+                variant="bare"
+            />
+        </div>
     );
 }

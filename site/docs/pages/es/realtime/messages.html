@@ -12,12 +12,25 @@ description: Guarda los mensajes que envías, espera los acks de Socket.IO y rev
 <ol>
     <li>
         <strong>Agregar</strong> (<strong>+</strong>) en una colección o carpeta y luego
-        <strong>Mensaje WebSocket</strong>, <strong>Mensaje Socket.IO</strong> u
-        <strong>Operación GraphQL</strong>.
+        <strong>Mensaje WebSocket</strong>, <strong>Mensaje MQTT</strong>,
+        <strong>Mensaje STOMP</strong>, <strong>Mensaje gRPC</strong>,
+        <strong>Mensaje Socket.IO</strong> u <strong>Operación GraphQL</strong>.
     </li>
     <li>
         En Socket.IO escribe el <strong>Evento</strong>; si lo dejas vacío, el nombre del mensaje es
         el evento.
+    </li>
+    <li>
+        En MQTT escribe el <strong>Topic</strong>, con <code>{{variables}}</code> si quieres;
+        <strong>QoS</strong> y <strong>Retain</strong> están en la barra del editor.
+    </li>
+    <li>
+        En STOMP escribe el <strong>Destination</strong>, con <code>{{variables}}</code> si quieres;
+        <strong>Pedir receipt</strong> está en la barra del editor, marcado de fábrica.
+    </li>
+    <li>
+        En gRPC usa <strong>Elegir método</strong> y escribe el mensaje como JSON;
+        <strong>Ejemplo desde el tipo</strong> escribe uno de partida.
     </li>
     <li>
         Ábrelo desde una pestaña conectada y presiona <kbd>Ctrl</kbd>+<kbd>Enter</kbd>

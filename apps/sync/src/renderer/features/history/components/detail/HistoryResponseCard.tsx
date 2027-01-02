@@ -1,7 +1,8 @@
 import { useMessages } from '@mandor/i18n';
-import type { HistoryEntry } from '@mandor/schema';
-import { Card } from '@mandor/ui';
+import { stoppedByPerson, type HistoryEntry } from '@mandor/schema';
+import { cn } from '@mandor/ui';
 
+import { AnswerCard } from '../../../../response/AnswerCard.js';
 import { failureDetail } from '../../../../response/lib/failure-detail.js';
 import { failureCodeOf } from '../../lib/failure-code.js';
 import { HistoryAnswer } from './HistoryAnswer.js';
@@ -16,10 +17,10 @@ export function HistoryResponseCard({ outcome, resource }: HistoryResponseCardPr
     const labels = useMessages('history');
 
     return (
-        <Card aria-label={labels('responseCard')}>
+        <AnswerCard answer={resource} label={labels('responseCard')}>
             <HistoryFailure outcome={outcome} />
             <HistoryAnswer resource={resource} response={outcome.response} />
-        </Card>
+        </AnswerCard>
     );
 }
 
@@ -35,12 +36,21 @@ function HistoryFailure({ outcome }: HistoryFailureProps) {
         return null;
     }
 
+    const stopped = stoppedByPerson(outcome);
+
     return (
         <div className="flex min-w-0 shrink-0 flex-col" data-part="history-entry-failure">
-            <p className="min-w-0 px-pad-panel py-pad-control text-sm text-text-error">
+            <p
+                className={cn(
+                    'min-w-0 px-pad-panel py-pad-control text-sm',
+                    stopped ? 'text-text-secondary' : 'text-text-error',
+                )}
+            >
                 {errors(failureCodeOf(outcome.code))}
             </p>
-            <HistoryFailureDetail message={failureDetail(outcome.code, outcome.message)} />
+            <HistoryFailureDetail
+                message={stopped ? '' : failureDetail(outcome.code, outcome.message)}
+            />
         </div>
     );
 }

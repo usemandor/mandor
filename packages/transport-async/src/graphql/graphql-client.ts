@@ -3,11 +3,7 @@ import { MessageType } from 'graphql-ws/client';
 import type { AsyncClient, AsyncClientEvents, OperationsChannel } from '../client/async-client.js';
 import type { WsClientOptions } from '../client/dial-options-of.js';
 import { KeepaliveExpiredError } from '../client/keepalive-expired-error.js';
-import {
-    startKeepalive,
-    type KeepaliveSettings,
-    type KeepaliveSocket,
-} from '../client/keepalive-watchdog.js';
+import type { KeepaliveSettings } from '../client/keepalive-watchdog.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import type { WsMessage } from '../client/ws-message.js';
 import { offerOf } from '../client/offered-subprotocols.js';
@@ -17,11 +13,14 @@ import {
     graphqlFrameText,
     OFFERS,
     readFrame,
+    writtenPayloadOf,
     speechOf,
     type GraphqlEvent,
     type GraphqlFrameKind,
     type GraphqlProtocol,
 } from './graphql-protocol.js';
+import { GraphqlRefusedError } from './graphql-refused-error.js';
+import { GraphqlWatch } from './graphql-watch.js';
 
 /** How long the server may take to acknowledge the greeting before the socket is closed. */
 const DEFAULT_ACK_TIMEOUT_MS = 10_000;
@@ -51,22 +50,21 @@ export class GraphqlClient implements AsyncClient {
     };
 
     private readonly ws: WsClient;
+    private readonly watch: GraphqlWatch;
     private readonly keepalive: KeepaliveSettings | undefined;
     /** What a frame read sets going besides its answer, by its kind. */
-    private readonly reactions: Partial<Record<GraphqlFrameKind, () => void>> = {
+    private readonly reactions: Partial<Record<GraphqlFrameKind, (event: GraphqlEvent) => void>> = {
         ack: () => {
             this.acknowledge();
         },
-        pong: () => {
-            this.pongListener?.();
+        'connection-error': ({ payload }) => {
+            this.turnedDown(payload);
         },
     };
     private current: WsClientState = 'idle';
     private speech = speechOf('');
     private ackTimer: Timer | undefined;
     private ackExpired = false;
-    private stopKeepalive: (() => void) | undefined;
-    private pongListener: (() => void) | undefined;
 
     constructor(
         url: string,
@@ -99,6 +97,19 @@ export class GraphqlClient implements AsyncClient {
                 subprotocols: OFFERS[options.protocol ?? 'auto'],
             },
         );
+        this.watch = new GraphqlWatch({
+            ws: this.ws,
+            say: (ping) => {
+                this.say('ping', ping);
+            },
+            write: (ping) => {
+                this.write(ping);
+            },
+            onDead: () => {
+                events.onError(new KeepaliveExpiredError());
+                this.ws.drop();
+            },
+        });
     }
 
     get state(): WsClientState {
@@ -110,8 +121,8 @@ export class GraphqlClient implements AsyncClient {
     }
 
     /** A frame written as it is: the caller wrote it whole, in the protocol it chose. */
-    send(data: string): void {
-        this.ws.send(data);
+    send(...frame: Parameters<WsClient['send']>): void {
+        this.ws.send(...frame);
     }
 
     close(): void {
@@ -124,8 +135,23 @@ export class GraphqlClient implements AsyncClient {
         this.ws.close();
     }
 
+    /** Asks with the ping of the protocol, or with that of the websocket where it has none. */
+    check(): void {
+        if (this.current === 'open') {
+            this.watch.ask(this.speech.ping, this.keepalive?.pongTimeoutMs);
+        }
+    }
+
     dispose(): void {
+        const { terminate } = this.speech;
+
         this.stopTimers();
+
+        // The legacy protocol has a goodbye of its own; nobody is left to be told it was said.
+        if (terminate !== undefined && this.current === 'open' && this.ws.writable) {
+            this.write(terminate);
+        }
+
         this.ws.dispose();
         this.current = 'closed';
     }
@@ -165,22 +191,39 @@ export class GraphqlClient implements AsyncClient {
 
         const event = readFrame(this.speech, message.data);
 
-        this.events.onMessage(event === undefined ? message : { ...message, graphql: event });
+        if (!this.watch.takes(event)) {
+            this.events.onMessage(event === undefined ? message : { ...message, graphql: event });
+        }
 
         if (event !== undefined) {
-            this.react(event);
+            this.react(event, message.data);
         }
     }
 
-    /** A ping is answered at once, as the protocol asks; an acknowledgement opens the socket. */
-    private react(event: GraphqlEvent): void {
+    /** A ping is answered at once, with what it carried; an acknowledgement opens the socket. */
+    private react(event: GraphqlEvent, frame: string): void {
         const answer = this.speech.answers[event.kind];
 
         if (answer !== undefined) {
-            this.say(answer.kind, answer.type);
+            this.say(answer.kind, answer.type, undefined, writtenPayloadOf(frame));
         }
 
-        this.reactions[event.kind]?.();
+        this.reactions[event.kind]?.(event);
+    }
+
+    /**
+     * A greeting the server turned down ends the attempt at once, with its words. A server that
+     * had already acknowledged it is past that: the frame only reaches the timeline.
+     */
+    private turnedDown(payload: unknown): void {
+        if (this.current !== 'connecting') {
+            return;
+        }
+
+        this.stopTimers();
+        this.setState('error');
+        this.events.onError(new GraphqlRefusedError(payload));
+        this.ws.drop();
     }
 
     /** An acknowledgement opens a socket that waited for it; a socket already hanging up stays so. */
@@ -191,53 +234,18 @@ export class GraphqlClient implements AsyncClient {
 
         clearTimeout(this.ackTimer);
         this.ackTimer = undefined;
-        this.keepAlive();
+
+        if (this.keepalive !== undefined) {
+            this.watch.beat(this.speech.ping, this.keepalive);
+        }
+
         this.setState('open');
-    }
-
-    /**
-     * Keeps the line alive once the server accepted it: with the ping of the protocol when it has
-     * one, and with the websocket's own where it has none, as the old protocol does not.
-     */
-    private keepAlive(): void {
-        const { ping } = this.speech;
-
-        if (this.keepalive === undefined) {
-            return;
-        }
-
-        if (ping === undefined) {
-            this.ws.beat(this.keepalive);
-
-            return;
-        }
-
-        this.stopKeepalive = startKeepalive(this.pinger(ping), this.keepalive, () => {
-            this.events.onError(new KeepaliveExpiredError());
-            this.ws.drop();
-        });
-    }
-
-    /** The line as the watchdog sees it: a ping that goes out as a frame, and the pong that answers. */
-    private pinger(ping: string): KeepaliveSocket {
-        return {
-            ping: () => {
-                this.say('ping', ping);
-            },
-            on: (_event, listener) => {
-                this.pongListener = listener;
-            },
-            off: () => {
-                this.pongListener = undefined;
-            },
-        };
     }
 
     private stopTimers(): void {
         clearTimeout(this.ackTimer);
-        this.stopKeepalive?.();
+        this.watch.stop();
         this.ackTimer = undefined;
-        this.stopKeepalive = undefined;
     }
 
     /** Writes a frame and answers its text; what the channel writes is reported by its caller. */

@@ -1,4 +1,4 @@
-import { curlRequestOf } from '@mandor/codegen';
+import { commandRequestOf } from '@mandor/codegen';
 import { activeRepo, type HandlerIpc } from '@mandor/host';
 import {
     CHANNELS,
@@ -10,7 +10,7 @@ import {
     type Result,
 } from '@mandor/ipc';
 import { codeOfRequest, type ReadSecretValue, type ScriptVariables } from '@mandor/runner';
-import type { CurlParse } from '@mandor/schema';
+import type { CommandParse } from '@mandor/schema';
 
 export type CodegenHandlerDeps = {
     readSecret: ReadSecretValue;
@@ -18,11 +18,11 @@ export type CodegenHandlerDeps = {
     scriptVariables: Pick<ScriptVariables, 'values'>;
 };
 
-function fromCurl(raw: unknown): Result<CurlParse> {
+function fromCurl(raw: unknown): Result<CommandParse> {
     const input = codegenFromCurlRequestSchema.safeParse(raw);
 
     return input.success
-        ? success(curlRequestOf(input.data.text))
+        ? success(commandRequestOf(input.data.text))
         : failure('bad-request', input.error.message);
 }
 
@@ -45,7 +45,7 @@ async function snippet(deps: CodegenHandlerDeps, raw: unknown): Promise<Result<C
 }
 
 /**
- * The two channels of the code of a request: a curl command read into a request, and a request
+ * The two channels of the code of a request: a curl or grpcurl command read into a request, and a request
  * written as code in the language the user picks. Neither sends anything or writes to disk; the
  * snippet leaves redacted, and the wrapping of the channel redacts what leaves once more.
  */

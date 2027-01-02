@@ -1,16 +1,22 @@
+import type { Socket } from 'node:net';
+
 import { WebSocket, type RawData } from 'ws';
 
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from './client-network.js';
 import { dialOptionsOf, type WsClientOptions } from './dial-options-of.js';
-import { startKeepalive, type KeepaliveSettings } from './keepalive-watchdog.js';
+import type { KeepaliveSettings } from './keepalive-watchdog.js';
 import { assertSendable } from './assert-sendable.js';
 import { assertUsableCertificate } from './assert-usable-certificate.js';
+import { hearHandshake } from './hear-handshake.js';
 import { hearRefusal } from './hear-refusal.js';
+import { leaveSocket } from './leave-socket.js';
+import { LineWatch } from './line-watch.js';
 import { offerOf } from './offered-subprotocols.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
 import { WsClientError } from './ws-client-error.js';
-import type { AsyncClientEvents } from './async-client.js';
+import type { AsyncClientEvents, AsyncClientSend } from './async-client.js';
+import { writeFrame } from './write-frame.js';
 import type { WsClientState } from './ws-client-state.js';
 
 /**
@@ -20,10 +26,18 @@ import type { WsClientState } from './ws-client-state.js';
  */
 export class WsClient {
     private socket: WebSocket | undefined;
+    /** The line under the socket, which counts what arrives before a message is whole. */
+    private line: Socket | undefined;
     private current: WsClientState = 'idle';
-    private stopKeepalive: (() => void) | undefined;
+    private readonly watch = new LineWatch(() => {
+        // The cause first: the close that follows is ours, and the manager reads it from here.
+        this.events.onError(new KeepaliveExpiredError());
+        this.drop();
+    });
     /** Ends the tunnel to a proxy of the attempt in flight, which waits on it with no clock. */
     private attempt: AbortController | undefined;
+    /** The clock of the handshake, held so a client let go mid-attempt leaves none running. */
+    private deadline: ReturnType<typeof setTimeout> | undefined;
 
     constructor(
         private readonly url: string,
@@ -60,9 +74,15 @@ export class WsClient {
         this.socket = socket;
         this.armDeadline(socket, attempt);
 
+        socket.on('upgrade', (response) => {
+            this.line = response.socket;
+        });
         socket.on('open', () => {
             this.setState('open');
-            this.startKeepalive(socket);
+
+            if (this.options.keepalive !== undefined) {
+                this.beat(this.options.keepalive);
+            }
         });
         socket.on('message', (data: RawData, isBinary: boolean) => {
             this.handleMessage(data, isBinary);
@@ -93,6 +113,7 @@ export class WsClient {
             );
 
             hearRefusal(socket);
+            hearHandshake(socket, subprotocols);
 
             return socket;
         } catch (error) {
@@ -109,18 +130,24 @@ export class WsClient {
         return this.current === 'open' && this.socket?.readyState === WebSocket.OPEN;
     }
 
-    send(data: string | Uint8Array): void {
-        if (this.current !== 'open' || this.socket === undefined) {
-            throw new WsClientError('send', this.current);
+    send(data: string | Uint8Array, send?: AsyncClientSend): void {
+        const { current, socket } = this;
+
+        if (current !== 'open' || socket === undefined) {
+            throw new WsClientError('send', current);
         }
 
         // The closing frame of the server moves the socket to closing a turn before this client
         // says so, and `ws` drops without a word what is written to a socket in that state.
-        if (this.socket.readyState !== WebSocket.OPEN) {
+        if (socket.readyState !== WebSocket.OPEN) {
             throw new WsClientError('send', 'closing');
         }
 
-        this.socket.send(data);
+        writeFrame(socket, data, () => {
+            if (this.socket === socket) {
+                send?.unsent?.();
+            }
+        });
     }
 
     close(code = 1000, reason = ''): void {
@@ -150,30 +177,20 @@ export class WsClient {
         this.socket?.terminate();
     }
 
+    /** An open socket says it is going away as it leaves; any other is cut where it is. */
     dispose(): void {
-        this.stopBeating();
-        this.socket?.removeAllListeners();
+        const { socket, current: state } = this;
+        const writable = this.writable;
 
-        const socket = this.socket;
-        const connecting = this.current === 'connecting';
-
+        this.watch.stop();
+        clearTimeout(this.deadline);
+        socket?.removeAllListeners();
         this.socket = undefined;
+        this.current = 'closed';
 
         if (socket !== undefined) {
-            // Terminating an attempt in flight answers with an error event; without a
-            // listener that error would crash the process during teardown.
-            socket.on('error', () => undefined);
-
-            if (connecting) {
-                this.attempt?.abort();
-            }
-
-            if (connecting || this.current === 'open' || this.current === 'closing') {
-                socket.terminate();
-            }
+            leaveSocket(socket, { state, writable, attempt: this.attempt });
         }
-
-        this.current = 'closed';
     }
 
     /**
@@ -182,11 +199,8 @@ export class WsClient {
      * tunnel never hands one over. Past it, the attempt fails the way `ws` fails one of its own.
      */
     private armDeadline(socket: WebSocket, attempt: AbortController): void {
-        const timer = setTimeout(() => {
-            if (this.socket !== socket || this.current !== 'connecting') {
-                return;
-            }
-
+        // Opening, closing and letting go each clear it: it only fires on an attempt still waiting.
+        this.deadline = setTimeout(() => {
             // The error the abort itself raises would hide why the attempt ended.
             socket.removeAllListeners('error');
             socket.on('error', () => undefined);
@@ -196,10 +210,10 @@ export class WsClient {
         }, this.options.handshakeTimeoutMs ?? DEFAULT_HANDSHAKE_TIMEOUT_MS);
 
         socket.once('open', () => {
-            clearTimeout(timer);
+            clearTimeout(this.deadline);
         });
         socket.once('close', () => {
-            clearTimeout(timer);
+            clearTimeout(this.deadline);
         });
     }
 
@@ -225,33 +239,27 @@ export class WsClient {
             return;
         }
 
-        this.watch(this.socket, settings);
+        this.watch.beat(this.socket, () => this.received(), settings);
     }
 
-    private startKeepalive(socket: WebSocket): void {
-        if (this.options.keepalive === undefined) {
+    /** Asks an open line whether it is still there; silence drops it as the keepalive would. */
+    check(): void {
+        if (this.socket === undefined || !this.writable) {
             return;
         }
 
-        this.watch(socket, this.options.keepalive);
+        const timeoutMs = this.options.keepalive?.pongTimeoutMs;
+
+        this.watch.ask(this.socket, () => this.received(), timeoutMs);
     }
 
-    private watch(socket: WebSocket, settings: KeepaliveSettings): void {
-        // A pong that overstayed its timeout is a dead line.
-        this.stopKeepalive = startKeepalive(socket, settings, () => {
-            // The cause first: the close that follows is ours, and the manager reads it from here.
-            this.events.onError(new KeepaliveExpiredError());
-            this.drop();
-        });
-    }
-
-    private stopBeating(): void {
-        this.stopKeepalive?.();
-        this.stopKeepalive = undefined;
+    /** How many bytes the line has brought, those of a message still arriving included. */
+    received(): number {
+        return this.line?.bytesRead ?? 0;
     }
 
     private handleMessage(data: RawData, isBinary: boolean): void {
-        if (isBinary) {
+        if (isBinary || this.options.bytesOnly === true) {
             // Copy out of the Buffer: callers get plain bytes, not a view with a Node prototype.
             this.events.onMessage({ kind: 'binary', data: new Uint8Array(asBuffer(data)) });
 
@@ -267,7 +275,7 @@ export class WsClient {
     }
 
     private handleClose(code: number, reason: Buffer): void {
-        this.stopBeating();
+        this.watch.stop();
         this.setState('closed');
         this.events.onClose(code, reason.toString());
     }

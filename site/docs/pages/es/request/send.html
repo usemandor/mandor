@@ -107,6 +107,15 @@ description: Escribe un request con params de query y de path, headers y body, e
     </p>
 </aside>
 
+<h2 id="events">Respuestas de eventos</h2>
+<p>
+    Una respuesta <code>text/event-stream</code> se ve mientras llega: una línea por evento, con su
+    nombre y la hora a la que llegó; abre uno para leerlo. <strong>Abortar</strong> la detiene y
+    deja lo recibido. Al terminar es una respuesta como las demás, que queda en el historial, y
+    <strong>Vista previa</strong> cambia entre la lista y el texto tal como llegó. El tiempo límite
+    solo cuenta hasta que empieza a llegar.
+</p>
+
 <h2 id="code">Copiar como código</h2>
 <p>
     El botón <strong>Código</strong> (<code>&lt;/&gt;</code>) escribe el request como cURL,

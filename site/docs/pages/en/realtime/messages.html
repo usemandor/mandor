@@ -12,12 +12,25 @@ description: Save the messages you send, wait for Socket.IO acknowledgements and
 <ol>
     <li>
         <strong>Add</strong> (<strong>+</strong>) on a collection or folder, then
-        <strong>WebSocket message</strong>, <strong>Socket.IO message</strong> or
-        <strong>GraphQL operation</strong>.
+        <strong>WebSocket message</strong>, <strong>MQTT message</strong>,
+        <strong>STOMP message</strong>, <strong>gRPC message</strong>,
+        <strong>Socket.IO message</strong> or <strong>GraphQL operation</strong>.
     </li>
     <li>
         For Socket.IO write the <strong>Event</strong>; if you leave it empty, the message name is
         the event.
+    </li>
+    <li>
+        For MQTT write the <strong>Topic</strong>, with <code>{{variables}}</code> if you like;
+        <strong>QoS</strong> and <strong>Retain</strong> sit in the bar of the editor.
+    </li>
+    <li>
+        For STOMP write the <strong>Destination</strong>, with <code>{{variables}}</code> if you
+        like; <strong>Ask for receipt</strong> is in the editor bar, on by default.
+    </li>
+    <li>
+        For gRPC <strong>Choose method</strong> and write the message as JSON;
+        <strong>Example from the type</strong> writes a first one.
     </li>
     <li>
         Open it from a connected tab and press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd

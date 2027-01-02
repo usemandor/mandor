@@ -4,6 +4,10 @@ const DEFAULT_PORTS: Record<string, string> = {
     'ws:': '80',
     'https:': '443',
     'wss:': '443',
+    'mqtt:': '1883',
+    'mqtts:': '8883',
+    'stomp:': '61613',
+    'stomps:': '61614',
 };
 
 /**

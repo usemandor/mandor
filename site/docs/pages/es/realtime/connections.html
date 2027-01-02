@@ -1,6 +1,6 @@
 <!--
 title: Cliente WebSocket y Socket.IO: conexiones · Mandor
-description: Conéctate por WebSocket, Socket.IO y GraphQL sobre WebSocket, pon auth y headers, y mantén viva la conexión con reconexión.
+description: Conéctate por WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL sobre WebSocket y Server-Sent Events, pon auth y headers, y mantén viva la conexión.
 -->
 <h1>Conexiones</h1>
 <p class="lead">
@@ -12,11 +12,14 @@ description: Conéctate por WebSocket, Socket.IO y GraphQL sobre WebSocket, pon 
 <ol>
     <li>
         Junto a <strong>Conexiones</strong>, elige <strong>Nueva conexión</strong>:
-        <strong>WebSocket</strong>, <strong>Socket.IO</strong> o <strong>GraphQL</strong>.
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
+        <strong>MQTT</strong>, <strong>STOMP</strong>, <strong>gRPC</strong> o
+        <strong>Server-Sent Events</strong>.
     </li>
     <li>
-        Escribe la URL: <code>ws://</code> o <code>wss://</code>; Socket.IO usa
-        <code>http://</code> o <code>https://</code>. Admite <code>{{variables}}</code>.
+        Escribe la URL: <code>ws://</code> o <code>wss://</code>; Socket.IO y Server-Sent Events
+        usan <code>http://</code> o <code>https://</code>. Admite <code>{{variables}}</code>. gRPC
+        usa <code>grpc://</code> o <code>grpcs://</code>, y después host y puerto.
     </li>
     <li>Haz clic en <strong>Conectar</strong>.</li>
 </ol>
@@ -65,6 +68,63 @@ description: Conéctate por WebSocket, Socket.IO y GraphQL sobre WebSocket, pon 
     detienes. <strong>Obtener schema</strong> necesita una conexión viva. Una query que no parsea no
     se envía, porque el servidor cerraría el socket.
 </p>
+<h3 id="sse">Server-Sent Events</h3>
+<p>
+    Solo recibe: no hay nada que enviar y la actividad ocupa todo el ancho. La línea de un evento
+    dice delante su nombre cuando el servidor le pone uno, y el detalle dice también su
+    <code>id</code>; buscar encuentra por los dos. En <strong>Configuración</strong> se ajustan el
+    tamaño máximo de un evento y la verificación del certificado. Los scripts
+    <code>onMessage</code> reciben el nombre y el <code>id</code>.
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    Las direcciones son <code>mqtt://</code>, <code>mqtts://</code>, <code>ws://</code> o
+    <code>wss://</code>. MQTT 5 es el valor de fábrica y en <strong>Configuración</strong> se cambia
+    a 3.1.1. Ahí mismo están las <strong>Suscripciones</strong> (filtro de topic, QoS, color
+    opcional): las activadas se piden al conectar, y al pulsar un filtro encima de la actividad
+    quedan solo sus mensajes. También están client id, clean start, expiración de sesión, keepalive,
+    last will y certificados.
+</p>
+<p>
+    La línea de un mensaje enviado dice lo que el broker confirmó, y
+    <strong>Borrar retenido</strong> borra lo que guarda de un topic. El last will solo se publica
+    si la conexión se cae: desconectar se despide. Una contraseña rechazada, o una sesión tomada por
+    otro cliente, no se reintenta, y la línea dice por qué.
+</p>
+<h3 id="stomp">STOMP</h3>
+<p>
+    Las direcciones son <code>stomp://</code>, <code>stomps://</code>, <code>ws://</code> o
+    <code>wss://</code>. La versión se negocia de fábrica y en <strong>Configuración</strong> se
+    fija en 1.2, 1.1 o 1.0. Ahí mismo están el virtual host, los heartbeats, los certificados y las
+    <strong>Suscripciones</strong> (destination, ack, headers, color opcional). El usuario y la
+    contraseña van en <strong>Auth</strong>. Un token que el servidor lee del frame
+    <code>CONNECT</code>, como hace Spring con un JWT, va en <strong>Headers</strong>. Con SockJS,
+    como en Spring, la URL de WebSocket termina en <code>/websocket</code>.
+</p>
+<p>
+    La línea de un mensaje enviado dice <q>Confirmado por el broker</q> solo cuando llega su
+    <code>RECEIPT</code>. Con ack <code>client</code> o <code>client-individual</code>, cada mensaje
+    recibido ofrece <strong>Confirmar</strong> o <strong>Rechazar</strong> mientras su suscripción
+    siga viva. Un <code>ERROR</code> del broker se ve con su mensaje y su cuerpo, y cierra la
+    conexión, como manda STOMP.
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    <code>grpcs://</code> usa TLS y <code>grpc://</code> va sin él. <strong>Conectar</strong> lo
+    abre y, si no puede, dice por qué. Lo que escribes en <strong>Metadata</strong> viaja en cada
+    llamada, y en <strong>Configuración</strong> están la authority, el deadline, el keepalive, la
+    verificación del certificado y el tope de recepción.
+</p>
+<p>
+    El mensaje dice su método, elegido en una definición de archivos <code>.proto</code> o por
+    reflection del servidor, <a href="{{docs}}request/grpc.html#contract">como en Request</a>.
+    <strong>Empezar llamada</strong> lo envía en una llamada nueva; con streaming del cliente y
+    bidireccional cada envío siguiente va en la misma llamada,
+    <strong>Terminar envío</strong> cierra tu lado y <strong>Cancelar llamada</strong> la acaba. La
+    actividad enseña cada respuesta y cómo acabó la llamada: código, nombre, lo que dijo el servidor
+    y quién lo puso. Una llamada que corta la caída de la conexión se da por perdida y no se vuelve
+    a enviar.
+</p>
 
 <h2 id="auth">Auth y configuración</h2>
 <p>
@@ -78,7 +138,15 @@ description: Conéctate por WebSocket, Socket.IO y GraphQL sobre WebSocket, pon 
     Mandor reconecta por defecto, hasta 5 intentos, esperando 500 ms y duplicando hasta 8 s; al
     volver, las subscriptions empiezan de nuevo, pero una query o mutation en vuelo se da por
     perdida y nunca se envía dos veces. WebSocket y GraphQL hacen ping cada 30 s y cortan si no
-    llega el pong en 10 s.
+    llega el pong en 10 s. Server-Sent Events vuelve mandando <code>Last-Event-ID</code>, la línea
+    dice después de qué evento sigue y el <code>retry:</code> del servidor es la espera mínima. En
+    vez de ping, sondea la línea cada 30 s, y un stream callado sigue abierto.
+</p>
+<p>
+    Cada intento abre como el primero: variables, auth, proxy y certificados se vuelven a leer, un
+    token vencido se renueva y <code>onBeforeConnect</code> se ejecuta otra vez, sobre lo que tenías
+    al conectar. Ningún intento abre el navegador: si el token pide iniciar sesión, el intento falla
+    y lo dice.
 </p>
 
 <h2 id="next">Siguiente paso</h2>

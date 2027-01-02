@@ -99,7 +99,7 @@ describe('the fingerprint an import claims a connection with', () => {
     });
 
     it('reads a transport it does not know as the websocket', () => {
-        expect(hashOf({ name: 'Pedidos en vivo', transport: 'mqtt' })).toBe(
+        expect(hashOf({ name: 'Pedidos en vivo', transport: 'amqp' })).toBe(
             hashOf({ name: 'Pedidos en vivo', transport: 'websocket' }),
         );
     });

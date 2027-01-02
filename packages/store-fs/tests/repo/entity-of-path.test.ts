@@ -46,6 +46,10 @@ describe('entityOfPath', () => {
             `${WS}/graphql-schemas/orders.graphql`,
             { area: 'graphql-schema', workspaceId: 'pagos', id: 'orders' },
         ],
+        [
+            `${WS}/grpc-definitions/orders.yaml`,
+            { area: 'grpc-definition', workspaceId: 'pagos', id: 'orders' },
+        ],
     ])('names `%s`', (path, entity) => {
         expect(entityOfPath(path)).toEqual(entity);
     });
@@ -73,6 +77,8 @@ describe('entityOfPath', () => {
         `${WS}/graphql-schemas/Orders.graphql`,
         `${WS}/graphql-schemas`,
         `${WS}/graphql-schemas/a/orders.graphql`,
+        `${WS}/grpc-definitions/a/orders.yaml`,
+
         `${WS}/bodies/x.bin`,
         `${WS}/constructor/x.yaml`,
         `${WS}/__proto__/x.yaml`,

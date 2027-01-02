@@ -1,10 +1,17 @@
-import { type Connection, scanTemplate, type Variable } from '@mandor/schema';
+import {
+    type Connection,
+    type ConnectionTransport,
+    scanTemplate,
+    type Variable,
+} from '@mandor/schema';
 
 import { firstNameThat } from '../import/named-apart.js';
 import type { InteropServer } from '../ir/interop-document.js';
 import { addressRows, type AddressValues, addressValuesOf } from './address-values.js';
 import { besideExtrasOf, placementsOf, type ServerPlacement } from './connection-beside.js';
+import { mqttServerOf } from './mqtt-server-binding.js';
 import { namespacedAddress } from './namespaced-address.js';
+import { stompServerOf } from './stomp-server-settings.js';
 import { templatedUrlOf } from './templated-url.js';
 import type { WorkspaceData } from './workspace-data.js';
 
@@ -97,6 +104,7 @@ export function serverOfConnection(
         protocol: protocolOf(connection.transport, address),
         security,
         extras: {},
+        ...SERVER_WORDS[connection.transport]?.(connection),
     };
 }
 
@@ -133,10 +141,35 @@ function descriptionOf({ description = '' }: Connection): Pick<InteropServer, 'd
     return description.trim() === '' ? {} : { description };
 }
 
-function protocolOf(transport: string, url: string): string {
-    if (transport === 'socketio') {
-        return 'socket.io';
-    }
+/** A broker speaks MQTT whatever carries it; only whether the line is secured tells them apart. */
+function mqttProtocolOf(url: string): string {
+    return /^(?:mqtts|wss):/u.test(url) ? 'secure-mqtt' : 'mqtt';
+}
 
+/** STOMP is spoken over TCP and over a WebSocket; only whether the line is secured is told apart. */
+function stompProtocolOf(url: string): string {
+    return /^(?:stomps|wss):/u.test(url) ? 'stomps' : 'stomp';
+}
+
+function webSocketProtocolOf(url: string): string {
     return url.startsWith('wss:') ? 'wss' : 'ws';
+}
+
+/** What a server says of its connection beside the protocol, for the transports that have more. */
+const SERVER_WORDS: Partial<
+    Record<ConnectionTransport, (connection: Connection) => Partial<InteropServer>>
+> = {
+    mqtt: mqttServerOf,
+    stomp: stompServerOf,
+};
+
+/** The protocols said by the transport; any other says the scheme its address carries. */
+const PROTOCOL_OF: Partial<Record<ConnectionTransport, (url: string) => string>> = {
+    mqtt: mqttProtocolOf,
+    socketio: () => 'socket.io',
+    stomp: stompProtocolOf,
+};
+
+function protocolOf(transport: ConnectionTransport, url: string): string {
+    return (PROTOCOL_OF[transport] ?? webSocketProtocolOf)(url);
 }

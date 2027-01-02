@@ -16,6 +16,7 @@ describe('DEFAULT_SOCKETIO_OPTIONS', () => {
             enginePath: '/socket.io',
             engineTransport: 'polling-then-upgrade',
             maximumMessageSizeKiB: 102_400,
+            verifyCertificate: true,
             namespace: '/',
             version: 'v4',
         });

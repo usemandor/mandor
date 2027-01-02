@@ -84,6 +84,29 @@ describe('where a step of the keyboard leaves a node', () => {
         expect(spotOfStep(TWO_FOLDERS, 'pedidos/pedido-pagado', 'in')).toBeNull();
     });
 
+    it('moves a folder among its siblings and into the folder over it', () => {
+        const folders: CollectionNode[] = [
+            {
+                kind: 'collection',
+                name: 'Pedidos',
+                path: 'pedidos',
+                children: [
+                    { kind: 'folder', name: 'Ayer', path: 'pedidos/ayer', children: [] },
+                    { kind: 'folder', name: 'Hoy', path: 'pedidos/hoy', children: [] },
+                ],
+            },
+        ];
+
+        expect(spotOfStep(folders, 'pedidos/hoy', 'up')).toEqual({
+            parent: 'pedidos',
+            before: 'ayer',
+        });
+        expect(spotOfStep(folders, 'pedidos/hoy', 'in')).toEqual({
+            parent: 'pedidos/ayer',
+            before: null,
+        });
+    });
+
     it('sends a folder out to the top level, where it becomes a collection', () => {
         expect(spotOfStep(WITH_FOLDER, 'pedidos/ayer', 'out')).toEqual({
             parent: '',

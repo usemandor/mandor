@@ -1,4 +1,5 @@
 import type { ClientRequest, IncomingMessage } from 'node:http';
+import type { Readable } from 'node:stream';
 
 import { HandshakeRefusedError } from './handshake-refused-error.js';
 import { ANSWER_BODY_BYTES, httpAnswerText } from './http-answer-text.js';
@@ -28,12 +29,12 @@ export function hearRefusal(socket: Refusable): void {
         // the server keeps open.
         const line = response.socket;
 
-        void startOf(response).then((body) => {
+        void startOfBody(response).then((body) => {
             const status = response.statusCode;
             const answer = httpAnswerText({
                 status,
                 statusText: response.statusMessage,
-                headers: headersOf(response.rawHeaders),
+                headers: headerLinesOf(response.rawHeaders),
                 body,
             });
 
@@ -46,12 +47,13 @@ export function hearRefusal(socket: Refusable): void {
     });
 }
 
-function headersOf(raw: readonly string[]): string[] {
+/** Each header as `name: value`, from the names and values as they came. */
+export function headerLinesOf(raw: readonly string[]): string[] {
     return raw.flatMap((_, at) => (at % 2 === 0 ? [raw.slice(at, at + 2).join(': ')] : []));
 }
 
 /** The start of a body: all of it, or what fits, or what had come when the wait ran out. */
-function startOf(response: IncomingMessage): Promise<string> {
+export function startOfBody(response: Readable): Promise<string> {
     const chunks: Buffer[] = [];
     let held = 0;
 

@@ -24,6 +24,7 @@ import {
 import type { SocketManager } from '../../../../src/main/ws/socket-manager.js';
 import type { SocketOpenRequest } from '@mandor/runner';
 import { registerWsHandlers } from '../../../../src/main/ws/ws.handlers.js';
+import { idleCalls } from './support/idle-calls.js';
 
 let ipc: IpcSpy;
 let dispose: () => void;
@@ -51,7 +52,13 @@ function manager(): SocketManager {
             return Promise.resolve();
         },
         retryNow: () => Promise.resolve(),
+        checkLines: () => undefined,
         startOperation: () => Promise.resolve(undefined),
+        subscribe: () => Promise.resolve(),
+        unsubscribe: () => Promise.resolve(),
+        rememberSubscription: () => undefined,
+        acknowledge: () => Promise.resolve({ confirmed: true }),
+        calls: idleCalls(),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
     };

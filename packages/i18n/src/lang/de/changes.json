@@ -99,6 +99,8 @@
         "globals_other": "Globale Variablen",
         "schema_one": "{{count, number}} Schema",
         "schema_other": "{{count, number}} Schemas",
+        "definition_one": "{{count, number}} gRPC-Definition",
+        "definition_other": "{{count, number}} gRPC-Definitionen",
         "order_one": "Reihenfolge",
         "order_other": "Reihenfolge",
         "file_one": "{{count, number}} Datei",
@@ -120,6 +122,7 @@
         "doc": "Dokument",
         "globals": "Globale Variablen",
         "schema": "Schema",
+        "definition": "gRPC-Definition",
         "order": "Reihenfolge",
         "file": "Datei",
         "thing": "Element"

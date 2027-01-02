@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { GroupTab } from '../../../src/components/group-grid/GroupTab.js';
 import { GroupGridContext } from '../../../src/grid/group-grid-scope.js';
-import { shellStore } from '../../../src/index.js';
+import { dropOriginState, shellStore } from '../../../src/index.js';
 import type { TabKindSpec } from '../../../src/tab/tab-kind-registry.js';
 import { declareTabKindSpec } from '../../../src/testing/tab-kind.js';
 
@@ -108,6 +108,7 @@ describe('the title the tab says of itself', () => {
 
     it('hands the wrapper the word for untitled while the kind has no name to give', () => {
         name = '';
+        act(dropOriginState);
         const api = draw('mandor://demo/payments/connection/tab');
 
         expect(api.setTitle).toHaveBeenCalledWith('Sin título');

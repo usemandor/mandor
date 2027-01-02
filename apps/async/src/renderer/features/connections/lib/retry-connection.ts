@@ -1,11 +1,12 @@
 import { asyncBridge } from '../../../app/async-bridge.js';
-import { connectionsStore } from '../connections-store.js';
 
-/** Cancels the wait of a pending reconnect and opens again now. A refusal lands as an error state. */
+import { reportFailure } from './report-failure.js';
+
+/** Cancels the wait of a pending reconnect and opens again now. A refusal is a line of the timeline. */
 export async function retryConnectionNow(connectionId: string): Promise<void> {
     const result = await asyncBridge.ws.retryNow({ connectionId });
 
     if (!result.ok) {
-        connectionsStore.getState().setConnectionError(connectionId, result.error.code);
+        reportFailure(connectionId, result.error);
     }
 }

@@ -1,0 +1,74 @@
+<!--
+title: Cliente gRPC: unary y streaming del servidor · Mandor
+description: Envía una llamada gRPC desde un .proto o por reflection, lee su estado, metadata y stream, y cópiala como grpcurl.
+-->
+<h1>gRPC</h1>
+<p class="lead">
+    Un request gRPC envía una llamada unary o de streaming del servidor, con las mismas variables,
+    auth, scripts e historial que cualquier request.
+</p>
+
+<h2 id="write">Escribe y envía</h2>
+<ol>
+    <li>
+        Crea un <strong>Request gRPC</strong> con <strong>Agregar</strong> (<strong>+</strong>) en
+        una colección o carpeta.
+    </li>
+    <li>
+        Escribe la dirección del servidor. Sin <code>grpcs://</code> ni <code>https://</code> la
+        llamada va sin TLS.
+    </li>
+    <li>
+        Usa <strong>Elegir método</strong> y escribe el mensaje en JSON;
+        <strong>Ejemplo desde el tipo</strong> escribe el primero.
+    </li>
+    <li>Envíalo.</li>
+</ol>
+<pre><code class="language-bash">grpcurl -plaintext localhost:50051 list</code></pre>
+<pre><code class="language-json">{ "name": "{{user}}" }</code></pre>
+<p>
+    Los headers van en <strong>Metadata</strong>. En <strong>Configuración</strong> están la
+    verificación del certificado, las versiones TLS y suites de cifrado, authority, deadline, espera
+    de conexión, tope de recepción, valores por defecto y keepalive. Los métodos de streaming del
+    cliente y bidireccionales se listan, y se abren en Mandor Realtime.
+</p>
+
+<h2 id="contract">De dónde sale el contrato</h2>
+<p>
+    En el selector de método, <strong>Agregar archivos .proto</strong> o
+    <strong>Agregar una carpeta</strong> guarda sus textos en el workspace como una definición que
+    viaja con él y que varios requests comparten. Reemplazarla conserva la última buena si los
+    archivos nuevos fallan, y un método que ya no está sigue en el request, y el selector lo dice.
+</p>
+<p>
+    Sin definición, <strong>Preguntar al servidor</strong> lee los servicios por reflection en cada
+    envío. Lo que dice reflection no se guarda. Un servidor en HTTP/1.1 sin TLS se ve como
+    inalcanzable.
+</p>
+
+<h2 id="answer">La respuesta</h2>
+<p>
+    El estado es el código y nombre de gRPC, como <code>5 NOT_FOUND</code>, con la metadata y los
+    trailers donde van los headers. Un estado que no envió el servidor, como un deadline o una
+    conexión perdida, lo dice. Un stream del servidor lista sus mensajes según llegan y
+    <strong>Abortar</strong> lo corta. Un <code>int64</code> se lee como texto, con todos sus
+    dígitos.
+</p>
+
+<h2 id="tools">grpcurl, línea de comandos y archivos</h2>
+<p>
+    Pega un comando <code>grpcurl</code> en la dirección, o en el importador, y se abre como request
+    gRPC. <strong>Código</strong> escribe el request como <code>grpcurl</code>, que pregunta los
+    tipos al servidor por reflection. <code>mandor run</code> lo envía como cualquier request.
+</p>
+<p>
+    Los requests gRPC entran y salen por OpenCollection e Insomnia v5, y entran desde Bruno e
+    Insomnia v4. Postman v2.1 y OpenAPI no tienen requests gRPC, y la exportación dice cuáles
+    quedaron fuera.
+</p>
+
+<h2 id="next">Siguiente paso</h2>
+<p>
+    <a href="{{docs}}request/network.html">Certificados, proxy y cookies</a>, cuando el servidor
+    pide algo más que una dirección.
+</p>

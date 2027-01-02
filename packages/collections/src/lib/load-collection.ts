@@ -4,6 +4,7 @@ import { bridge, createLatestWorkspaceRead, standingFolders } from '@mandor/shel
 
 import { collectionStore } from '../collection-store.js';
 import { changeCollectionFolders } from './collection-folders.js';
+import { followMovedNodes } from './follow-moved-nodes.js';
 import { groupPaths } from './group-nodes.js';
 
 /** What a read brings: the collections named, or the whole tree. */
@@ -114,7 +115,10 @@ function show(workspaceId: string, result: Result<CollectionNode[]>): void {
         return;
     }
 
+    const before = store.treeOf === workspaceId ? store.read : [];
+
     store.setNodes(result.value, workspaceId);
+    followMovedNodes(workspaceId, before, result.value);
     forgetGone(workspaceId, result.value);
 }
 

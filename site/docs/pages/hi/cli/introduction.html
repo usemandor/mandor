@@ -40,7 +40,8 @@ mandor tool list_items '{"workspace":"Payments"}'</code></pre>
 <ul>
     <li>
         <strong>send</strong> एक URL या पूरी curl कमांड लेता है; <code>--save</code> उसे कलेक्शन में रखता है
-        और <code>--workspace</code> उसे वेरिएबल देता है।
+        और <code>--workspace</code> उसे वेरिएबल देता है। <code>text/event-stream</code> वाला response
+        आते-आते लिखा जाता है; <kbd>Ctrl</kbd>+<kbd>C</kbd> उसे रोकता है।
     </li>
     <li>
         <strong>curl</strong> वही दिखाता है जो भेजा जाएगा, सीक्रेट को <code>{{name}}</code> के रूप में रखते

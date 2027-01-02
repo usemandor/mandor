@@ -14,7 +14,8 @@ type BreadcrumbsProps = PropsWithChildren<{
     /**
      * The last stretch as a field, when the name it carries is written here: the event a message
      * goes to is read in the trail and typed there. Its text is the last of `parts`, and the
-     * field shows `value` instead: what is being written, until it is kept.
+     * field shows `value` instead: what is being written, until it is kept. With no `parts`, what
+     * is written is filed nowhere yet and the field is the whole trail.
      */
     field?: BreadcrumbsField | undefined;
 }>;
@@ -49,8 +50,9 @@ export type BreadcrumbsField = {
  */
 export function Breadcrumbs({ children, field, label, parts }: BreadcrumbsProps): ReactElement {
     const list = useRef<HTMLOListElement>(null);
+    const trail = parts.length === 0 && field !== undefined ? [field.value] : parts;
     const folded = useTrailFolds(list, parts.join('/'));
-    const last = parts.length - 1;
+    const last = trail.length - 1;
 
     return (
         <section
@@ -63,7 +65,7 @@ export function Breadcrumbs({ children, field, label, parts }: BreadcrumbsProps)
                 className="m-0 flex min-w-0 flex-1 list-none items-center gap-gap-tight p-0 whitespace-nowrap"
                 ref={list}
             >
-                {trailShown(parts, folded).map((stretch) => (
+                {trailShown(trail, folded).map((stretch) => (
                     // The same name can stand at two levels: the place in the trail is the key.
                     <li className="flex min-w-0 items-center gap-gap-tight" key={stretch.at}>
                         <BreadcrumbsSeparator visible={stretch.at > 0} />

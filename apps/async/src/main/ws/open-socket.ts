@@ -4,7 +4,6 @@ import {
     wsOpenRequestSchema,
     type Empty,
     type Result,
-    type WsOpenRequest,
     type WsStatePush,
 } from '@mandor/ipc';
 
@@ -15,13 +14,10 @@ import {
     type ChainResult,
     type ConnectionGuard,
     type ConnectionScriptDeps,
-    type EnvironmentPlace,
     type EventNote,
     type NetworkFor,
-    noteOfChain,
     type OpenedSocket,
     type ReadSecretValue,
-    resolveWsOpen,
     scriptsBeforeConnect,
     type SecretsOff,
 } from '@mandor/runner';
@@ -29,14 +25,19 @@ import { URL_UNREADABLE } from '@mandor/schema';
 
 import { beginOpening, cancelledOpen, endOpening, isLatestOpening } from './opening-slot.js';
 import { portSocket } from './port-socket.js';
+import { renewSocket } from './renew-socket.js';
+import { beforeConnectNote, resolveSocket, type SocketInput } from './resolve-socket.js';
 import { socketAttempt } from './socket-attempt.js';
 import { socketRequestOf } from './socket-request.js';
+import { sockJsRefusal } from './sockjs-refusal.js';
 import type { SocketManager } from './socket-manager.js';
+import type { SubscriptionNames } from './subscription-names.js';
 
 /** What one open needs: the port that carries it and the answers main alone knows. */
 type OpenDeps = {
     manager: SocketManager;
     opened: Map<string, OpenedSocket>;
+    names: SubscriptionNames;
     /** The `onBeforeConnect` running per connection, so a close or another open can stop it. */
     opening: Map<string, AbortController>;
     assertUrl: AssertSocketUrl;
@@ -86,15 +87,6 @@ type OpenRun = {
     withheld: string[];
 };
 
-/** The note of the `onBeforeConnect` of this open, with how its handshake went out. */
-function beforeConnectNote(connectionId: string, run: OpenRun, said: ChainResult): EventNote {
-    return {
-        ...noteOfChain(connectionId, 'onBeforeConnect', said),
-        withheld: run.withheld,
-        ...(run.secretsOff === null ? {} : { secretsOff: run.secretsOff }),
-    };
-}
-
 function say(deps: OpenDeps, connectionId: string, state: WsStatePush['state']): void {
     deps.pushState?.({ connectionId, state });
 }
@@ -131,7 +123,7 @@ async function runBeforeConnect(
     deps: OpenDeps,
     scripts: ConnectionScriptDeps,
     run: OpenRun,
-    input: WsOpenRequest & { place: EnvironmentPlace },
+    input: SocketInput,
 ): Promise<BeforeConnect> {
     run.connecting = true;
     say(deps, input.connectionId, 'connecting');
@@ -147,18 +139,14 @@ async function runBeforeConnect(
     return before;
 }
 
-type Guarded = { guard: ConnectionGuard | undefined; ran: boolean };
+type Guarded = { guard: ConnectionGuard | undefined };
 
 /** The guard of the open, once its scripts let it go; nothing when no script machinery exists. */
-async function guardOf(
-    deps: OpenDeps,
-    run: OpenRun,
-    input: WsOpenRequest & { place: EnvironmentPlace },
-): Promise<Result<Guarded>> {
+async function guardOf(deps: OpenDeps, run: OpenRun, input: SocketInput): Promise<Result<Guarded>> {
     const scripts = deps.scripts;
 
     if (scripts === undefined) {
-        return success({ guard: undefined, ran: false });
+        return success({ guard: undefined });
     }
 
     // Nothing to run: the guard of what scripts set before, with no state of its own.
@@ -167,9 +155,7 @@ async function guardOf(
             ? await scriptsBeforeConnect(scripts, input.place, input, run.controller.signal)
             : await runBeforeConnect(deps, scripts, run, input);
 
-    return before.result.ok
-        ? success({ guard: before.result.value, ran: before.ran })
-        : before.result;
+    return before.result.ok ? success({ guard: before.result.value }) : before.result;
 }
 
 /**
@@ -195,7 +181,8 @@ export async function openSocket(deps: OpenDeps, raw: unknown): Promise<Result<E
         secretsOff: null,
         withheld: [],
     };
-    const attempt = await socketAttempt('ws-open-failed', async () => {
+
+    async function open(): Promise<void> {
         try {
             const guarded = await guardOf(deps, run, input);
 
@@ -211,11 +198,13 @@ export async function openSocket(deps: OpenDeps, raw: unknown): Promise<Result<E
             // opening until here: a way out that skips `dial` would leave a controller nobody ends.
             leaveOpening(deps, run, input.connectionId);
         }
-    });
-    const result = run.refusal ?? attempt;
+    }
+
+    const attempt = await socketAttempt('ws-open-failed', open, input.transport);
+    const result = sockJsRefusal(input, run.refusal ?? attempt);
 
     if (run.said !== undefined) {
-        deps.onScriptNote?.(beforeConnectNote(input.connectionId, run, run.said));
+        deps.onScriptNote?.(beforeConnectNote(input.connectionId, run.said, run));
     }
 
     if (!result.ok && run.connecting && run.latest === true && !run.ported) {
@@ -229,25 +218,18 @@ export async function openSocket(deps: OpenDeps, raw: unknown): Promise<Result<E
 async function dial(
     deps: OpenDeps,
     run: OpenRun,
-    input: WsOpenRequest & { place: EnvironmentPlace },
-    { guard, ran }: Guarded,
+    input: SocketInput,
+    { guard }: Guarded,
 ): Promise<void> {
-    const { assertUrl, networkFor } = deps;
-    const { place, ...open } = input;
-
     // A close that came while the scripts ran, or the guard was read, stops the open here.
     if (stopped(run)) {
         return;
     }
 
-    const gate = { assertUrl, networkFor, oauth: systemOAuthAccess };
-    const resolved = await resolveWsOpen(place, open, gate, guard);
-
-    if (stopped(run)) {
-        return;
-    }
-
-    const network = await deps.networkFor(resolved.request.url);
+    const { entry, request, network, withheld } = await resolveSocket(deps, input, {
+        guard,
+        oauth: systemOAuthAccess,
+    });
 
     // The last wait: after it nothing awaits before the port has the socket, so a close or a
     // newer open that came during any wait above is seen here and nowhere later.
@@ -256,24 +238,14 @@ async function dial(
     }
 
     leaveOpening(deps, run, input.connectionId);
-    run.secretsOff = resolved.secretsOff;
-    run.withheld = resolved.withheld;
+    run.secretsOff = entry.secretsOff;
+    run.withheld = withheld;
+
+    const renew = renewSocket(deps, input, entry);
 
     await portSocket(
         deps,
-        {
-            entry: {
-                environmentId: resolved.environmentId,
-                transport: input.transport,
-                workspaceId: input.workspaceId,
-                scripts: input.scripts,
-                secretsOff: resolved.secretsOff,
-                place,
-            },
-            request: resolved.request,
-            network,
-            ran,
-        },
+        { entry, request: { ...request, renew }, network, written: input.subscriptions },
         run,
     );
 }

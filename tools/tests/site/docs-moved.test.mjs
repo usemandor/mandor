@@ -11,8 +11,8 @@ import {
 import { buildSite, SITE_URL } from '../../site/build-site.mjs';
 import { DOCS_MOVED, DOCS_URL, MOVED, MOVED_IN } from '../../site/moved.mjs';
 
-import { addressesOf, CODES, exists } from './support/built-site.mjs';
-import { buildDocsInTemp, documentOf, writtenPagesOf } from './support/docs-site.mjs';
+import { addressesOf, CODES, documentOf, exists } from './support/built-site.mjs';
+import { buildDocsInTemp, writtenPagesOf } from './support/docs-site.mjs';
 import { pageIn } from './support/search-site.mjs';
 
 const LATEST = PUBLISHED_CONTRACT_REVISIONS.at(-1);

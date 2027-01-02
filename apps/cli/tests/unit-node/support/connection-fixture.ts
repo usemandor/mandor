@@ -2,9 +2,12 @@ import {
     type Connection,
     connectionSchema,
     createEnvironment,
+    GRPC_MESSAGE_ITEM_KIND,
     MESSAGE_ITEM_KIND,
+    MQTT_MESSAGE_ITEM_KIND,
     OPERATION_ITEM_KIND,
     SOCKETIO_MESSAGE_ITEM_KIND,
+    STOMP_MESSAGE_ITEM_KIND,
     type Variable,
 } from '@mandor/schema';
 import {
@@ -27,6 +30,9 @@ const REALTIME = 'chat';
 const KINDS = {
     message: MESSAGE_ITEM_KIND,
     socketio: SOCKETIO_MESSAGE_ITEM_KIND,
+    mqtt: MQTT_MESSAGE_ITEM_KIND,
+    stomp: STOMP_MESSAGE_ITEM_KIND,
+    grpc: GRPC_MESSAGE_ITEM_KIND,
     operation: OPERATION_ITEM_KIND,
 } as const;
 
@@ -62,8 +68,24 @@ export const REPORT = z.object({
             id: z.string().optional(),
             replyTo: z.string().optional(),
             timedOut: z.boolean().optional(),
+            lost: z.boolean().optional(),
+            unsent: z.boolean().optional(),
+            grpc: z
+                .object({
+                    frame: z.string(),
+                    callId: z.string(),
+                    method: z.string(),
+                    status: z
+                        .object({ code: z.number(), name: z.string(), source: z.string() })
+                        .optional(),
+                })
+                .optional(),
             message: z.string().optional(),
             operationId: z.string().optional(),
+            qos: z.number().optional(),
+            subscription: z.string().optional(),
+            subscribedTo: z.string().optional(),
+            refused: z.boolean().optional(),
             contract: z
                 .object({
                     message: z.string().optional(),

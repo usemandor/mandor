@@ -103,7 +103,8 @@
                 "text": "संदेश का टेक्स्ट।",
                 "direction": "संदेश आया था या गया।",
                 "binary": "संदेश बाइनरी है या नहीं।",
-                "event": "संदेश के Socket.IO इवेंट का नाम।",
+                "event": "Socket.IO और Server-Sent Events में message के event का नाम।",
+                "eventId": "सर्वर ने server-sent event को जो id दिया।",
                 "json": "संदेश का टेक्स्ट, JSON के रूप में पढ़ा हुआ।"
             },
             "socket": {

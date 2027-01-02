@@ -6,6 +6,11 @@ const TOKEN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/u;
 /** A character a header value cannot carry: a control, or one past the Latin alphabet. */
 const UNFIT = /[^\t\u0020-\u007e\u0080-\u00ff]/u;
 
+/** Whether every character of the value can travel in a header. */
+export function fitsHeaderValue(value: string): boolean {
+    return !UNFIT.test(value);
+}
+
 /**
  * Refuses what the libraries would refuse, naming it: theirs is a message with no subprotocol
  * in it. A header is named with the character that does not fit, never with its value.

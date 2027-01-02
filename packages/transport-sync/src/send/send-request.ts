@@ -3,6 +3,7 @@ import type { Dispatcher } from 'undici';
 
 import { heldSpill } from '../body/held-spill.js';
 import { BodyReader } from '../body/read-body.js';
+import { bodyWatchOf } from '../live/body-watch.js';
 import { dispatcherOf } from '../proxy/dispatcher-of.js';
 import { followRedirects } from '../redirect/follow-redirects.js';
 import type { ConnectionPhases } from '../timing/connection-phases.js';
@@ -11,7 +12,7 @@ import type { SyncResponse } from '../response/sync-response.js';
 import { assertHttpUrl } from '../url/assert-http-url.js';
 import { watchAborts } from './abort-watch.js';
 import { errorReasonOf } from './error-reason-of.js';
-import { dispatchOptionsOf, encodingsOf } from './hop-response.js';
+import { dispatchOptionsOf, encodingsOf, headOf } from './hop-response.js';
 import { RawResponseHandler } from './response-handler.js';
 import { proxyFailureOf } from './proxy-failure-of.js';
 import { sendDroppingRefused } from './send-dropping-refused.js';
@@ -98,6 +99,11 @@ function sendOnce(
                     request.spill,
                     request.maxResponseBytes,
                 );
+                reader.watcher = bodyWatchOf(request.live, () => headOf(handler, phases, request));
+
+                if (reader.watcher !== undefined && request.live?.timed !== true) {
+                    watch.unclock();
+                }
 
                 return started;
             },

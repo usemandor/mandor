@@ -1,3 +1,6 @@
+import { shortNameOf } from '@mandor/grpc-editor';
+import { operationIdOf, type ActivityRecord } from '@mandor/ipc';
+
 import type { ActivityEntry } from '../activity-entry.js';
 import { frameOf } from './frame-of.js';
 
@@ -6,7 +9,18 @@ export type TimelineOperation = {
     /** None for an operation nobody named. */
     name: string | null;
     operationId: string;
+    /** What speaks it, for its mark. */
+    transport: 'graphql' | 'grpc';
 };
+
+/** The name a frame gives its operation: the item it was written in, or the method of its call. */
+function namedBy(frame: ActivityRecord): string | null {
+    if (frame.origin !== undefined) {
+        return frame.origin;
+    }
+
+    return frame.grpc === undefined ? null : shortNameOf(frame.grpc.method, frame.grpc.method);
+}
 
 /**
  * The operations the timeline speaks of, each once, in the order its first frame arrived. The name
@@ -18,16 +32,19 @@ export function operationsIn(entries: readonly ActivityEntry[]): TimelineOperati
 
     for (const entry of entries) {
         const frame = frameOf(entry);
-        const operationId = frame?.graphql?.operationId;
+        const operationId = frame === undefined ? undefined : operationIdOf(frame);
 
         if (frame === undefined || operationId === undefined) {
             continue;
         }
 
         const held = found.get(operationId);
+        const name = namedBy(frame);
 
-        if (held === undefined || (held.name === null && frame.origin !== undefined)) {
-            found.set(operationId, { name: frame.origin ?? null, operationId });
+        if (held === undefined || (held.name === null && name !== null)) {
+            const transport = frame.grpc === undefined ? 'graphql' : 'grpc';
+
+            found.set(operationId, { name, operationId, transport });
         }
     }
 

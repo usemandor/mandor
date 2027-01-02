@@ -3,15 +3,21 @@ import {
     type CollectionItemFields,
     ownEventOf,
     parseCollectionItem,
+    parseGrpcMessageItem,
     parseMessageItem,
+    parseMqttMessageItem,
     parseSocketIoMessageItem,
+    parseStompMessageItem,
 } from '@mandor/schema';
 
 import { composedKindNamed, type MessageKind } from '../composer/composed-kind.js';
 import {
     type ComposerEvent,
     composerEventsStore,
+    grpcComposerStore,
+    mqttComposerStore,
     socketIoComposerStore,
+    stompComposerStore,
 } from './composer-events-store.js';
 
 /** What a file puts in a composer, the name and the address of the file apart. */
@@ -60,6 +66,67 @@ function socketIoAddress(event: ComposerEvent, name: string): Record<string, unk
     };
 }
 
+function readMqttMessage(item: CollectionItem): Held {
+    const message = parseMqttMessageItem(item);
+    const { qos, retain, properties } = message;
+
+    return {
+        binaryEncoding: message.binaryEncoding,
+        event: message.topic ?? '',
+        payload: message.payload,
+        payloadType: message.payloadType,
+        publish: { qos, retain, properties },
+        schema: message.schema ?? '',
+    };
+}
+
+/** What says nothing is left out of the file, as the message itself writes it. */
+function mqttAddress({ event, publish }: ComposerEvent): Record<string, unknown> {
+    return {
+        properties: publish?.properties,
+        qos: publish?.qos === 0 ? undefined : publish?.qos,
+        retain: publish?.retain === true ? true : undefined,
+        topic: event.trim() === '' ? undefined : event,
+    };
+}
+
+function readStompMessage(item: CollectionItem): Held {
+    const message = parseStompMessageItem(item);
+    const { receipt, headers } = message;
+
+    return {
+        binaryEncoding: message.binaryEncoding,
+        event: message.destination ?? '',
+        payload: message.payload,
+        payloadType: message.payloadType,
+        publish: { receipt, headers },
+        schema: message.schema ?? '',
+    };
+}
+
+/** A receipt is asked unless the file says no, so only the no is written. */
+function stompAddress({ event, publish }: ComposerEvent): Record<string, unknown> {
+    const headers = publish?.headers ?? [];
+
+    return {
+        destination: event.trim() === '' ? undefined : event,
+        headers: headers.length === 0 ? undefined : headers,
+        receipt: publish?.receipt === false ? false : undefined,
+    };
+}
+
+function readGrpcMessage(item: CollectionItem): Held {
+    const message = parseGrpcMessageItem(item);
+
+    return {
+        binaryEncoding: message.binaryEncoding,
+        event: message.method ?? '',
+        payload: message.payload,
+        payloadType: message.payloadType,
+        schema: message.schema ?? '',
+    };
+}
+
 /** A WebSocket message composes no address: its channel is left as the file has it. */
 export const EVENT_KINDS: Readonly<Record<MessageKind, EventKind>> = {
     message: {
@@ -71,6 +138,21 @@ export const EVENT_KINDS: Readonly<Record<MessageKind, EventKind>> = {
         address: socketIoAddress,
         read: readSocketIoMessage,
         store: socketIoComposerStore,
+    },
+    mqtt: {
+        address: mqttAddress,
+        read: readMqttMessage,
+        store: mqttComposerStore,
+    },
+    stomp: {
+        address: stompAddress,
+        read: readStompMessage,
+        store: stompComposerStore,
+    },
+    'grpc-message': {
+        address: ({ event }) => ({ method: event.trim() === '' ? undefined : event }),
+        read: readGrpcMessage,
+        store: grpcComposerStore,
     },
 };
 

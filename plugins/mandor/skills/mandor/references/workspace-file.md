@@ -14,8 +14,8 @@ that exists: MCP tools, or import the API document.
 1. Start from the file below of the right app.
 2. Unsure of a field: look it up, never guess. `mandor schema` prints the JSON Schema. A complete file
    of each app, every kind and field:
-   [Request](https://usemandor.com/schemas/workspace/1.4.0/examples/request.mandor.yaml),
-   [Realtime](https://usemandor.com/schemas/workspace/1.4.0/examples/realtime.mandor.yaml).
+   [Request](https://usemandor.com/schemas/workspace/1.5.0/examples/request.mandor.yaml),
+   [Realtime](https://usemandor.com/schemas/workspace/1.5.0/examples/realtime.mandor.yaml).
 3. `mandor validate shop.mandor.yaml --strict --json`. Reads that one file; no network. Fix each
    problem at its `line` and `column`. Run again.
 4. Done when exit is 0, `valid` is true and `problems` is empty. Only then import it or hand it
@@ -186,7 +186,7 @@ collections:
   exported this same format with a `2`: change it to `1`. Newer than 1 from any other app: do not
   touch it, the CLI and the app need an update.
 - `app` decides the item kinds: `sync` takes `request` and `graphql`; `async` takes `message`
-  (WebSocket), `socketio` (Socket.IO) and `operation` (GraphQL). One kind of the other app: whole file refused. `connections` only in `async`.
+  (WebSocket), `socketio` (Socket.IO), `mqtt` (MQTT), `stomp` (STOMP), `grpc-message` (gRPC) and `operation` (GraphQL). One kind of the other app: whole file refused. `connections` only in `async`.
 - Item: `kind`, `name`, `tags`, `body`. Every field an MCP tool takes goes inside `body`. So the HTTP
   body of a request is `body.body`, with a `type`: `none`; `json`, `text`, `xml` with `content`;
   `urlencoded`, `form` with `fields`; `binary` with no `file`. A `form` field with `kind: file` has
@@ -207,9 +207,16 @@ collections:
 - Ids of `environments`, `connections`, `graphqlSchemas`: lowercase letters, digits, `-`; each is
   unique in its list, or the file is refused.
 - Connection needs `id`, `name`, `url`, `headers`, `environmentId` (an id of `environments`, or
-  `null` to follow the environment of the app window; in the CLI, the workspace default). `transport` absent is `websocket`. Its group (`websocket`, `socketio`, `graphql`) and each
-  key in it are optional. `websocket` and `graphql` dial `ws:` or `wss:`; `socketio` dials `http:` or
-  `https:`.
+  `null` to follow the environment of the app window; in the CLI, the workspace default). `transport` absent is `websocket`. Its group (`websocket`, `socketio`, `graphql`, `sse`, `mqtt`, `stomp`, `grpc`)
+  and each key in it are optional. `websocket` and `graphql` dial `ws:` or `wss:`; `socketio` and
+  `sse` dial `http:` or `https:`; `mqtt` dials `mqtt:`, `mqtts:`, `ws:` or `wss:`; `stomp`
+  dials `stomp:`, `stomps:`, `ws:` or `wss:`; `grpc` dials `grpc:` or `grpcs:`.
+- An `mqtt` item says its `topic`, and may say `qos`, `retain` and `properties`. An `mqtt` connection
+  may list `subscriptions`: `{ destination, enabled, color?, mqtt? }`.
+- A `stomp` item says its `destination`, and may say `receipt` and `headers`. A `stomp` connection
+  may list `subscriptions`: `{ destination, enabled, color?, stomp? }`, `stomp` being
+  `{ ack?, headers? }`.
+- A `grpc-message` item says its `method`, `package.Service/Method`.
 - Also carried, all optional: `settings` of a request; `retry`, `keepalive`,
   `handshake` and `scripts` of a connection; `auth`, `headers`, `variables` and `scripts` of a
   collection or folder; `auth` and `variables` of `workspace`. Keys: in the schema.

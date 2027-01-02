@@ -1,6 +1,7 @@
 import { runOperationName } from '@mandor/graphql';
 import {
     GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
     type HistoryGraphql,
     REQUEST_ITEM_KIND,
     type SendableItem,
@@ -18,6 +19,7 @@ const GRAPHQL_OF_KIND: {
 
         return operationName === undefined ? {} : { operationName };
     },
+    [GRPC_REQUEST_ITEM_KIND]: () => undefined,
 };
 
 function graphqlOfKind<K extends SendableKind>(item: SendableOf<K>): HistoryGraphql | undefined {

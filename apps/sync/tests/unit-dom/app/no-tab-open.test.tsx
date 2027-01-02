@@ -15,6 +15,7 @@ describe('a group of Mandor Request with no tab in it', () => {
         expect(screen.getAllByRole('button').map((action) => action.textContent)).toEqual([
             'HTTP request',
             'GraphQL request',
+            'gRPC request',
             'Import a document',
             'Search workspaceCtrlShiftF',
             'Search commandsCtrlShiftP',

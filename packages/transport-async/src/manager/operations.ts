@@ -174,22 +174,37 @@ export function answerOperation(connection: LiveConnection, event: GraphqlEvent)
 }
 
 /**
- * What a socket that dropped leaves behind: the operations that do not resume are given up, each
- * with a local frame on the timeline. Nobody knows if the server ran them, and asking again would
- * run them twice, so the window is told so: `lost` when the server had said nothing yet, and
- * `interrupted` when it had answered and the end never came. The silent ones are not here: their
- * caller already heard the loss.
+ * An operation given up, with a local frame on the timeline: `lost` when the server had said
+ * nothing of it yet, and `interrupted` when it had answered and the end never came.
+ */
+function giveUp(connection: LiveConnection, id: string, operation: LiveOperation): void {
+    const kind = operation.heard === true ? 'interrupted' : 'lost';
+
+    leaveBook(connection.operations, id);
+    recordFrame(connection, '', { kind, operationId: id }, operation.origin);
+}
+
+/**
+ * What a socket that dropped leaves behind: the operations that do not resume are given up.
+ * Nobody knows if the server ran them, and asking again would run them twice, so the window is
+ * told so. The silent ones are not here: their caller already heard the loss.
  */
 export function loseOperations(connection: LiveConnection): void {
     for (const [id, operation] of connection.operations) {
         if (operation.answer === undefined && !operation.resume) {
-            leaveBook(connection.operations, id);
-            recordFrame(
-                connection,
-                '',
-                { kind: operation.heard === true ? 'interrupted' : 'lost', operationId: id },
-                operation.origin,
-            );
+            giveUp(connection, id, operation);
+        }
+    }
+}
+
+/**
+ * What a connection that will not ask again gives up: no socket follows for what was to resume.
+ * The window keeps those listed as alive until each has its frame.
+ */
+export function giveUpOperations(connection: LiveConnection): void {
+    for (const [id, operation] of connection.operations) {
+        if (operation.answer === undefined) {
+            giveUp(connection, id, operation);
         }
     }
 }

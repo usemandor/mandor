@@ -108,6 +108,7 @@
     --color-text-method-options: var(--text-method-options);
     --color-text-method-query: var(--text-method-query);
     --color-text-method-graphql: var(--text-method-graphql);
+    --color-transport-grpc: var(--transport-grpc);
     --color-text-on-solid-accent: var(--text-on-solid-accent);
     --color-text-on-solid-status: var(--text-on-solid-status);
     --color-text-on-window-close: var(--text-on-window-close);

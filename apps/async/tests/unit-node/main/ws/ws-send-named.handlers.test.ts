@@ -16,6 +16,7 @@ import {
 } from '@mandor/host/testing';
 import type { SocketManager } from '../../../../src/main/ws/socket-manager.js';
 import { registerWsHandlers } from '../../../../src/main/ws/ws.handlers.js';
+import { idleCalls } from './support/idle-calls.js';
 
 let ipc: IpcSpy;
 let window: WindowSpy;
@@ -52,7 +53,13 @@ beforeEach(async () => {
             disposeAll: () => undefined,
             open: () => Promise.resolve(),
             retryNow: () => Promise.resolve(),
+            checkLines: () => undefined,
             startOperation: () => Promise.resolve(undefined),
+            subscribe: () => Promise.resolve(),
+            unsubscribe: () => Promise.resolve(),
+            rememberSubscription: () => undefined,
+            acknowledge: () => Promise.resolve({ confirmed: true }),
+            calls: idleCalls(),
             stopOperation: () => Promise.resolve(),
             send: (_request) => {
                 sent.push(_request);

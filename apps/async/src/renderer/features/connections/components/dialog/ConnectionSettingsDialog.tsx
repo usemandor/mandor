@@ -1,8 +1,7 @@
 import { envStore } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
-import type { IconName } from '@mandor/icons';
 import type { WsState } from '@mandor/ipc';
-import type { Connection, ConnectionTransport, Environment, Variable } from '@mandor/schema';
+import type { Connection, Environment, Variable } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 import { Dialog, DialogBody, DialogNav, DialogNavItem, DialogNavList } from '@mandor/ui';
 import { useState, type ComponentType } from 'react';
@@ -13,10 +12,13 @@ import {
     scheduleConnectionWrite,
     type ConnectionWrite,
 } from '../../lib/pending-connection-write.js';
+import { settingsSectionsOf, type SettingsSection } from '../../lib/settings-sections.js';
 import { selectConnectionStateFor } from '../../selectors.js';
 import { useConnectionEnvironmentId } from '../../hooks/useConnectionEnvironmentId.js';
 import type { WorkspaceScope } from '../../lib/workspace-scope.js';
 import { ConnectionAuthSection } from './ConnectionAuthSection.js';
+import { MqttPropertiesSection } from './MqttPropertiesSection.js';
+import { MqttWillSection } from './MqttWillSection.js';
 import { SettingsAuthSection } from './SettingsAuthSection.js';
 import { SettingsConnectionSection } from './SettingsConnectionSection.js';
 import { SettingsHeadersSection } from './SettingsHeadersSection.js';
@@ -24,30 +26,9 @@ import { SettingsKeepaliveSection } from './SettingsKeepaliveSection.js';
 import { SettingsParamsSection } from './SettingsParamsSection.js';
 import { SettingsRetrySection } from './SettingsRetrySection.js';
 import { SettingsScriptsSection } from './SettingsScriptsSection.js';
-
-type SettingsSection =
-    | 'auth'
-    | 'connection'
-    | 'connectionAuth'
-    | 'headers'
-    | 'keepalive'
-    | 'params'
-    | 'retry'
-    | 'scripts';
-
-type SettingsSectionSpec = {
-    icon: IconName;
-    id: SettingsSection;
-    labelKey:
-        | 'sectionAuth'
-        | 'sectionConnection'
-        | 'sectionConnectionAuth'
-        | 'sectionHeaders'
-        | 'sectionKeepalive'
-        | 'sectionParams'
-        | 'sectionRetry'
-        | 'sectionScripts';
-};
+import { SettingsSubscriptionsSection } from './SettingsSubscriptionsSection.js';
+import { StompHeadersSection } from './StompHeadersSection.js';
+import { TransportNote } from './TransportNote.js';
 
 /** What every form of the dialog is handed; each one takes the part of it that it edits. */
 type SettingsFormProps = {
@@ -61,71 +42,34 @@ type SettingsFormProps = {
 /** The form each section opens. A new section is one more entry here, and no new branch. */
 const FORMS: Record<SettingsSection, ComponentType<SettingsFormProps>> = {
     auth: SettingsAuthSection,
+    connectHeaders: StompHeadersSection,
     connection: SettingsConnectionSection,
     connectionAuth: ConnectionAuthSection,
     headers: SettingsHeadersSection,
     keepalive: SettingsKeepaliveSection,
+    lastWill: MqttWillSection,
     params: SettingsParamsSection,
     retry: SettingsRetrySection,
     scripts: SettingsScriptsSection,
-};
-
-/** The sections every transport answers by, in the order they are read. */
-const SHARED_SECTIONS: readonly SettingsSectionSpec[] = [
-    { icon: 'params', id: 'params', labelKey: 'sectionParams' },
-    { icon: 'headers', id: 'headers', labelKey: 'sectionHeaders' },
-    { icon: 'refresh', id: 'retry', labelKey: 'sectionRetry' },
-    { icon: 'keepalive', id: 'keepalive', labelKey: 'sectionKeepalive' },
-    { icon: 'code', id: 'scripts', labelKey: 'sectionScripts' },
-];
-
-/**
- * A Socket.IO connection answers by every shared section but the heartbeat: the protocol
- * negotiates its own ping with the server, so a beat set here would never be sent. What a
- * connection stored stays in its file, and comes back if the connection speaks another transport.
- */
-const SOCKETIO_SECTIONS: readonly SettingsSectionSpec[] = SHARED_SECTIONS.filter(
-    (section) => section.id !== 'keepalive',
-);
-
-/** The auth of the handshake, both transports dial through one: scheme and inheritance. */
-const CONNECTION_AUTH: SettingsSectionSpec = {
-    icon: 'key',
-    id: 'connectionAuth',
-    labelKey: 'sectionConnectionAuth',
-};
-
-/** A GraphQL socket is dialed like a WebSocket one: it asks for the same sections. */
-const WEBSOCKET_SECTIONS: readonly SettingsSectionSpec[] = [
-    { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
-    CONNECTION_AUTH,
-    ...SHARED_SECTIONS,
-];
-
-/** The sections of the settings dialog, keyed by the transport that asks for them. */
-const SECTIONS: Record<ConnectionTransport, readonly SettingsSectionSpec[]> = {
-    graphql: WEBSOCKET_SECTIONS,
-    socketio: [
-        { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
-        { icon: 'key', id: 'auth', labelKey: 'sectionAuth' },
-        CONNECTION_AUTH,
-        ...SOCKETIO_SECTIONS,
-    ],
-    websocket: WEBSOCKET_SECTIONS,
+    subscriptions: SettingsSubscriptionsSection,
+    userProperties: MqttPropertiesSection,
 };
 
 /** The states of a socket a change made now does not reach: it dialed with what it had. */
 const DIALED: ReadonlySet<WsState> = new Set<WsState>(['connecting', 'open', 'reconnecting']);
 
+type AppliesOnNextConnectProps = { connectionId: string; section: SettingsSection };
+
 /**
  * Tells, over the form, that what is changed here waits for the next connect. Nothing is blocked:
  * every field still edits, the connection just keeps the socket it has until it dials again.
+ * The subscriptions are the exception: the broker is asked for them as they change.
  */
-function AppliesOnNextConnect({ connectionId }: { connectionId: string }) {
+function AppliesOnNextConnect({ connectionId, section }: AppliesOnNextConnectProps) {
     const messages = useMessages('connections');
     const state = useStore(connectionsStore, selectConnectionStateFor(connectionId));
 
-    if (!DIALED.has(state)) {
+    if (!DIALED.has(state) || section === 'subscriptions') {
         return null;
     }
 
@@ -163,7 +107,7 @@ export function ConnectionSettingsDialog({
 }: ConnectionSettingsDialogProps) {
     const messages = useMessages('connections');
     const environments = useStore(envStore, (state) => state.environments);
-    const sections = SECTIONS[connection.transport];
+    const sections = settingsSectionsOf(connection);
     const [chosen, setSection] = useState<SettingsSection>(initialSection);
     // The transport moved under the reader's feet: a section it does not carry reads as the first.
     const section = sections.some((entry) => entry.id === chosen) ? chosen : 'connection';
@@ -205,7 +149,8 @@ export function ConnectionSettingsDialog({
                 </DialogNavList>
             </DialogNav>
             <DialogBody>
-                <AppliesOnNextConnect connectionId={connection.id} />
+                <AppliesOnNextConnect connectionId={connection.id} section={section} />
+                <TransportNote section={section} transport={connection.transport} />
                 <Form
                     connection={connection}
                     environment={environment}

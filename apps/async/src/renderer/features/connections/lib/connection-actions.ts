@@ -1,16 +1,42 @@
-import { eventOfMessage, type Connection, type MessagePayloadType } from '@mandor/schema';
+import {
+    eventOfMessage,
+    type Connection,
+    type ConnectionTransport,
+    type MessagePayloadType,
+} from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 import type { ToastRequest } from '@mandor/ui';
 import type { TFunction } from 'i18next';
 
 import type { FaultActions } from '../../../activity/fault-actions.js';
 import type { ComposerEvent } from '../../../events/composer-events-store.js';
+import { submitCall } from '../../../grpc-call/submit-call.js';
 import { itemPathOfResource } from '../../../events/item-path-of-resource.js';
 import { openSocket } from './open-socket.js';
 import { sendComposerMessage } from './send-composer-message.js';
 import { reconnectConnection } from './reconnect-connection.js';
 import { requestConnectionToggle } from './toggle-connection.js';
 import type { WorkspaceScope } from './workspace-scope.js';
+
+type Addressee = { name: string; event: string | undefined };
+
+/** A broker address is only what was written: the name of a message never stands for one. */
+function written({ event }: Addressee): string {
+    return event ?? '';
+}
+
+/** What the send is addressed to, where it is not the event of a named message. */
+const ADDRESSES: Partial<Record<ConnectionTransport, (said: Addressee) => string>> = {
+    mqtt: written,
+    stomp: written,
+};
+
+/** The transports that send what they compose their own way, not as a frame of the socket. */
+const OWN_SENDS: Partial<
+    Record<ConnectionTransport, (connectionId: string, workspaceId: string) => void>
+> = {
+    grpc: submitCall,
+};
 
 type ConnectionActionsInput = {
     /** The event the composer holds, whose ack the send carries; free text asks for none. */
@@ -68,22 +94,17 @@ export function connectionActions(input: ConnectionActionsInput): {
     }
 
     function onSend(data: string): void {
-        sendComposerMessage({
-            connection: input.connection,
-            connectionId: input.connectionId,
-            data,
-            eventName: input.composerEvent === undefined ? '' : input.eventName,
-            itemPath: itemPathOfResource(input.composerEvent?.eventResource ?? ''),
-            event: eventOfMessage({
-                name: input.eventName,
-                event: input.composerEvent?.event,
-            }),
-            expectAck: input.composerEvent?.expectAck,
-            payloadType: input.payloadType,
-            binaryEncoding: input.composerEvent?.binaryEncoding,
-            schema: schemaToCheck(input),
-            scope: input.scope,
-        });
+        const own = OWN_SENDS[input.connection.transport];
+
+        if (own === undefined) {
+            sendAsFrame(input, data);
+
+            return;
+        }
+
+        if (input.scope !== null) {
+            own(input.connectionId, input.scope.workspaceId);
+        }
     }
 
     return {
@@ -95,6 +116,26 @@ export function connectionActions(input: ConnectionActionsInput): {
         onSend,
         onToggle,
     };
+}
+
+/** Sends the text of the composer as one frame, addressed the way its transport addresses it. */
+function sendAsFrame(input: ConnectionActionsInput, data: string): void {
+    const addressed = ADDRESSES[input.connection.transport] ?? eventOfMessage;
+
+    sendComposerMessage({
+        connection: input.connection,
+        connectionId: input.connectionId,
+        data,
+        eventName: input.composerEvent === undefined ? '' : input.eventName,
+        itemPath: itemPathOfResource(input.composerEvent?.eventResource ?? ''),
+        event: addressed({ name: input.eventName, event: input.composerEvent?.event }),
+        publish: input.composerEvent?.publish,
+        expectAck: input.composerEvent?.expectAck,
+        payloadType: input.payloadType,
+        binaryEncoding: input.composerEvent?.binaryEncoding,
+        schema: schemaToCheck(input),
+        scope: input.scope,
+    });
 }
 
 /** A schema judges a JSON payload alone, and a blank one judges nothing. */

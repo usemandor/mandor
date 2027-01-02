@@ -1,20 +1,27 @@
 import { useMessages } from '@mandor/i18n';
 import { Icon, type IconName } from '@mandor/icons';
-import { GRAPHQL_REQUEST_ITEM_KIND, REQUEST_ITEM_KIND, type SendableKind } from '@mandor/schema';
+import {
+    GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
+    REQUEST_ITEM_KIND,
+    type SendableKind,
+} from '@mandor/schema';
 import { cn, IconButton, Menu, MenuContent, MenuTrigger } from '@mandor/ui';
 
 import { changeRequestKind } from '../../lib/change-request-kind.js';
 import { REQUEST_KIND_WORD, loosePartsOf } from '../../lib/loose-resource.js';
 import { RequestKindItem } from './RequestKindItem.js';
 
-/** Each protocol in its own hue: HTTP in the tone of information, GraphQL in its own. */
+/** Each protocol in its own hue: HTTP in the tone of information, GraphQL and gRPC in theirs. */
 const PROTOCOL_TONE: Record<SendableKind, string> = {
     [GRAPHQL_REQUEST_ITEM_KIND]: 'text-text-method-graphql',
+    [GRPC_REQUEST_ITEM_KIND]: 'text-transport-grpc',
     [REQUEST_ITEM_KIND]: 'text-text-info',
 };
 
 const KIND_ICON: Record<SendableKind, IconName> = {
     [GRAPHQL_REQUEST_ITEM_KIND]: 'graphql',
+    [GRPC_REQUEST_ITEM_KIND]: 'transport-grpc',
     [REQUEST_ITEM_KIND]: 'http',
 };
 
@@ -27,7 +34,7 @@ type RequestKindSwitchProps = {
 
 /**
  * The protocol at the head of the trail. A request saved nowhere can still change it: the glyph is
- * a button that offers HTTP and GraphQL, and what the request held of the kind it leaves waits in
+ * a button that offers HTTP, GraphQL and gRPC, and what the request held of the kind it leaves waits in
  * the window for it to come back. A request of the collection keeps the kind its file was made
  * with, so there the glyph only says it.
  */
@@ -37,6 +44,7 @@ export function RequestKindSwitch({ kind, resource }: RequestKindSwitchProps) {
     function pick(to: SendableKind): void {
         changeRequestKind(resource, to, {
             [GRAPHQL_REQUEST_ITEM_KIND]: labels(REQUEST_KIND_WORD[GRAPHQL_REQUEST_ITEM_KIND]),
+            [GRPC_REQUEST_ITEM_KIND]: labels(REQUEST_KIND_WORD[GRPC_REQUEST_ITEM_KIND]),
             [REQUEST_ITEM_KIND]: labels(REQUEST_KIND_WORD[REQUEST_ITEM_KIND]),
         });
     }
@@ -64,6 +72,11 @@ export function RequestKindSwitch({ kind, resource }: RequestKindSwitchProps) {
                 <RequestKindItem
                     checked={kind === GRAPHQL_REQUEST_ITEM_KIND}
                     kind={GRAPHQL_REQUEST_ITEM_KIND}
+                    onPick={pick}
+                />
+                <RequestKindItem
+                    checked={kind === GRPC_REQUEST_ITEM_KIND}
+                    kind={GRPC_REQUEST_ITEM_KIND}
                     onPick={pick}
                 />
             </MenuContent>

@@ -19,8 +19,8 @@ description: request फ़ेल हो, वेरिएबल जैसा ल
     </li>
     <li>
         <q>पूरा जवाब आने से पहले request का समय खत्म हो गया।</q> <strong>टाइमआउट</strong> बढ़ाएं, या
-        Realtime में <strong>Handshake टाइमआउट</strong>। अगर संदेश कहता है कि हो सकता है सर्वर ने बदलाव लागू
-        कर दिया हो, तो दोबारा भेजने से पहले जाँच लें।
+        Realtime में <strong>कनेक्शन टाइमआउट</strong>। अगर संदेश कहता है कि हो सकता है सर्वर ने बदलाव लागू कर
+        दिया हो, तो दोबारा भेजने से पहले जाँच लें।
     </li>
     <li>
         <q>response इस request की तय सीमा से बड़ा है।</q> <strong>सबसे बड़ा response</strong> बढ़ाएं, या उसे
@@ -31,8 +31,11 @@ description: request फ़ेल हो, वेरिएबल जैसा ल
         <a href="{{docs}}request/network.html#redirects">रीडायरेक्ट</a>।
     </li>
     <li>
-        WebSocket और GraphQL <code>ws</code> या <code>wss</code> पते लेते हैं; Socket.IO
-        <code>http</code> या <code>https</code>।
+        WebSocket और GraphQL <code>ws</code> या <code>wss</code> पते लेते हैं; Socket.IO और Server-Sent
+        Events <code>http</code> या <code>https</code>। MQTT <code>mqtt</code>, <code>mqtts</code>,
+        <code>ws</code> या <code>wss</code> लेता है। STOMP <code>stomp</code>, <code>stomps</code>,
+        <code>ws</code> या <code>wss</code> लेता है। gRPC <code>grpc</code> या <code>grpcs</code> लेता
+        है।
     </li>
 </ul>
 

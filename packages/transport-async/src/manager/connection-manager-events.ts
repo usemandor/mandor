@@ -10,6 +10,8 @@ export type ConnectionStatePush = {
     /** What the server answered to the attempt `reason` speaks of, when it said anything. */
     answer?: string;
     attempt?: number;
+    /** The server was who disconnected the socket, which is not dialled again. */
+    byServer?: boolean;
     /** How the socket the retry push follows ended. Only a retry push says it. */
     closure?: SocketClosure;
     connectionId: string;
@@ -17,7 +19,11 @@ export type ConnectionStatePush = {
     exhausted?: boolean;
     /** Why the attempt a retry push follows could not open. Absent: a live socket dropped. */
     reason?: SocketFailureReason;
+    /** The id an open stream asked to go on from. */
+    resumedAfter?: string;
     state: WsClientState;
+    /** How long a retry waits, said only when the server asked to be waited. */
+    waitMs?: number;
 };
 
 /** Mirrors the `WsActivityPush` of `@mandor/ipc` field for field. */

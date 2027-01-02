@@ -1,7 +1,7 @@
 import { createRequestItem } from '@mandor/schema';
 
 import { memoryTokenStore } from '../../../src/auth/oauth/token-store.js';
-import type { DispatchContext, DispatchInput } from '../../../src/request/dispatch-item.js';
+import type { DispatchContext, DispatchInput } from '../../../src/request/dispatch-context.js';
 import type { SentRequest } from '../../../src/request/send-event.js';
 import { TRANSPORT, type SendFixture } from './send-fixture.js';
 

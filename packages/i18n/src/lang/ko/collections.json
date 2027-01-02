@@ -101,7 +101,8 @@
                 "text": "메시지 텍스트입니다.",
                 "direction": "메시지를 받았는지 보냈는지 나타냅니다.",
                 "binary": "메시지가 바이너리인지 여부입니다.",
-                "event": "메시지의 Socket.IO 이벤트 이름입니다.",
+                "event": "Socket.IO와 Server-Sent Events에서 메시지의 이벤트 이름.",
+                "eventId": "서버가 server-sent event에 붙인 id.",
                 "json": "메시지 텍스트를 JSON으로 읽은 값입니다."
             },
             "socket": {

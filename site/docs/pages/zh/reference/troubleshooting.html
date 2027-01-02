@@ -20,7 +20,7 @@ description: 请求失败、变量按原文发出、脚本不运行或 CLI 找�
     </li>
     <li>
         <q>请求超时，未收到完整响应。</q>调高<strong>超时</strong>，Realtime 中调高
-        <strong>Handshake 超时</strong>。如果消息提示服务器可能已应用更改，请先确认再重新发送。
+        <strong>连接超时</strong>。如果消息提示服务器可能已应用更改，请先确认再重新发送。
     </li>
     <li><q>响应超过了此请求允许的大小上限。</q>调高<strong>响应大小上限</strong>，或设为 0。</li>
     <li>
@@ -30,8 +30,11 @@ description: 请求失败、变量按原文发出、脚本不运行或 CLI 找�
         >。
     </li>
     <li>
-        WebSocket 和 GraphQL 使用 <code>ws</code> 或 <code>wss</code> 地址；Socket.IO 使用
-        <code>http</code> 或 <code>https</code>。
+        WebSocket 和 GraphQL 使用 <code>ws</code> 或 <code>wss</code> 地址；Socket.IO 和 Server-Sent
+        Events 使用 <code>http</code> 或 <code>https</code>。 MQTT 使用
+        <code>mqtt</code>、<code>mqtts</code>、<code>ws</code> 或 <code>wss</code>。STOMP 使用
+        <code>stomp</code>、<code>stomps</code>、<code>ws</code> 或 <code>wss</code>。 gRPC 使用
+        <code>grpc</code> 或 <code>grpcs</code>。
     </li>
 </ul>
 

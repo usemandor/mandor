@@ -1,6 +1,6 @@
 <!--
 title: WebSocket- und Socket.IO-Client: Verbindungen · Mandor
-description: Mit WebSocket, Socket.IO und GraphQL über WebSocket verbinden, Auth und Header festlegen und die Verbindung am Leben halten und neu aufbauen.
+description: Mit WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL und Server-Sent Events verbinden, Auth und Header festlegen und die Verbindung halten und neu aufbauen.
 -->
 <h1>Verbindungen</h1>
 <p class="lead">
@@ -12,12 +12,15 @@ description: Mit WebSocket, Socket.IO und GraphQL über WebSocket verbinden, Aut
 <ol>
     <li>
         Wählen Sie neben <strong>Verbindungen</strong> die Schaltfläche
-        <strong>Neue Verbindung</strong>: <strong>WebSocket</strong>,
-        <strong>Socket.IO</strong> oder <strong>GraphQL</strong>.
+        <strong>Neue Verbindung</strong>: <strong>WebSocket</strong>, <strong>Socket.IO</strong>,
+        <strong>GraphQL</strong>, <strong>MQTT</strong>, <strong>STOMP</strong>,
+        <strong>gRPC</strong> oder <strong>Server-Sent Events</strong>.
     </li>
     <li>
-        Schreiben Sie die URL: <code>ws://</code> oder <code>wss://</code>; Socket.IO nimmt
-        <code>http://</code> oder <code>https://</code>. <code>{{variables}}</code> funktionieren.
+        Schreiben Sie die URL: <code>ws://</code> oder <code>wss://</code>; Socket.IO und
+        Server-Sent Events nehmen <code>http://</code> oder <code>https://</code>.
+        <code>{{variables}}</code> funktionieren. gRPC nimmt <code>grpc://</code> oder
+        <code>grpcs://</code>, dann Host und Port.
     </li>
     <li>Klicken Sie auf <strong>Verbinden</strong>.</li>
 </ol>
@@ -66,6 +69,66 @@ description: Mit WebSocket, Socket.IO und GraphQL über WebSocket verbinden, Aut
     <strong>Schema abrufen</strong> braucht eine aktive Verbindung. Eine Query, die sich nicht
     parsen lässt, wird nicht gesendet, weil der Server den Socket schließen würde.
 </p>
+<h3 id="sse">Server-Sent Events</h3>
+<p>
+    Die Verbindung empfängt nur: Es gibt nichts zu senden, und die Aktivität nimmt die ganze Breite
+    ein. Die Zeile eines Ereignisses nennt zuerst seinen Namen, wenn der Server einen vergibt, und
+    die Details zeigen auch seine <code>id</code>; die Suche findet beides. In den
+    <strong>Einstellungen</strong> stehen die maximale Ereignisgröße und die Zertifikatsprüfung.
+    <code>onMessage</code>-Skripte erhalten Namen und <code>id</code>.
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    Adressen sind <code>mqtt://</code>, <code>mqtts://</code>, <code>ws://</code> oder
+    <code>wss://</code>. Voreingestellt ist MQTT 5; unter <strong>Einstellungen</strong> stellen Sie
+    auf 3.1.1 um. Dort stehen auch die <strong>Abonnements</strong> (Topic-Filter, QoS, optionale
+    Farbe): Die eingeschalteten werden beim Verbinden angefragt, und ein Klick auf einen Filter über
+    der Aktivität zeigt nur dessen Nachrichten. Client id, clean start, Sitzungsablauf, keepalive,
+    last will und Zertifikate finden Sie ebenfalls dort.
+</p>
+<p>
+    Die Zeile einer gesendeten Nachricht sagt, was der Broker bestätigt hat, und
+    <strong>Retained löschen</strong> löscht, was er zu einem Topic hält. Der last will wird nur
+    veröffentlicht, wenn die Verbindung abbricht: Trennen verabschiedet sich. Ein abgelehntes
+    Passwort oder eine von einem anderen Client übernommene Sitzung wird nicht erneut versucht, und
+    die Zeile sagt warum.
+</p>
+<h3 id="stomp">STOMP</h3>
+<p>
+    Die Adressen sind <code>stomp://</code>, <code>stomps://</code>, <code>ws://</code> oder
+    <code>wss://</code>. Die Version wird voreingestellt ausgehandelt; unter
+    <strong>Einstellungen</strong> legen Sie 1.2, 1.1 oder 1.0 fest. Dort stehen auch Virtual Host,
+    Heartbeats, Zertifikate und die <strong>Abonnements</strong> (Destination, Ack, Header,
+    optionale Farbe). Benutzername und Passwort gehören in <strong>Auth</strong>. Ein Token, das der
+    Server aus dem <code>CONNECT</code>-Frame liest, wie Spring bei einem JWT, kommt in
+    <strong>Header</strong>. Hinter SockJS, wie bei Spring, endet die WebSocket-URL auf
+    <code>/websocket</code>.
+</p>
+<p>
+    Die Zeile einer gesendeten Nachricht sagt <q>Vom Broker bestätigt</q> erst, wenn ihr
+    <code>RECEIPT</code> eintrifft. Mit Ack <code>client</code> oder
+    <code>client-individual</code> bietet jede empfangene Nachricht <strong>Bestätigen</strong> oder
+    <strong>Ablehnen</strong> an, solange ihr Abonnement besteht. Ein <code>ERROR</code> des Brokers
+    wird mit Meldung und Body gezeigt und schließt die Verbindung, wie STOMP es verlangt.
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    <code>grpcs://</code> nutzt TLS, <code>grpc://</code> läuft ohne.
+    <strong>Verbinden</strong> öffnet ihn und sagt, warum es nicht geht. Was Sie unter
+    <strong>Metadata</strong> eintragen, reist mit jedem Aufruf mit, und unter
+    <strong>Einstellungen</strong> stehen Authority, Deadline, Keepalive, Zertifikatsprüfung und
+    Empfangsgrenze.
+</p>
+<p>
+    Eine Nachricht nennt ihre Methode, gewählt aus einer Definition aus <code>.proto</code>-Dateien
+    oder über Server-Reflection, <a href="{{docs}}request/grpc.html#contract">wie in Request</a>.
+    <strong>Aufruf starten</strong> schickt sie in einem neuen Aufruf; bei Client- und
+    bidirektionalem Streaming geht jedes weitere Senden in denselben Aufruf,
+    <strong>Senden beenden</strong> schließt Ihre Seite und
+    <strong>Aufruf abbrechen</strong> beendet ihn. Die Aktivität zeigt jede Antwort und wie der
+    Aufruf endete: Code, Name, was der Server sagte und wer ihn gesetzt hat. Ein Aufruf, den ein
+    Verbindungsabbruch durchtrennt, gilt als verloren und wird nie erneut gesendet.
+</p>
 
 <h2 id="auth">Auth und Einstellungen</h2>
 <p>
@@ -81,7 +144,16 @@ description: Mit WebSocket, Socket.IO und GraphQL über WebSocket verbinden, Aut
     s verdoppelt; ist die Verbindung zurück, starten die Subscriptions erneut, eine Query oder
     Mutation, die unterwegs war, wird aber als verloren gemeldet und nie doppelt gesendet. WebSocket
     und GraphQL senden alle 30 s einen Ping und trennen die Verbindung, wenn 10 s lang kein Pong
-    kommt.
+    kommt. Server-Sent Events kommt mit <code>Last-Event-ID</code> zurück, die Zeile sagt, nach
+    welchem Ereignis es weitergeht, und das <code>retry:</code> des Servers ist die kürzeste
+    Wartezeit. Statt eines Pings prüft es alle 30 s die Leitung, und ein stiller Stream bleibt
+    offen.
+</p>
+<p>
+    Jeder Versuch öffnet wie der erste: Variablen, Auth, Proxy und Zertifikate werden neu gelesen,
+    ein abgelaufenes Token wird erneuert und <code>onBeforeConnect</code> läuft erneut, auf dem
+    Stand, mit dem du verbunden hast. Kein Versuch öffnet den Browser: Braucht das Token eine
+    Anmeldung, schlägt er fehl und sagt es.
 </p>
 
 <h2 id="next">Nächster Schritt</h2>

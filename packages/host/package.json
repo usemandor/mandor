@@ -17,6 +17,7 @@
     "dependencies": {
         "@mandor/git": "0.0.0",
         "@mandor/graphql": "0.0.0",
+        "@mandor/grpc": "0.0.0",
         "@mandor/i18n": "0.0.0",
         "@mandor/interop-core": "0.0.0",
         "@mandor/ipc": "0.0.0",

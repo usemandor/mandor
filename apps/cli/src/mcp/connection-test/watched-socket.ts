@@ -2,10 +2,14 @@ import { answerRedactor } from '@mandor/runner';
 import { judgeableFrame } from '@mandor/schema';
 import { type ActivityRecord, ConnectionManager } from '@mandor/transport-async';
 
+import { type CallEndings, newCallEndings } from './call-endings.js';
 import { type FrameView, frameView } from './frame-view.js';
 import { refusesOperation } from './graphql-refusal.js';
+import { isBrokerNote } from './broker-frames.js';
+import { newPendingAnswers } from './pending-answers.js';
 import type { ArrivedFrame } from './received-contracts.js';
-import { type Full, fullOf } from './stop-rule.js';
+import { type Full, newRoom } from './stop-rule.js';
+import { newUnsentFrames } from './unsent-frames.js';
 
 /** How a server closed, as it said it. */
 export type Closure = { code: number; reason: string };
@@ -23,13 +27,26 @@ export type WatchedSocket = {
     arrived: readonly ArrivedFrame[];
     closed: () => boolean;
     closure: () => Closure | undefined;
+    /** The server of Socket.IO put the client out. */
+    putOut: () => boolean;
     full: () => Full | undefined;
-    /** An emission still waits for its ack. */
+    /**
+     * A GraphQL query or mutation, or a gRPC call, that must be answered, as a subscription or a
+     * server stream need not: kept as an ack is.
+     */
+    owes: (operationId: string) => void;
+    /** How the calls of a gRPC connection went. */
+    calls: Pick<CallEndings, 'cutShort' | 'notOk' | 'held'>;
+    /** Cancels the calls still alive, each with its line; a connection that is gone has none. */
+    endCalls: (connectionId: string) => void;
+    /** An emission still waits for its ack, or an operation for its answer. */
     awaiting: () => boolean;
-    /** An emission asked for an ack and got none, in time or at all. */
+    /** One of those got none, in time or at all. */
     unacked: () => boolean;
     /** The server refused a GraphQL operation. */
     refused: () => boolean;
+    /** The connection dropped before something that was sent had left. */
+    unsent: () => boolean;
     /** Stops telling what arrives, which is still kept. */
     hush(): void;
     /** Opens it; an abort of `signal` drops the dial. */
@@ -46,51 +63,50 @@ export function watchedSocket(
 ): WatchedSocket {
     const frames: FrameView[] = [];
     const arrived: ArrivedFrame[] = [];
-    let bytes = 0;
+    const room = newRoom();
     let dialed = false;
     let closed = false;
     let closure: Closure | undefined;
+    let putOut = false;
     let changed: () => void = () => undefined;
     let heeded = true;
-    const unanswered = new Set<string>();
-    let expired = false;
+    const unsent = newUnsentFrames();
+    const calls = newCallEndings();
+    const answers = newPendingAnswers(calls);
     let refused = false;
 
-    function full(): Full | undefined {
-        return fullOf(frames.length, bytes);
-    }
-
-    // Read from every record, one past the room of the frames included.
-    function trackAck({ direction, id, replyTo, timedOut }: ActivityRecord): void {
-        if (direction === 'out' && id !== undefined) {
-            unanswered.add(id);
-        }
-
-        if (replyTo !== undefined) {
-            unanswered.delete(replyTo);
-            expired ||= timedOut === true;
-        }
-    }
-
     function keep(record: ActivityRecord): void {
-        trackAck(record);
+        if (record.unsent === true) {
+            unsent.takeBack(record);
+
+            // The line of a gRPC message that never left is the only one it has.
+            if (record.grpc === undefined) {
+                return;
+            }
+        }
+
+        // Read from every record, one past the room of the frames included.
+        answers.follow(record);
         refused ||= refusesOperation(record);
 
-        if (full() !== undefined) {
+        if (room.full() !== undefined) {
             return;
         }
 
         const frame = frameView(record, startedAt, answerRedactor());
 
-        if (judgeableFrame(record)) {
+        // What a broker says of a subscription carries its filter, and is no message under it.
+        if (!isBrokerNote(record) && judgeableFrame(record)) {
             const { direction, data, event, replyTo, binary, args, asString } = record;
-            const shape = { event, replyTo, binary, args, asString };
+            const { qos, properties } = record;
+            const shape = { event, replyTo, binary, args, asString, qos, properties };
 
             arrived.push({ at: frames.length, direction, data, ...shape });
         }
 
+        unsent.follow(record, frame);
         frames.push(frame);
-        bytes += Buffer.byteLength(frame.data);
+        room.take(frame);
     }
 
     // A batch of one: each frame is heard as it comes, and no batch keeps a timer.
@@ -99,6 +115,7 @@ export function watchedSocket(
             onState(push) {
                 closure = push.closure ?? closure;
                 closed ||= push.state === 'closed';
+                putOut ||= push.byServer === true;
                 changed();
             },
             onActivity({ connectionId, records }) {
@@ -162,15 +179,22 @@ export function watchedSocket(
         arrived,
         closed: () => closed,
         closure: () => closure,
-        full,
-        awaiting: () => unanswered.size > 0,
-        unacked: () => expired || unanswered.size > 0,
+        putOut: () => putOut,
+        full: room.full,
+        calls,
+        endCalls(connectionId) {
+            void manager.calls.cancelAll(connectionId).catch(() => undefined);
+        },
+        owes: answers.owes,
+        awaiting: answers.awaiting,
+        unacked: answers.unacked,
         refused: () => refused,
+        unsent: unsent.any,
         hush: () => {
             heeded = false;
         },
         dial,
-        until: (done, signal) => waits(() => closed || full() !== undefined || done(), signal),
+        until: (done, signal) => waits(() => closed || room.full() !== undefined || done(), signal),
         async close(connectionId) {
             // Nothing to close and no close to wait for when it was never dialed.
             if (!dialed) {

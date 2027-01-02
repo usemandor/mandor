@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { authConfigSchema } from '../auth/auth-config-schema.js';
 import { graphqlBlockSchema } from '../graphql/graphql-block.js';
+import { grpcBlockSchema } from '../grpc/grpc-block.js';
 import { requestScriptsSchema } from '../script/own-scripts-schema.js';
 import { bodyFilePathSchema } from './body-file-path-schema.js';
 import { localFileSchema } from './local-file.js';
@@ -120,6 +121,7 @@ export const requestExampleOverridesSchema = z.object({
     pathParams: z.array(requestLineSchema).optional(),
     body: requestBodySchema.optional(),
     graphql: graphqlBlockSchema.optional(),
+    grpc: grpcBlockSchema.optional(),
     auth: authConfigSchema.optional(),
     settings: requestSettingsSchema.optional(),
     description: z.string().optional(),

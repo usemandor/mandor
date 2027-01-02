@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -24,6 +25,7 @@ import {
 import type { SocketManager, SocketManagerEvents } from '../../../../src/main/ws/socket-manager.js';
 import type { SocketOpenRequest } from '@mandor/runner';
 import { registerWsHandlers } from '../../../../src/main/ws/ws.handlers.js';
+import { idleCalls } from './support/idle-calls.js';
 
 let ipc: IpcSpy;
 let window: WindowSpy;
@@ -31,6 +33,7 @@ let events: SocketManagerEvents;
 let dispose: () => void;
 let asserted: string[];
 let opened: SocketOpenRequest[];
+let closed: string[];
 let root: string;
 
 function openRequest() {
@@ -48,7 +51,11 @@ function openRequest() {
 
 function manager(): SocketManager {
     return {
-        close: () => Promise.resolve(),
+        close: ({ connectionId }) => {
+            closed.push(connectionId);
+
+            return Promise.resolve();
+        },
         disposeAll: () => undefined,
         open: (request) => {
             opened.push(request);
@@ -56,7 +63,13 @@ function manager(): SocketManager {
             return Promise.resolve();
         },
         retryNow: () => Promise.resolve(),
+        checkLines: () => undefined,
         startOperation: () => Promise.resolve(undefined),
+        subscribe: () => Promise.resolve(),
+        unsubscribe: () => Promise.resolve(),
+        rememberSubscription: () => undefined,
+        acknowledge: () => Promise.resolve({ confirmed: true }),
+        calls: idleCalls(),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
     };
@@ -72,6 +85,7 @@ beforeEach(async () => {
     window = spyWindow();
     asserted = [];
     opened = [];
+    closed = [];
     dispose = registerWsHandlers(ipc, {
         window,
         readSecret: () => Promise.resolve(null),
@@ -117,6 +131,7 @@ describe('opening a socket from the renderer', () => {
                 connectionId: 'echo',
                 url: 'wss://echo.example/socket',
                 headers: { 'x-target': 'echo.example' },
+                renew: expect.any(Function) as unknown,
             },
         ]);
         expect(asserted).toEqual(['wss://echo.example/socket']);
@@ -192,5 +207,17 @@ describe('opening a socket from the renderer', () => {
             environmentId: 'local',
             records: [{ at: 1 }],
         });
+    });
+});
+
+/** The page that comes after a reload knows of no socket, so nobody could ever close this one. */
+describe('a page that reloads with a socket open', () => {
+    it('closes what that page had opened', async () => {
+        const sender = new EventEmitter();
+
+        await ipc.call(CHANNELS.wsOpen, openRequest(), { sender });
+        sender.emit('did-navigate');
+
+        expect(closed).toEqual(['echo']);
     });
 });

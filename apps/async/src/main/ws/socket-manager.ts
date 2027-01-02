@@ -1,7 +1,22 @@
-import type { ActivityRecord, WsCloseRequest, WsRetryNowRequest, WsStatePush } from '@mandor/ipc';
-import type { SocketOpenRequest, SocketSendRequest, SocketStartOperation } from '@mandor/runner';
+import type {
+    ActivityRecord,
+    WsAcknowledgeRequest,
+    WsAcknowledgement,
+    WsCloseRequest,
+    WsRetryNowRequest,
+    WsStatePush,
+} from '@mandor/ipc';
+import type {
+    SocketOpenRequest,
+    SocketSendRequest,
+    SocketStartOperation,
+    SocketSubscription,
+} from '@mandor/runner';
+import type { GrpcCalls } from '@mandor/transport-async';
 
 type SocketStopOperation = { connectionId: string; operationId: string };
+
+type SocketUnsubscribe = { connectionId: string; destination: string };
 
 type SocketActivityPush = {
     connectionId: string;
@@ -29,9 +44,22 @@ export type SocketManager = {
     close: (request: WsCloseRequest) => Promise<void>;
     /** Cancels the wait of a pending reconnect and opens again now. A no-op with none waiting. */
     retryNow: (request: WsRetryNowRequest) => Promise<void>;
+    /** Asks every open socket whether it is still there, and dials the waiting ones now. */
+    checkLines: () => void;
     /** Starts an operation; a silent one settles with what the server answered. */
     startOperation: (request: SocketStartOperation) => Promise<unknown>;
     stopOperation: (request: SocketStopOperation) => Promise<void>;
+    /** The calls of its gRPC connections, and the open channel of each. */
+    calls: Pick<GrpcCalls, 'channel' | 'start' | 'send' | 'end' | 'cancel'>;
+    /** Asks a broker for a filter, and settles with its answer. */
+    subscribe: (request: SocketSubscription & { connectionId: string }) => Promise<unknown>;
+    unsubscribe: (request: SocketUnsubscribe) => Promise<void>;
+    /** What the next line of a connection that is away is to ask for. */
+    rememberSubscription: (
+        request: SocketUnsubscribe & { subscription?: SocketSubscription | undefined },
+    ) => void;
+    /** Takes, or turns down, a message a broker waits an answer for. */
+    acknowledge: (request: WsAcknowledgeRequest) => Promise<WsAcknowledgement>;
     /** Teardown answers nobody, so it does not hand back a promise for nobody to await. */
     disposeAll: () => void;
 };

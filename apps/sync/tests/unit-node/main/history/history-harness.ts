@@ -128,6 +128,7 @@ export async function startHarness(secret: string = SECRET): Promise<Harness> {
         scripts: context.scripts,
         scriptVariables: context.scriptVariables,
         logger: context.logger,
+        tellLive: () => undefined,
     });
     const keeping = { retention, sweep: createHistorySweep(context, retention) };
     const stopHistory = registerHistoryHandlers(redactingIpc(ipc), keeping, () =>

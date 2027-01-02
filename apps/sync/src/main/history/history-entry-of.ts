@@ -11,6 +11,7 @@ import {
 } from '@mandor/runner';
 
 import { historyGraphqlOf } from './history-graphql-of.js';
+import { historyGrpcOf } from './history-grpc-of.js';
 import { HISTORY_INLINE_BYTES } from './history-limits.js';
 import { namedRequest } from './named-request.js';
 
@@ -109,7 +110,7 @@ async function responseBodyOf(
     const bytes = decodedBytes(body);
 
     return bytes.length > HISTORY_INLINE_BYTES
-        ? storedBody(store, bytes, contentTypeOf(response.headers))
+        ? storedBody(store, bytes, response.bodyType ?? contentTypeOf(response.headers))
         : body;
 }
 
@@ -145,6 +146,7 @@ export async function historyEntryOf(root: string, event: RecordedSend): Promise
     const sent = namedRequest(event.sent, event.secrets ?? []);
     const store = { root, hold: event.hold };
     const graphql = historyGraphqlOf(input.request);
+    const grpc = historyGrpcOf(input.request);
 
     return {
         id: input.sendId,
@@ -158,6 +160,7 @@ export async function historyEntryOf(root: string, event: RecordedSend): Promise
             headers: sent.headers,
             body: await requestBodyOf(store, sent),
             ...(graphql === undefined ? {} : { graphql }),
+            ...(grpc === undefined ? {} : { grpc }),
         },
         outcome: await outcomeOf(store, event),
     };

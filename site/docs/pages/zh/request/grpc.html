@@ -1,0 +1,66 @@
+<!--
+title: gRPC 客户端：一元调用与服务端流 · Mandor
+description: 通过 .proto 文件或服务器反射发送 gRPC 调用，查看状态、元数据和流，并复制为 grpcurl。
+-->
+<h1>gRPC</h1>
+<p class="lead">gRPC 请求发送一元调用或服务端流调用，变量、auth、脚本和历史记录与其他请求相同。</p>
+
+<h2 id="write">编写并发送</h2>
+<ol>
+    <li>
+        在集合或文件夹上用<strong>添加</strong>（<strong>+</strong>）创建
+        <strong>gRPC 请求</strong>。
+    </li>
+    <li>
+        填写服务器地址。不带 <code>grpcs://</code> 或 <code>https://</code> 时，调用不使用 TLS。
+    </li>
+    <li>
+        <strong>选择方法</strong>，用 JSON 编写消息；<strong>按类型生成示例</strong>可写出第一条。
+    </li>
+    <li>发送。</li>
+</ol>
+<pre><code class="language-bash">grpcurl -plaintext localhost:50051 list</code></pre>
+<pre><code class="language-json">{ "name": "{{user}}" }</code></pre>
+<p>
+    Header 写在<strong>元数据</strong>中。<strong>设置</strong>里有证书校验、TLS
+    版本和密码套件、authority、deadline、连接等待、接收上限、默认值和
+    keepalive。客户端流和双向流方法会列出，并在 Mandor Realtime 中打开。
+</p>
+
+<h2 id="contract">契约从哪里来</h2>
+<p>
+    在方法选择器中，<strong>添加 .proto 文件</strong
+    >或<strong>添加文件夹</strong>会把文件内容作为定义保存在工作区中，随工作区一起走，多个请求可以共用。替换时，如果新文件无法读取，会保留上一个可用的定义；已经不存在的方法仍保留在请求上，选择器会指出。
+</p>
+<p>
+    没有定义时，<strong>询问服务器</strong>会在每次发送时通过反射读取服务。反射返回的内容不会保存。不带
+    TLS 的 HTTP/1.1 服务器会显示为无法访问。
+</p>
+
+<h2 id="answer">响应</h2>
+<p>
+    状态是 gRPC 的代码和名称，例如 <code>5 NOT_FOUND</code>，元数据和 trailer 显示在 header
+    的位置。不是服务器发来的状态（如 deadline
+    或连接中断）会注明。服务端流按到达顺序列出消息，<strong>中止</strong>可以结束它。<code
+        >int64</code
+    >
+    按文本读取，保留全部位数。
+</p>
+
+<h2 id="tools">grpcurl、命令行与文件</h2>
+<p>
+    把 <code>grpcurl</code> 命令粘贴到地址栏或导入框，它会打开为 gRPC
+    请求。<strong>代码</strong>把请求写成 <code>grpcurl</code>，由它通过反射向服务器询问类型。<code
+        >mandor run</code
+    >
+    像发送其他请求一样发送它。
+</p>
+<p>
+    gRPC 请求可通过 OpenCollection 和 Insomnia v5 导入导出，并可从 Bruno 和 Insomnia v4
+    导入。Postman v2.1 和 OpenAPI 没有 gRPC 请求，导出时会说明哪些没有写入。
+</p>
+
+<h2 id="next">下一步</h2>
+<p>
+    当服务器需要的不只是地址时，请看<a href="{{docs}}request/network.html">证书、代理与 Cookie</a>。
+</p>

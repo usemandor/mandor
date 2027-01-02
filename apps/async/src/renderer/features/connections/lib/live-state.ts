@@ -1,4 +1,6 @@
-import type { WsState } from '@mandor/ipc';
+import type { ErrorCode, WsState } from '@mandor/ipc';
+
+import type { ConnectionFault } from '../../../activity/activity-entry.js';
 
 import type { DialedTarget } from './dialed-target.js';
 
@@ -68,4 +70,33 @@ export function updatedReleased(
     }
 
     return without(released, connectionId);
+}
+
+function sameWords(fault: ConnectionFault, said: Pick<ConnectionFault, 'answer' | 'message'>) {
+    return fault.message === said.message && fault.answer === said.answer;
+}
+
+/** The faults of the window with the one of this connection said, changed or cleared. */
+export function updatedFaults(
+    faults: Record<string, ConnectionFault>,
+    connectionId: string,
+    code: ErrorCode | null,
+    said: Pick<ConnectionFault, 'answer' | 'message' | 'transport'>,
+): Record<string, ConnectionFault> {
+    const current = faults[connectionId];
+
+    if (code === null && current === undefined) {
+        return faults;
+    }
+
+    if (code !== null && current?.code === code && sameWords(current, said)) {
+        return faults;
+    }
+
+    if (code === null) {
+        return without(faults, connectionId);
+    }
+
+    // The moment of the failure is stamped on arrival: it is what puts the row in the timeline.
+    return { ...faults, [connectionId]: { at: Date.now(), code, ...said } };
 }

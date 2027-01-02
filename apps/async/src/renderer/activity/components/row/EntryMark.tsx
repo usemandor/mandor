@@ -6,6 +6,7 @@ import {
     ConnectIcon,
     DisconnectIcon,
     ErrorIcon,
+    TransportGrpcIcon,
     WarningIcon,
     type IconComponent,
 } from '@mandor/icons';
@@ -16,16 +17,24 @@ import { entrySortOf, type EntrySort } from '../../lib/entry-sort.js';
 import { ActivityHint } from './ActivityHint.js';
 
 const MARK_OF_SORT: Record<EntrySort, { Glyph: IconComponent; tone: ActivityTone }> = {
+    'broker-left': { Glyph: DisconnectIcon, tone: 'quiet' },
+    broker: { Glyph: ConnectIcon, tone: 'quiet' },
+    call: { Glyph: TransportGrpcIcon, tone: 'quiet' },
+    'call-failed': { Glyph: ErrorIcon, tone: 'failed' },
     'broken-script': { Glyph: ErrorIcon, tone: 'failed' },
     connected: { Glyph: ConnectIcon, tone: 'opened' },
     disconnected: { Glyph: DisconnectIcon, tone: 'quiet' },
     ended: { Glyph: DisconnectIcon, tone: 'quiet' },
     fault: { Glyph: ErrorIcon, tone: 'failed' },
+    'lost-reply': { Glyph: DisconnectIcon, tone: 'quiet' },
     received: { Glyph: ArrowInboundIcon, tone: 'inbound' },
+    refused: { Glyph: ErrorIcon, tone: 'failed' },
     reply: { Glyph: CheckAllIcon, tone: 'outbound' },
     script: { Glyph: CodeIcon, tone: 'quiet' },
     sent: { Glyph: ArrowOutboundIcon, tone: 'outbound' },
+    subscription: { Glyph: ArrowInboundIcon, tone: 'quiet' },
     unanswered: { Glyph: WarningIcon, tone: 'failed' },
+    unsent: { Glyph: DisconnectIcon, tone: 'quiet' },
 };
 
 type EntryMarkProps = {

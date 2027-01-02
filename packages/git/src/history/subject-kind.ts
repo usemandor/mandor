@@ -22,6 +22,7 @@ export type SubjectKind =
     | 'response'
     | 'globals'
     | 'schema'
+    | 'definition'
     | 'order'
     | 'file';
 
@@ -52,6 +53,7 @@ const KINDS: Record<FileEntity['area'], (name: string) => SubjectKind> = {
     environment: () => 'environment',
     connection: () => 'connection',
     'graphql-schema': () => 'schema',
+    'grpc-definition': () => 'definition',
 };
 
 /** The name of the file at the end of a path of the repo. */

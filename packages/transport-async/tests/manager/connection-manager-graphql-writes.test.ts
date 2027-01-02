@@ -257,7 +257,7 @@ describe.each(DIALECTS)('the operations a socket lost, over $name', (dialect) =>
         await waitFor(() => {
             expect(startsOf(served, dialect, 'mut-5')).toBe(1);
         });
-        cut(served, 4401);
+        cut(served, 4400);
         await waitFor(() => {
             expect(watched.states.some((push) => push.state === 'error')).toBe(true);
         });

@@ -16,6 +16,7 @@ import type enErrors from '../lang/en/errors.json';
 import type enExport from '../lang/en/export.json';
 import type enFaults from '../lang/en/faults.json';
 import type enGraphql from '../lang/en/graphql.json';
+import type enGrpc from '../lang/en/grpc.json';
 import type enHistory from '../lang/en/history.json';
 import type enImport from '../lang/en/import.json';
 import type enMenu from '../lang/en/menu.json';
@@ -54,6 +55,7 @@ export type EnResource = {
     export: typeof enExport;
     faults: typeof enFaults;
     graphql: typeof enGraphql;
+    grpc: typeof enGrpc;
     history: typeof enHistory;
     import: typeof enImport;
     menu: typeof enMenu;
@@ -92,6 +94,7 @@ export const NAMESPACES = [
     'export',
     'faults',
     'graphql',
+    'grpc',
     'history',
     'import',
     'menu',

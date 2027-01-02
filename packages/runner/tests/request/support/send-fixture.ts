@@ -16,10 +16,12 @@ import {
 } from '@mandor/schema';
 import { createWorkspace, writeRepoTree, writeEnvironment } from '@mandor/store-fs';
 import {
+    assertUsableTls,
     cutResponseOf,
     headersOnWire,
     sendReasonOf,
     sendRequest,
+    tlsOptionsOf,
     withCookieHeader,
 } from '@mandor/transport-sync';
 
@@ -45,6 +47,8 @@ export const TRANSPORT: SyncTransport = {
     headersOnWire,
     sendReasonOf,
     cutResponseOf,
+    assertUsableTls,
+    tlsOptionsOf,
 };
 
 /** What a send carries beside the request: the id a cancel names, and whether scripts run. */
@@ -91,6 +95,8 @@ export type SendFixture = {
         request: Partial<GraphqlRequestItem>,
         options?: SendOptions,
     ) => ReturnType<typeof sendItem>;
+    /** Sends any item of the collection as it is, in the same environment. */
+    sendSaved: (item: SendableItem, options?: SendOptions) => ReturnType<typeof sendItem>;
     stop: () => Promise<void>;
 };
 
@@ -259,6 +265,7 @@ export async function startSendFixture(
         proxied,
         lines,
         told,
+        sendSaved: sendOf,
         whileWatched: (next) => {
             watch = next;
         },

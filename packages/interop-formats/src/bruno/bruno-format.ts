@@ -19,7 +19,14 @@ export const brunoFormat: InteropFormat = {
     input: 'folder',
     unwritten: {
         doc: 'noWorkspaceNotes',
+        eventStream: 'noEventStreams',
         graphql: 'noGraphqlSockets',
+        grpcConnection: 'noGrpcConnections',
+        grpcMessage: 'noGrpcConnections',
+        mqtt: 'noMqtt',
+        mqttMessage: 'noMqtt',
+        stomp: 'noStomp',
+        stompMessage: 'noStomp',
         operation: 'noGraphqlOperations',
         socketio: 'noSocketio',
         socketioMessage: 'noSocketio',
@@ -40,6 +47,11 @@ export const brunoFormat: InteropFormat = {
         request: {
             graphqlExamples: 'examplesDropped',
             schemas: 'schemasDropped',
+            grpc: {
+                definition: 'protoDropped',
+                settings: 'settingsDropped',
+                examples: 'examplesDropped',
+            },
             settingsKept: [
                 'timeoutMs',
                 'followRedirects',

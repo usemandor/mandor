@@ -1,4 +1,4 @@
-import { createConnection, type ConnectionScripts } from '@mandor/schema';
+import { createConnection, type ConnectionScripts, type ConnectionTransport } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -7,10 +7,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SettingsScriptsSection } from '../../../../../../src/renderer/features/connections/components/dialog/SettingsScriptsSection.js';
 import { AppProviders } from '../../../../support/app-providers.js';
 
-function shown(scripts: ConnectionScripts | undefined) {
+function shown(
+    scripts: ConnectionScripts | undefined,
+    transport: ConnectionTransport = 'websocket',
+) {
     const onConnectionChange = vi.fn();
     const connection = {
         ...createConnection({ id: 'alpha', name: 'Gateway', url: 'ws://localhost:3000' }),
+        transport,
         ...(scripts === undefined ? {} : { scripts }),
     };
 
@@ -50,6 +54,13 @@ describe('the scripts of a connection, by moment of the connection', () => {
         ).toBeVisible();
         expect((await editorAt(0)).text()).toBe('a()');
         expect(await screen.findByText('It does not run until you approve it')).toBeVisible();
+    });
+
+    it('speaks of the auth alone where there are no subprotocols to ask for', async () => {
+        shown(undefined, 'mqtt');
+
+        expect(screen.getByText('Scripts do not write the auth of the connection.')).toBeVisible();
+        await editorAt(0);
     });
 
     it('writes the text typed into the moment in front, and the rest stays', async () => {

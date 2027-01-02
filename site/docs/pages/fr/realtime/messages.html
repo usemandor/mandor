@@ -12,12 +12,26 @@ description: Enregistrer les messages envoyés, attendre les accusés de récept
 <ol>
     <li>
         <strong>Ajouter</strong> (<strong>+</strong>) sur une collection ou un dossier, puis
-        <strong>Message WebSocket</strong>, <strong>Message Socket.IO</strong> ou
-        <strong>Opération GraphQL</strong>.
+        <strong>Message WebSocket</strong>, <strong>Message MQTT</strong>,
+        <strong>Message STOMP</strong>, <strong>Message gRPC</strong>,
+        <strong>Message Socket.IO</strong> ou <strong>Opération GraphQL</strong>.
     </li>
     <li>
         Pour Socket.IO, saisissez l’<strong>Événement</strong> ; si vous le laissez vide, le nom du
         message sert d’événement.
+    </li>
+    <li>
+        Pour MQTT, écrivez le <strong>Topic</strong>, avec des <code>{{variables}}</code> si vous
+        voulez ; <strong>QoS</strong> et <strong>Retain</strong> sont dans la barre de l’éditeur.
+    </li>
+    <li>
+        Pour STOMP, écrivez la <strong>Destination</strong>, avec des <code>{{variables}}</code> si
+        vous voulez ; <strong>Demander un receipt</strong> est dans la barre de l’éditeur, activé
+        par défaut.
+    </li>
+    <li>
+        Pour gRPC, utilisez <strong>Choisir une méthode</strong> et écrivez le message en JSON ;
+        <strong>Exemple d’après le type</strong> en écrit un premier.
     </li>
     <li>
         Ouvrez-le depuis un onglet connecté et appuyez sur

@@ -3,7 +3,10 @@ import {
     collectionPathSchema,
     CONNECTION_MAXIMA,
     entityNameSchema,
+    mqttMessageItemSchema,
+    mqttMessagePropertiesSchema,
     slugSchema,
+    stompMessageItemSchema,
 } from '@mandor/schema';
 import { z } from 'zod';
 
@@ -32,7 +35,13 @@ export const wsSendRequestSchema = z
          * null for free text. Main reads the chain itself and never trusts values from here.
          */
         itemPath: collectionPathSchema.nullable(),
-        event: z.string().min(1).max(256).optional(),
+        /** The event of an emission, or the topic of a publish, which may be long. */
+        event: z.string().min(1).max(65_535).optional(),
+        /**
+         * The topic travels as written: it is one a broker named, and filling a variable into
+         * what came from outside would send a value to wherever its sender chose.
+         */
+        literalEvent: z.boolean().optional(),
         /**
          * The payload was written as JSON. The wire carries text, and a transport that sends
          * typed arguments (Socket.IO) needs to be told that this text spells a value, not a
@@ -47,6 +56,19 @@ export const wsSendRequestSchema = z
         expectAck: z
             .object({
                 timeoutMs: z.number().int().positive().max(CONNECTION_MAXIMA.socketio.ackTimeoutMs),
+            })
+            .strict()
+            .optional(),
+        /** How a broker is to deliver it. The other transports take none of it. */
+        delivery: z
+            .object({
+                qos: mqttMessageItemSchema.shape.qos,
+                retain: mqttMessageItemSchema.shape.retain,
+                properties: mqttMessagePropertiesSchema.optional(),
+                /** What a STOMP frame carries beside its destination. */
+                headers: stompMessageItemSchema.shape.headers,
+                /** Whether a STOMP server is asked to answer that it took the message. */
+                receipt: z.boolean().optional(),
             })
             .strict()
             .optional(),

@@ -79,7 +79,7 @@ describe('the output of a script', () => {
 
 describe('what main says in the console in place of a script', () => {
     it('is a code with what it is said with, never a sentence', () => {
-        expect(scriptNotice('no-reconnect')).toEqual({ level: 'warn', notice: 'no-reconnect' });
+        expect(scriptNotice('note-cut')).toEqual({ level: 'warn', notice: 'note-cut' });
         expect(scriptNotice('queue-full', { count: 3 })).toEqual({
             level: 'warn',
             notice: 'queue-full',

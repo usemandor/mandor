@@ -1,6 +1,6 @@
 {
     "about": {
-        "list_workspaces": "Los workspaces de Mandor en esta máquina: id, nombre, app (request: requests de HTTP y GraphQL; realtime: mensajes y conexiones de WebSocket y Socket.IO), origen, auth, entorno por defecto y el hash que pide update_workspace.",
+        "list_workspaces": "Los workspaces de Mandor en esta máquina: id, nombre, app (request: requests de HTTP y GraphQL; realtime: conexiones de WebSocket, Socket.IO, Server-Sent Events, MQTT, STOMP y gRPC y sus mensajes), origen, auth, entorno por defecto y el hash que pide update_workspace.",
         "list_environments": "Los entornos de un workspace y sus variables, contra las que se resuelve {{name}} en una url, header o body, con el hash que pide update_environment. Una variable secreta muestra su nombre y secret: true, nunca un valor.",
         "list_connections": "Las conexiones de un workspace de Realtime, cada una con su id y el hash que piden update_connection y delete_items.",
         "list_docs": "Los docs en markdown de un workspace, dentro de sus carpetas y en el orden en que se leen: cada uno con su id, el nombre que recibe get_doc, el título y el hash que pide update_doc. Una carpeta tiene su id, su título y lo que contiene en docs.",
@@ -18,9 +18,15 @@
         "update_message": "Cambia solo los campos enviados y conserva el resto. Se rechaza si el mensaje cambió desde que lo leíste: llama otra vez a get_item y reintenta con el hash nuevo.",
         "create_socketio_message": "Un mensaje reutilizable para una conexión Socket.IO, en una colección o carpeta de un workspace de Realtime. Responde con su id y su hash.",
         "update_socketio_message": "Cambia solo los campos enviados y conserva el resto. Se rechaza si el mensaje cambió desde que lo leíste: llama otra vez a get_item y reintenta con el hash nuevo.",
+        "create_mqtt_message": "Un mensaje reutilizable para una conexión MQTT, en una colección o carpeta de un workspace de Realtime. Responde con su id y su hash.",
+        "update_mqtt_message": "Cambia solo los campos enviados y conserva el resto. Se rechaza si el mensaje cambió desde que lo leíste: llama otra vez a get_item y reintenta con el hash nuevo.",
+        "create_stomp_message": "Un mensaje reutilizable para una conexión STOMP, en una colección o carpeta de un workspace de Realtime. Responde con su id y su hash.",
+        "update_stomp_message": "Cambia solo los campos enviados y conserva el resto. Se rechaza si el mensaje cambió desde que lo leíste: llama otra vez a get_item y reintenta con el hash nuevo.",
+        "create_grpc_message": "Un mensaje reutilizable para una llamada de una conexión gRPC, en una colección o carpeta de un workspace de Realtime. Responde su id y su hash.",
+        "update_grpc_message": "Cambia solo los campos enviados y conserva el resto. Se rechaza si el mensaje cambió desde que lo leíste: vuelve a get_item y reintenta con el hash nuevo.",
         "create_graphql_operation": "Una query, mutation o subscription de GraphQL reutilizable en una colección o carpeta de un workspace de Realtime. Responde con su id y su hash.",
         "update_graphql_operation": "Cambia solo los campos enviados y conserva el resto. Se rechaza si la operación cambió desde que la leíste: llama otra vez a get_item y reintenta con el hash nuevo.",
-        "create_connection": "Una conexión WebSocket, Socket.IO o GraphQL de un workspace de Realtime. Responde con su id y su hash.",
+        "create_connection": "Una conexión WebSocket, Socket.IO, GraphQL, Server-Sent Events, MQTT, STOMP o gRPC de un workspace de Realtime. Responde con su id y su hash.",
         "update_connection": "Cambia solo los campos enviados y conserva el resto. Se rechaza si la conexión cambió desde que la leíste: llama otra vez a list_connections y reintenta con el hash nuevo.",
         "delete_items": "Borra requests, mensajes y conexiones, cada uno con el hash que tenía cuando lo leíste. Si alguno cambió desde entonces, no se borra nada. Cada borrado es un cambio en el historial del origen, que lo conserva.",
         "import_document": "Trae la colección de un documento de API a un workspace: los requests nuevos se agregan, los que escribió un import anterior se actualizan y lo que una persona editó desde entonces queda como está. Con \"newWorkspace\" el contrato entero entra en uno propio, también sus entornos y su auth; un archivo de workspace de Mandor solo entra así. Responde con lo que entró, lo que quedó fuera y por qué.",
@@ -46,9 +52,9 @@
         "save_graphql_schema": "Guarda un schema en un workspace, para el campo schema de un request o conexión de GraphQL. Uno nuevo lleva name y sdl; un cambio lleva id y expectedHash.",
         "delete_graphql_schema": "Saca un schema guardado de su workspace.",
         "export_document": "Escribe lo que contiene un workspace, o una colección, carpeta o request de él, como documento de API en un archivo de esta máquina: OpenAPI, AsyncAPI y los demás formatos de su app. Responde con dónde quedó, su tamaño, cuántas operaciones lleva y, por nombre, lo que no cupo en el formato y por qué. Un openapi o un asyncapi que llama un modelo que el workspace no tiene se escribe igual, y `missingModels` nombra cada uno y lo que lo llama: arréglalos antes de entregarlo. `missingResponses` nombra las respuestas compartidas que los requests llaman y el workspace no tiene: de ellas no se escribió ningún ejemplo. `variablesInExamples` nombra las {{name}} que sus ejemplos todavía muestran, y dónde. `connectionsLeftOut` nombra las conexiones que una colección dejó fuera.",
-        "send_request": "Envía un request de Request a la url escrita en él, o con \"curl\" una url o un comando curl que no está guardado (`warnings` nombra lo que de él no se sigue), y responde con su status, headers, body (cortado a 32 KB) y pruebas. `passed`: llegó una respuesta y ninguna prueba falló. `verified`: una prueba la revisó; cuando es false, juzga tú su status, `graphqlErrors` y `graphqlUninspected` (demasiado grande para buscar errores). `contract` compara la respuesta con el ejemplo de su status, el body con su schema y el Content-Type con el suyo: `matches`, `differs` (cada campo, lo esperado y lo recibido), `undocumented` (no hay ejemplo de ese status), `no-schema` o `unchecked` con su motivo; no cambia `passed` ni `verified`. Nombra, cuando los hay, `undocumentedFields`, `missingHeaders` y `sentBody` (en qué el body que salió no cumple `bodySchema`). `request` es lo que de verdad salió, con todo secreto oculto. `secretsWithheld`: los secretos que salieron como `{{name}}`, y `secretsHint` qué hacer. `undefinedVariables`: los nombres que nada define, enviados como están escritos. `redirects`: cada salto que siguió; `redirectNotFollowed`: un 3xx hacia una dirección que no es http(s), como termina el inicio de sesión de una app móvil. `serverMs`: el intercambio solo; `durationMs`, también los scripts. `logs`: su consola, cortada a 200 líneas o 32 KB (`logsOmitted`). Un envío que falló después de llegar las cabeceras dice por qué en `error` y responde lo que llegó con `response.incomplete`: nada lo juzgó. \"saveExample\" guarda la respuesta como ejemplo del request, sin cookies ni sesiones y con todo secreto oculto; `savedExample` da su nuevo `hash` y el `contract` tal como quedó, o por qué no se guardó. Un archivo sale como la persona lo eligió en la app: si no hay ninguno elegido no se envía nada y el error nombra el campo. Pide a la persona que lo elija; tú nunca nombras un archivo.",
-        "run_collection": "Corre en orden una colección, carpeta o request de Request y responde por cada request: status, pruebas, logs y por qué falló (`failure`). No trae bodies: usa send_request con uno para leer su respuesta. `secretsWithheld` nombra los secretos que salieron como `{{name}}`, en la corrida cuando todos los requests perdieron los mismos, y si no en cada uno; `undefinedVariables` en un request nombra lo que salió como está escrito porque nada lo define. `passed` es true cuando ningún request dio error y ninguna prueba falló; `totals.unverified` cuenta los requests que ninguna prueba revisó, hayan pasado o no (el que pasó así solo garantiza que se envió), y `strict` hace fallar a los de ellos que responden 400 o más, con errores de GraphQL o con una respuesta de GraphQL demasiado grande para revisar errores (`graphql-unread`). Cada request informa `contract` como send_request y `totals.differs` cuenta los que difieren; `strict` también los hace fallar (`contract`), tengan pruebas o no, y además una respuesta que no se juzgó contra su schema (`contract-unchecked`), un status sin ejemplo en un request con ejemplos propios y con schema en alguna de sus respuestas (`contract-undocumented`) y un 2xx a un body que `bodySchema` rechaza (`contract-sent-body`); un 4xx a ese body no falla por eso. De cada consola vienen las primeras 50 líneas (`logsOmitted` cuenta el resto) y pasados 100 requests van primero los fallados (`requestsOmitted`); `totals` los cuenta todos, y send_request cuenta más de uno por su id.",
-        "test_connection": "Abre una conexión guardada de WebSocket, Socket.IO o GraphQL de Realtime hacia la url escrita en ella, envía los items guardados de \"send\", escucha y cierra. Para leer lo que un servidor dice por su cuenta, o una subscription, da \"waitFor\". Responde con su veredicto como send_request: `tests` (cada una con su `event`), `verified` (corrió una prueba; cuando es false, juzga tú los frames), `passed` y `failure`: `error` (no abrió, o un script falló), `send` (un mensaje no salió), `ack` (uno pedido nunca llegó), `tests`, `graphql-errors` (el servidor rechazó una operación y no corrió ninguna prueba), `contract` (algo difiere), `contract-unchecked` (un schema no pudo comprobarlo), estos tres solo con \"strict\", o `wait` (\"waitFor\" nunca se cumplió). También `opened`, cada frame en orden con su dirección y `ms` (un ack lleva `replyTo`; un resultado de GraphQL, `message` y `operationId`), y en `ended` por qué paró: `settled` (lo enviado obtuvo su primera respuesta; sin nada enviado, apenas abrió, o tras 2 s de silencio cuando corre un script onMessage), `condition` (\"waitFor\" cumplido), `closed` (lo hizo el servidor, ver `closure`), `timeout`, `cancelled`, `max-messages` (100 frames) o `max-bytes` (64 KB; un frame se corta a 8 KB). El `contract` de un frame dice si cumple el schema de su mensaje: el que salió, el suyo; el que llegó, el del mensaje guardado de su evento (Socket.IO) o del `event` que nombra su JSON (WebSocket), primero uno con `direction: \"incoming\"`, nombrado en `contract.message`. Un frame se juzga entero, y el payload de un evento de Socket.IO, sea cual sea su forma. Un objeto JSON sin `event` se lee contra cada mensaje `incoming` sin `channel`: `unmatched` dice que no cumplió ninguno de los `tried`. Un mensaje con `direction: \"incoming\"` es uno que envía el servidor: nómbralo en \"send\" solo para enviarlo a propósito.",
+        "send_request": "Envía un request de Request a la url escrita en él, o con \"curl\" una url o un comando curl que no está guardado (`warnings` nombra lo que de él no se sigue), y responde con su status, headers, body (cortado a 32 KB) y pruebas. `passed`: llegó una respuesta y ninguna prueba falló. `verified`: una prueba la revisó; cuando es false, juzga tú su status, `graphqlErrors` y `graphqlUninspected` (demasiado grande para buscar errores). `contract` compara la respuesta con el ejemplo de su status, el body con su schema y el Content-Type con el suyo: `matches`, `differs` (cada campo, lo esperado y lo recibido), `undocumented` (no hay ejemplo de ese status), `no-schema` o `unchecked` con su motivo; no cambia `passed` ni `verified`. Nombra, cuando los hay, `undocumentedFields`, `missingHeaders` y `sentBody` (en qué el body que salió no cumple `bodySchema`). `request` es lo que de verdad salió, con todo secreto oculto. `secretsWithheld`: los secretos que salieron como `{{name}}`, y `secretsHint` qué hacer. `undefinedVariables`: los nombres que nada define, enviados como están escritos. `redirects`: cada salto que siguió; `redirectNotFollowed`: un 3xx hacia una dirección que no es http(s), como termina el inicio de sesión de una app móvil. `serverMs`: el intercambio solo; `durationMs`, también los scripts. `logs`: su consola, cortada a 200 líneas o 32 KB (`logsOmitted`). Un envío que falló después de llegar las cabeceras dice por qué en `error` y responde lo que llegó con `response.incomplete`: nada lo juzgó. Una respuesta de eventos se escucha hasta \"maxEvents\" o \"maxSeconds\": `stream` los cuenta y dice por qué `stopped`: `closed`, `cut`, o uno de los dos topes, que no es un error. \"saveExample\" guarda la respuesta como ejemplo del request, sin cookies ni sesiones y con todo secreto oculto; `savedExample` da su nuevo `hash` y el `contract` tal como quedó, o por qué no se guardó. Un archivo sale como la persona lo eligió en la app: si no hay ninguno elegido no se envía nada y el error nombra el campo. Pide a la persona que lo elija; tú nunca nombras un archivo.",
+        "run_collection": "Corre en orden una colección, carpeta o request de Request y responde por cada request: status, pruebas, logs y por qué falló (`failure`). No trae bodies: usa send_request con uno para leer su respuesta. `secretsWithheld` nombra los secretos que salieron como `{{name}}`, en la corrida cuando todos los requests perdieron los mismos, y si no en cada uno; `undefinedVariables` en un request nombra lo que salió como está escrito porque nada lo define. `passed` es true cuando ningún request dio error y ninguna prueba falló; `totals.unverified` cuenta los requests que ninguna prueba revisó, hayan pasado o no (el que pasó así solo garantiza que se envió), y `strict` hace fallar a los de ellos que responden 400 o más, con un status de gRPC distinto de OK, con errores de GraphQL o con una respuesta de GraphQL demasiado grande para revisar errores (`graphql-unread`). Cada request informa `contract` como send_request y `totals.differs` cuenta los que difieren; `strict` también los hace fallar (`contract`), tengan pruebas o no, y además una respuesta que no se juzgó contra su schema (`contract-unchecked`), un status sin ejemplo en un request con ejemplos propios y con schema en alguna de sus respuestas (`contract-undocumented`) y un 2xx a un body que `bodySchema` rechaza (`contract-sent-body`); un 4xx a ese body no falla por eso. De cada consola vienen las primeras 50 líneas (`logsOmitted` cuenta el resto) y pasados 100 requests van primero los fallados (`requestsOmitted`); `totals` los cuenta todos, y send_request cuenta más de uno por su id.",
+        "test_connection": "Abre una conexión guardada de WebSocket, Socket.IO, GraphQL, Server-Sent Events (sse), MQTT, STOMP o gRPC de Realtime, envía los items guardados de \"send\", escucha y cierra. Para leer lo que un servidor dice por su cuenta, una subscription, un stream, un topic o un destino, da \"waitFor\"; sse no admite \"send\". Una mqtt o stomp envía una vez respondido lo que suscribe. Responde con su veredicto como send_request: `tests` (cada una con su `event`), `verified` (corrió una prueba; cuando es false, juzga tú los frames), `passed` y `failure`: `error` (no abrió, o un script falló), `send` (un mensaje no salió), `call` (una llamada gRPC terminó de este lado o se cortó), `ack` (uno, o la respuesta de una query o de una llamada, nunca llegó), `tests`, `status` (gRPC distinto de OK), `graphql-errors` (el servidor rechazó una operación), `contract` (algo difiere), `contract-unchecked` (un schema no pudo comprobarlo), estos cuatro solo con \"strict\" (los dos primeros sin ninguna prueba), `publish` o `subscribe` (el broker rechazó una publicación o una suscripción), `wait` (\"waitFor\" nunca se cumplió) o `closed` (el servidor cortó con un error y no corrió ninguna prueba). También `opened`, cada frame en orden con su dirección y `ms` (un ack lleva `replyTo`; un resultado de GraphQL, `message` y `operationId`; uno de gRPC, `grpc`), y en `ended` por qué paró: `settled` (lo enviado obtuvo su primera respuesta; sin nada enviado, apenas abrió, al terminar cada llamada, o tras 2 s de silencio en las llamadas o con un script onMessage), `condition` (\"waitFor\" cumplido), `closed` (lo hizo el servidor, ver `closure`), `timeout`, `cancelled`, `max-messages` (100 que llegan, u otras 200 líneas) o `max-bytes` (64 KB; un frame se corta a 8 KB). El `contract` de un frame dice si cumple el schema de su mensaje: el que salió, el suyo; el que llegó, el del mensaje guardado de Socket.IO de su evento (Socket.IO, sse) o el del `event` que nombra su JSON (WebSocket, sse), primero uno con `direction: \"incoming\"`, nombrado en `contract.message`. Un objeto JSON sin `event` se lee contra cada mensaje `incoming` sin `channel`: `unmatched` dice que no cumplió ninguno de los `tried`. Un mensaje `incoming` es uno que envía el servidor: ponlo en \"send\" solo a propósito.",
         "list_changes": "La historia de un origen, de lo más nuevo a lo más antiguo: id, título, autor, hora y si todavía falta sincronizarlo.",
         "get_change": "Qué hizo un cambio: sus archivos con sus marcas y cuentas de líneas. Con file, el texto de ese antes y después. Los valores secretos nunca están.",
         "restore_change": "Vuelve atrás un cambio, entero o un archivo: trae lo que eliminó o revierte lo que editó, como un cambio nuevo encima. No se pisa nada de hoy: si algo lo impide, status es blocked y blocks dice por qué. Una copia de un entorno a la que no se le pueden quitar los valores secretos no vuelve, y left la nombra.",
@@ -61,7 +67,12 @@
         "delete_model": "Quita un modelo, se use o no: usedByCount dice cuántos lo llaman y usedBy lista los primeros 20, que quedan como estaban. El origen lo conserva en su historial.",
         "get_response": "Una respuesta compartida de un workspace, por su nombre: status, body, headers, schema, hash y, cuando algún request la llama, usedByCount y en usedBy los primeros 20 que lo hacen. list_models las lista entre los modelos.",
         "save_response": "Crea o cambia una respuesta compartida: una respuesta que dan muchos requests, como el mismo 401, escrita una sola vez. Un request la llama como uno de sus ejemplos. Solo cambian los campos enviados. Con addTo todos los requests de ahí la llaman, en el mismo commit: added y had dicen cuántos no la llamaban y cuántos sí. newName la renombra en cada request que la llama.",
-        "delete_response": "Quita una respuesta compartida, se use o no: usedByCount dice cuántos requests la llaman y usedBy lista los primeros 20, que conservan la llamada y se les dice que falta. El origen la conserva en su historial."
+        "delete_response": "Quita una respuesta compartida, se use o no: usedByCount dice cuántos requests la llaman y usedBy lista los primeros 20, que conservan la llamada y se les dice que falta. El origen la conserva en su historial.",
+        "create_grpc_request": "Un request de gRPC en una colección o carpeta de un workspace de Request, con su servidor, metadata y llamada. Responde con su id y su hash. También `undefinedVariables`, los nombres que nada define; un script todavía puede darles valor.",
+        "update_grpc_request": "Cambia solo los campos que mandas y conserva el resto; \"examples\" reemplaza la lista entera ([] los quita todos). Se rechaza si el request cambió desde que lo leíste: get_item otra vez y reintenta con el hash nuevo.",
+        "list_grpc_definitions": "Las definiciones .proto que guarda un workspace, con sus ids y hashes; con id, una con sus archivos y los métodos que declaran.",
+        "save_grpc_definition": "Guarda los textos de archivos .proto en un workspace, para el campo definition de un request o una conexión de gRPC. Una nueva lleva name y files; un cambio lleva id y expectedHash. Los textos que no se leen como contrato se rechazan.",
+        "delete_grpc_definition": "Quita una definición de su workspace."
     },
     "described": {
         "The workspace, by its name or its id.": "El workspace, por su nombre o su id.",
@@ -99,7 +110,10 @@
         "{query, variables, operationName?}: variables is JSON text, operationName picks the operation to run when the query holds several. A query, a mutation or a subscription. An update sends it whole.": "{query, variables, operationName?}: variables es texto JSON, operationName elige la operación que se ejecuta cuando la query tiene varias. Una query, una mutation o una subscription. Un update lo envía completo.",
         "What the operation is for, in markdown. null takes it away.": "Para qué es la operación, en markdown. null lo quita.",
         "The Realtime workspace, by its name or its id.": "El workspace de Realtime, por su nombre o su id.",
-        "ws:// or wss:// for websocket and graphql, http:// or https:// for socketio. May hold {{variables}}.": "ws:// o wss:// para websocket y graphql, http:// o https:// para socketio. Puede llevar {{variables}}.",
+        "websocket dials ws://, wss://; socketio dials http://, https://; graphql dials ws://, wss://; sse dials http://, https://; mqtt dials mqtt://, mqtts://, ws://, wss://; stomp dials stomp://, stomps://, ws://, wss://; grpc dials grpc://, grpcs://. May hold {{variables}}.": "websocket usa ws://, wss://; socketio usa http://, https://; graphql usa ws://, wss://; sse usa http://, https://; mqtt usa mqtt://, mqtts://, ws://, wss://; stomp usa stomp://, stomps://, ws://, wss://; grpc usa grpc://, grpcs://. Puede llevar {{variables}}.",
+        "The method it is written to, as package.Service/Method.": "El método al que se escribe, como package.Service/Method.",
+        "The request message written to the call, as the JSON or its text. May hold {{variables}}.": "El mensaje de la petición que se escribe en la llamada, como el JSON o su texto. Puede llevar {{variables}}.",
+        "Of a grpc connection: definition (the id of a saved one, list_grpc_definitions; without it the server is asked through reflection), authority, deadlineMs, includeDefaults, keepaliveMs, maximumMessageSizeKiB, verifyCertificate. Its headers are the metadata of every call.": "De una conexión grpc: definition (el id de una guardada, list_grpc_definitions; sin ella se le pregunta al servidor por reflection), authority, deadlineMs, includeDefaults, keepaliveMs, maximumMessageSizeKiB, verifyCertificate. Sus headers son la metadata de cada llamada.",
         "websocket when a new connection names none.": "websocket cuando una conexión nueva no indica ninguno.",
         "The environment it resolves against, by name or id. null: the one of the window.": "El entorno contra el que resuelve, por nombre o id. null: el de la ventana.",
         "The query the connection dials with, after what the url carries; lines like headers.": "La query con la que se conecta, después de la que ya lleva la url; líneas como headers.",
@@ -108,9 +122,9 @@
         "Whether restoring the window of the app opens it again.": "Si al restaurar la ventana de la app se vuelve a abrir.",
         "Of a graphql connection: protocol, connectionParams (JSON text, may hold {{variables}}), ackTimeoutMs, schema (the id of a saved schema).": "De una conexión graphql: protocol, connectionParams (texto JSON, puede llevar {{variables}}), ackTimeoutMs, schema (el id de un schema guardado).",
         "Of a websocket or graphql connection: subprotocols, maximumMessageSizeKiB, verifyCertificate.": "De una conexión websocket o graphql: subprotocols, maximumMessageSizeKiB, verifyCertificate.",
-        "Of a socketio connection: namespace, enginePath, engineTransport, auth (the auth of the handshake), disabledAuth, ackTimeoutMs, version, maximumMessageSizeKiB.": "De una conexión socketio: namespace, enginePath, engineTransport, auth (la auth del handshake), disabledAuth, ackTimeoutMs, version, maximumMessageSizeKiB.",
+        "Of a socketio connection: namespace, enginePath, engineTransport, auth (the auth of the handshake), disabledAuth, ackTimeoutMs, version, maximumMessageSizeKiB, verifyCertificate.": "De una conexión socketio: namespace, enginePath, engineTransport, auth (la auth del handshake), disabledAuth, ackTimeoutMs, version, maximumMessageSizeKiB, verifyCertificate.",
         "How it comes back when the server hangs up.": "Cómo vuelve cuando el servidor corta.",
-        "Whether it pings while quiet.": "Si hace ping mientras no hay tráfico.",
+        "Whether it pings while quiet. An sse connection probes the line: only intervalMs.": "Si hace ping mientras no hay tráfico. Una conexión sse sondea la línea: solo intervalMs.",
         "How long it may take to open, and encodeUrl.": "Cuánto puede tardar en abrir, y encodeUrl.",
         "JavaScript run on connect and on each message. Mandor runs a script only once the person approves it.": "JavaScript que corre al conectar y con cada mensaje. Mandor ejecuta un script solo cuando la persona lo aprueba.",
         "The id list_connections gives.": "El id que da list_connections.",
@@ -125,7 +139,7 @@
         "Convert the scripts of another app to the Mandor API. The answer names what could not be.": "Convierte los scripts de otra app a la API de Mandor. La respuesta nombra lo que no se pudo.",
         "Also remove what an earlier import of it wrote and the document no longer has.": "También quita lo que escribió un import anterior de él y el documento ya no tiene.",
         "Tell what the import would do, and write nothing.": "Dice qué haría el import, sin escribir nada.",
-        "request: HTTP and GraphQL requests; realtime: WebSocket and Socket.IO.": "request: requests de HTTP y GraphQL; realtime: WebSocket y Socket.IO.",
+        "request: HTTP, GraphQL and gRPC requests; realtime: WebSocket, Socket.IO, Server-Sent Events, MQTT, STOMP and gRPC.": "request: requests de HTTP, GraphQL y gRPC; realtime: WebSocket, Socket.IO, Server-Sent Events, MQTT, STOMP y gRPC.",
         "What the app calls it, unlike any other of its own.": "Cómo lo llama la app, distinto de todos los demás suyos.",
         "The git repository, as the person gave it: https://, ssh://, user@host:path, file:// or the absolute path of a bare repository folder. Empty, or one Mandor wrote. No password or token inside.": "El repositorio de git, como lo dio la persona: https://, ssh://, user@host:path, file:// o el path absoluto de una carpeta de repositorio bare. Vacío, o uno escrito por Mandor. Sin contraseña ni token dentro.",
         "The name of the example; a new name adds one.": "El nombre del ejemplo; un nombre nuevo agrega uno.",
@@ -142,7 +156,7 @@
         "{type: \"none\"} | {type: \"basic\"|\"digest\", username, password} | {type: \"bearer\", token, prefix?} | {type: \"apikey\", name, value, in: \"header\"|\"query\"|\"cookie\"|\"subprotocol\"} | {type: \"awsv4\", accessKeyId, secretAccessKey, region?, service?, sessionToken?} | {type: \"oauth2-client-credentials\", tokenUrl, clientId, clientSecret, clientAuth: \"basic\"|\"body\", scope?, audience?} | {type: \"oauth2-code-pkce\", authorizationUrl, tokenUrl, clientId, clientSecret?, scope?, redirectPort?} | {inherit: true}. Texts may hold {{variables}}.": "{type: \"none\"} | {type: \"basic\"|\"digest\", username, password} | {type: \"bearer\", token, prefix?} | {type: \"apikey\", name, value, in: \"header\"|\"query\"|\"cookie\"|\"subprotocol\"} | {type: \"awsv4\", accessKeyId, secretAccessKey, region?, service?, sessionToken?} | {type: \"oauth2-client-credentials\", tokenUrl, clientId, clientSecret, clientAuth: \"basic\"|\"body\", scope?, audience?} | {type: \"oauth2-code-pkce\", authorizationUrl, tokenUrl, clientId, clientSecret?, scope?, redirectPort?} | {inherit: true}. Los textos pueden llevar {{variables}}.",
         "The hash get_folder or the last write answered.": "El hash que respondió get_folder o la última escritura.",
         "The origin, by the name the app shows: \"Local\" is always there.": "El origen, por el nombre que muestra la app: \"Local\" siempre está.",
-        "request: HTTP and GraphQL. realtime: WebSocket and Socket.IO.": "request: HTTP y GraphQL. realtime: WebSocket y Socket.IO.",
+        "request: HTTP, GraphQL and gRPC. realtime: WebSocket, Socket.IO, Server-Sent Events, MQTT, STOMP and gRPC.": "request: HTTP, GraphQL y gRPC. realtime: WebSocket, Socket.IO, Server-Sent Events, MQTT, STOMP y gRPC.",
         "The hash list_workspaces or the last write answered.": "El hash que respondió list_workspaces o la última escritura.",
         "Everything in the workspace inherits it. null takes it away.": "Todo lo que hay en el workspace la hereda. null la quita.",
         "The environment it opens on, by name or id. null for none.": "El entorno con el que abre, por nombre o id. null para ninguno.",
@@ -186,10 +200,10 @@
         "Stops at the first request that does not pass.": "Se detiene en el primer request que no pasa.",
         "The id of a connection, as list_connections gives it.": "El id de una conexión, como lo da list_connections.",
         "The environment, by its name or its id. Absent takes the one of the connection, else the default one.": "El entorno, por su nombre o su id. Si falta, usa el de la conexión, y si no, el de por defecto.",
-        "Ids of saved items of the same workspace, sent in this order once it is open: messages for websocket, Socket.IO messages for socketio, operations for graphql.": "Ids de items guardados del mismo workspace, que se envían en este orden una vez abierta: mensajes para websocket, mensajes de Socket.IO para socketio, operaciones para graphql.",
-        "When to stop listening, checked once everything was sent: incoming messages, or results of operations for graphql.": "Cuándo dejar de escuchar, revisado una vez que todo se envió: mensajes entrantes, o resultados de operaciones para graphql.",
+        "Ids of saved items of the same workspace, sent in this order once it is open: messages for websocket, Socket.IO messages for socketio, MQTT messages for mqtt, STOMP messages for stomp, operations for graphql, gRPC messages for grpc (each goes to its method; those of a client or bidi streaming method share one call, whose sending ends after the last; a bidi one with \"waitFor\" ends once it is met or after 2 s of silence). An sse connection only receives: send nothing to it.": "Ids de items guardados del mismo workspace, que se envían en este orden una vez abierta: mensajes para websocket, mensajes de Socket.IO para socketio, mensajes MQTT para mqtt, mensajes STOMP para stomp, operaciones para graphql, mensajes gRPC para grpc (cada uno va a su método; los de un método de streaming de cliente o bidi comparten una llamada, cuyo envío termina tras el último; uno bidi con \"waitFor\" lo termina al cumplirse o tras 2 s de silencio). Una conexión sse solo recibe: no le envíes nada.",
+        "When to stop listening, checked once everything was sent: incoming messages, results of operations for graphql, or messages of the calls for grpc.": "Cuándo dejar de escuchar, revisado una vez que todo se envió: mensajes entrantes, resultados de operaciones para graphql, o mensajes de las llamadas para grpc.",
         "How many incoming messages to wait for; 1 when only \"event\" is written.": "Cuántos mensajes entrantes esperar; 1 cuando solo se escribe \"event\".",
-        "socketio only: counts the incoming messages of this event, acks aside.": "Solo socketio: cuenta los mensajes entrantes de este evento, sin contar los acks.",
+        "socketio, sse, mqtt and stomp only: counts the incoming messages of this event, acks aside. mqtt: a topic or a filter with + or #. stomp: a destination, as the message names it or as a subscription asked for it.": "Solo socketio, sse, mqtt y stomp: cuenta los mensajes entrantes de este evento, sin contar los acks. mqtt: un topic o un filtro con + o #. stomp: un destino, como lo nombra el mensaje o como lo pidió una suscripción.",
         "The most the whole test lasts, from the dial to the last message.": "Lo máximo que dura toda la prueba, desde la conexión hasta el último mensaje.",
         "The id of a request, message or GraphQL operation, as list_items gives it: not a folder, which get_folder reads.": "El id de un request, mensaje u operación GraphQL, como lo da list_items: no una carpeta, que la lee get_folder.",
         "Only these, beside the id, the name and the hash: [\"body\"]. Absent answers it whole.": "Solo estos, además del id, el nombre y el hash: [\"body\"]. Si falta, responde con todo.",
@@ -215,8 +229,8 @@
         "With \"curl\": the workspace of Request whose variables resolve its {{name}}.": "Con \"curl\": el workspace de Request cuyas variables resuelven su {{name}}.",
         "Answers a request of Request as a curl command instead of its fields.": "Responde un request de Request como comando curl en vez de sus campos.",
         "With \"as\": the environment, by name or id. Absent takes the default one.": "Con \"as\": el entorno, por nombre o id. Si falta, usa el de por defecto.",
-        "Fails a request no test checked when it answers 400 or more, or with errors of GraphQL, and any request, with tests or not, whose answer differs from its example, in body or Content-Type (`contract`), could not be judged against its schema (`contract-unchecked`), has a status with no example, on a request with examples of its own and a schema in some response of it (`contract-undocumented`), or is a 2xx to a body its bodySchema refuses (`contract-sent-body`). Absent, only a failed test or an error fails a request.": "Hace fallar un request que ninguna prueba revisó cuando responde 400 o más, o con errores de GraphQL, y cualquier request, con pruebas o sin ellas, cuya respuesta difiere de su ejemplo, en el body o el Content-Type (`contract`), no se pudo juzgar contra su schema (`contract-unchecked`), tiene un status sin ejemplo, en un request con ejemplos propios y con schema en alguna de sus respuestas (`contract-undocumented`) o es un 2xx a un body que su bodySchema rechaza (`contract-sent-body`). Si falta, solo una prueba fallida o un error hacen fallar un request.",
-        "Also fails the test when something sent or received differs from the schema of its message, or that schema could not check it; without tests, also a GraphQL operation the server refused.": "Hace fallar la prueba también cuando algo enviado o recibido difiere del schema de su mensaje, o ese schema no pudo comprobarlo; sin pruebas, también una operación de GraphQL que el servidor rechazó.",
+        "Fails a request no test checked when it answers 400 or more, a gRPC status other than OK, or errors of GraphQL, and any request, with tests or not, whose answer differs from its example, in body or Content-Type (`contract`), could not be judged against its schema (`contract-unchecked`), has a status with no example, on a request with examples of its own and a schema in some response of it (`contract-undocumented`), or is a 2xx to a body its bodySchema refuses (`contract-sent-body`). Absent, only a failed test or an error fails a request.": "Hace fallar un request que ninguna prueba revisó cuando responde 400 o más, un status de gRPC distinto de OK o errores de GraphQL, y cualquier request, con pruebas o sin ellas, cuya respuesta difiere de su ejemplo, en el body o el Content-Type (`contract`), no se pudo juzgar contra su schema (`contract-unchecked`), tiene un status sin ejemplo, en un request con ejemplos propios y con schema en alguna de sus respuestas (`contract-undocumented`) o es un 2xx a un body que su bodySchema rechaza (`contract-sent-body`). Si falta, solo una prueba fallida o un error hacen fallar un request.",
+        "Also fails the test when something sent or received differs from the schema of its message, or that schema could not check it; without tests, also a GraphQL operation the server refused, or a gRPC status other than OK.": "Hace fallar la prueba también cuando algo enviado o recibido difiere del schema de su mensaje, o ese schema no pudo comprobarlo; sin pruebas, también una operación de GraphQL que el servidor rechazó, o un status de gRPC distinto de OK.",
         "The id of a change, as list_changes gives it.": "El id de un cambio, como lo da list_changes.",
         "The name of the origin, as list_origins gives it.": "El nombre del origen, como lo da list_origins.",
         "all (default), only those that deleted something, or only those of this person.": "all (por defecto), solo los que eliminaron algo, o solo los de esta persona.",
@@ -248,7 +262,29 @@
         "Renames it and every request that calls it.": "La renombra, y con ella cada request que la llama.",
         "The id of a collection, folder or request: every request there calls it.": "El id de una colección, carpeta o request: todos los requests de ahí la llaman.",
         "The hash get_response or the last write answered.": "El hash que respondió get_response o la última escritura.",
-        "The name of a shared response: the example calls it, and is made into one when none has the name. false gives a shared one its own copy.": "El nombre de una respuesta compartida: el ejemplo la llama, y se convierte en una cuando ninguna tiene ese nombre. false le da a uno compartido su propia copia."
+        "The name of a shared response: the example calls it, and is made into one when none has the name. false gives a shared one its own copy.": "El nombre de una respuesta compartida: el ejemplo la llama, y se convierte en una cuando ninguna tiene ese nombre. false le da a uno compartido su propia copia.",
+        "Of an answer of events (text/event-stream): stops after this many. Absent, 100.": "De una respuesta de eventos (text/event-stream): para tras este número. Ausente, 100.",
+        "Of an answer of events: stops this long after it started. Absent, 10.": "De una respuesta de eventos: para cuando pasa este tiempo desde que empezó. Ausente, 10.",
+        "Of an sse connection, which only receives: maximumMessageSizeKiB (the largest event), verifyCertificate.": "De una conexión sse, que solo recibe: maximumMessageSizeKiB (el evento más grande), verifyCertificate.",
+        "Where it is published, as sensors/kitchen. No + or #. May hold {{variables}}.": "Dónde se publica, como sensors/kitchen. Sin + ni #. Puede llevar {{variables}}.",
+        "0 at most once (default), 1 at least once, 2 exactly once.": "0 como máximo una vez (por defecto), 1 al menos una vez, 2 exactamente una vez.",
+        "Whether the broker keeps it for those who subscribe later.": "Si el broker lo conserva para quien se suscriba después.",
+        "MQTT 5 only, sent whole: contentType, responseTopic, correlationData, messageExpirySeconds, userProperties (lines). A 3.1.1 connection keeps them and does not send them.": "Solo MQTT 5, se envía completo: contentType, responseTopic, correlationData, messageExpirySeconds, userProperties (líneas). Una conexión 3.1.1 las guarda y no las envía.",
+        "Of an mqtt connection: version (5 or 3.1.1), clientId, cleanStart, sessionExpirySeconds, keepaliveSeconds, will {topic, payload, qos, retain, delaySeconds}, userProperties, alpn, maximumMessageSizeKiB, verifyCertificate. Its username and password go in auth, type basic.": "De una conexión mqtt: version (5 o 3.1.1), clientId, cleanStart, sessionExpirySeconds, keepaliveSeconds, will {topic, payload, qos, retain, delaySeconds}, userProperties, alpn, maximumMessageSizeKiB, verifyCertificate. Su usuario y contraseña van en auth, tipo basic.",
+        "Host and port of the server, as in localhost:50051; without TLS unless it says grpcs:// or https://. May hold variables and a path prefix.": "Host y puerto del servidor, como en localhost:50051; sin TLS salvo que diga grpcs:// o https://. Puede llevar variables y un prefijo de ruta.",
+        "The metadata of the call, as lines like {\"key\", \"value\"}.": "La metadata de la llamada, como líneas del tipo {\"key\", \"value\"}.",
+        "{method, message, definition?, authority?, deadlineMs?, connectTimeoutMs?, includeDefaults?, keepaliveMs?}: method is package.Service/Method, message is the JSON text of the request message, definition is the id of one saved in the workspace (list_grpc_definitions); without it the server is asked through reflection. Only unary and server streaming calls are sent. An update sends it whole.": "{method, message, definition?, authority?, deadlineMs?, connectTimeoutMs?, includeDefaults?, keepaliveMs?}: method es package.Service/Method, message es el texto JSON del mensaje de la llamada, definition es el id de una guardada en el workspace (list_grpc_definitions); sin ella se le pregunta al servidor por reflection. Solo se envían llamadas unary y de server streaming. Una actualización lo manda entero.",
+        "With it, that definition comes with its files and the methods they declare.": "Con él, esa definición viene con sus archivos y los métodos que declaran.",
+        "The definition to change; without it a new one is saved.": "La definición a cambiar; sin él se guarda una nueva.",
+        "The hash list_grpc_definitions or the last write answered.": "El hash que respondió list_grpc_definitions o la última escritura.",
+        "Every .proto of the definition, each with the path its imports name it by and its whole text.": "Cada .proto de la definición, con la ruta por la que lo nombran sus import y su texto entero.",
+        "The id of the definition, as list_grpc_definitions gives it.": "El id de la definición, como lo da list_grpc_definitions.",
+        "Of a gRPC request only.": "Solo de un request de gRPC.",
+        "Of a stomp connection: version (negotiate, 1.2, 1.1 or 1.0), host (the virtual host), connectHeaders (lines of the CONNECT frame, as a token or a client-id), heartbeatOutMs, heartbeatInMs (0 turns a beat off), maximumMessageSizeKiB, verifyCertificate. Its login and passcode go in auth, type basic.": "De una conexión stomp: version (negotiate, 1.2, 1.1 o 1.0), host (el host virtual), connectHeaders (líneas del frame CONNECT, como un token o un client-id), heartbeatOutMs, heartbeatInMs (0 apaga un latido), maximumMessageSizeKiB, verifyCertificate. Su login y passcode van en auth, tipo basic.",
+        "Where it is sent, as /queue/orders. May hold {{variables}}.": "Adónde se envía, como /queue/orders. Puede llevar {{variables}}.",
+        "Whether the broker is asked to confirm it with a RECEIPT; true when absent.": "Si se pide al broker que lo confirme con un RECEIPT; true si falta.",
+        "The headers of the SEND frame, lines of key and value; a content-type here takes the place of the one of payloadType.": "Las cabeceras del frame SEND, líneas de clave y valor; un content-type aquí sustituye al de payloadType.",
+        "Of an mqtt or stomp connection, what it asks for when it opens, the whole list: {destination, enabled, color} and, of mqtt, mqtt: {qos, noLocal, retainAsPublished, retainHandling}; of stomp, stomp: {ack (auto, client or client-individual), headers}.": "De una conexión mqtt o stomp, lo que pide al abrir, la lista completa: {destination, enabled, color} y, de mqtt, mqtt: {qos, noLocal, retainAsPublished, retainHandling}; de stomp, stomp: {ack (auto, client o client-individual), headers}."
     },
     "fields": {
         "save_example.headers.name": {
@@ -363,6 +399,14 @@
             "en": "Checks the certificate of a wss server. Default true.",
             "es": "Comprueba el certificado de un servidor wss. Por defecto, true."
         },
+        "sse.maximumMessageSizeKiB": {
+            "en": "The largest event taken in, in KiB; a bigger one closes the connection. Default 102400.",
+            "es": "El evento más grande que se recibe, en KiB; uno mayor cierra la conexión. Por defecto, 102400."
+        },
+        "sse.verifyCertificate": {
+            "en": "Checks the certificate of an https server. Default true.",
+            "es": "Comprueba el certificado de un servidor https. Por defecto, true."
+        },
         "socketio.namespace": {
             "en": "The namespace joined. Default /.",
             "es": "El namespace al que se une. Por defecto, /."
@@ -394,6 +438,10 @@
         "socketio.maximumMessageSizeKiB": {
             "en": "The largest message taken in, in KiB. Default 102400.",
             "es": "El mensaje más grande que se recibe, en KiB. Por defecto, 102400."
+        },
+        "socketio.verifyCertificate": {
+            "en": "Checks the certificate of an https server. Default true.",
+            "es": "Comprueba el certificado de un servidor https. Por defecto, true."
         },
         "retry.attempts": {
             "en": "Attempts to come back. Default 5.",
@@ -634,6 +682,190 @@
         "save_response.headers.schema": {
             "en": "The JSON Schema of its value, or its text.",
             "es": "El JSON Schema de su valor, o su texto."
+        },
+        "properties.contentType": {
+            "en": "The content type of the payload.",
+            "es": "El tipo de contenido del payload."
+        },
+        "properties.responseTopic": {
+            "en": "The topic an answer is expected on.",
+            "es": "El topic en el que se espera la respuesta."
+        },
+        "properties.correlationData": {
+            "en": "Text an answer gives back to tie it to this message.",
+            "es": "Texto que la respuesta devuelve para atarla a este mensaje."
+        },
+        "properties.messageExpirySeconds": {
+            "en": "Seconds the broker holds it before dropping it.",
+            "es": "Segundos que el broker lo guarda antes de descartarlo."
+        },
+        "mqtt.version": {
+            "en": "The protocol: 5 or 3.1.1. Default 5.",
+            "es": "El protocolo: 5 o 3.1.1. Por defecto, 5."
+        },
+        "mqtt.clientId": {
+            "en": "The client id. Empty: one of its own each time.",
+            "es": "El client id. Vacío: uno propio cada vez."
+        },
+        "mqtt.cleanStart": {
+            "en": "Whether it starts with no session of before. Default true.",
+            "es": "Si empieza sin la sesión de antes. Por defecto, true."
+        },
+        "mqtt.sessionExpirySeconds": {
+            "en": "Seconds the broker keeps the session after a close.",
+            "es": "Segundos que el broker conserva la sesión tras un cierre."
+        },
+        "mqtt.keepaliveSeconds": {
+            "en": "Seconds between pings. 0 sends none.",
+            "es": "Segundos entre pings. 0 no envía ninguno."
+        },
+        "mqtt.will": {
+            "en": "The message the broker publishes if the connection drops.",
+            "es": "El mensaje que el broker publica si la conexión se cae."
+        },
+        "mqtt.will.topic": {
+            "en": "Where the broker publishes it.",
+            "es": "Dónde lo publica el broker."
+        },
+        "mqtt.will.payload": {
+            "en": "What it says, as text.",
+            "es": "Lo que dice, como texto."
+        },
+        "mqtt.will.qos": {
+            "en": "0, 1 or 2.",
+            "es": "0, 1 o 2."
+        },
+        "mqtt.will.retain": {
+            "en": "Whether the broker keeps it.",
+            "es": "Si el broker lo conserva."
+        },
+        "mqtt.will.delaySeconds": {
+            "en": "Seconds the broker waits before publishing it. MQTT 5 only.",
+            "es": "Segundos que el broker espera antes de publicarlo. Solo MQTT 5."
+        },
+        "mqtt.alpn": {
+            "en": "Protocol names offered in the TLS handshake.",
+            "es": "Nombres de protocolo que se ofrecen en el handshake TLS."
+        },
+        "mqtt.maximumMessageSizeKiB": {
+            "en": "The largest message taken in, in KiB.",
+            "es": "El mensaje más grande que se recibe, en KiB."
+        },
+        "mqtt.verifyCertificate": {
+            "en": "Checks the certificate of an mqtts or wss broker. Default true.",
+            "es": "Comprueba el certificado de un broker mqtts o wss. Por defecto, true."
+        },
+        "stomp.version": {
+            "en": "The protocol: negotiate, 1.2, 1.1 or 1.0. Default negotiate.",
+            "es": "El protocolo: negotiate, 1.2, 1.1 o 1.0. Por defecto, negotiate."
+        },
+        "stomp.host": {
+            "en": "The virtual host. Empty: the one the broker has by default.",
+            "es": "El host virtual. Vacío: el que el broker tiene por defecto."
+        },
+        "stomp.heartbeatOutMs": {
+            "en": "Milliseconds between the beats it offers to send. 0 offers none.",
+            "es": "Milisegundos entre los latidos que ofrece enviar. 0 no ofrece ninguno."
+        },
+        "stomp.heartbeatInMs": {
+            "en": "Milliseconds between the beats it asks of the broker. 0 asks none.",
+            "es": "Milisegundos entre los latidos que pide al broker. 0 no pide ninguno."
+        },
+        "stomp.maximumMessageSizeKiB": {
+            "en": "The largest frame taken in, in KiB.",
+            "es": "El frame más grande que se recibe, en KiB."
+        },
+        "stomp.verifyCertificate": {
+            "en": "Checks the certificate of a stomps or wss broker. Default true.",
+            "es": "Comprueba el certificado de un broker stomps o wss. Por defecto, true."
+        },
+        "subscriptions.destination": {
+            "en": "The topic filter of mqtt, with + or # if wanted, or the destination of stomp.",
+            "es": "El filtro de topic de mqtt, con + o # si se quiere, o el destino de stomp."
+        },
+        "subscriptions.enabled": {
+            "en": "Whether it is asked for when the connection opens.",
+            "es": "Si se pide cuando la conexión abre."
+        },
+        "subscriptions.color": {
+            "en": "The color its messages are marked with in the app.",
+            "es": "El color con el que la app marca sus mensajes."
+        },
+        "subscriptions.mqtt": {
+            "en": "How the broker is to deliver it.",
+            "es": "Cómo debe entregarlo el broker."
+        },
+        "subscriptions.mqtt.qos": {
+            "en": "The highest QoS asked for: 0, 1 or 2.",
+            "es": "El QoS máximo que se pide: 0, 1 o 2."
+        },
+        "subscriptions.mqtt.noLocal": {
+            "en": "MQTT 5: do not send back what this connection publishes.",
+            "es": "MQTT 5: no devuelve lo que publica esta conexión."
+        },
+        "subscriptions.mqtt.retainAsPublished": {
+            "en": "MQTT 5: keep the retain mark as it was published.",
+            "es": "MQTT 5: conserva la marca retain como se publicó."
+        },
+        "subscriptions.mqtt.retainHandling": {
+            "en": "MQTT 5: retained messages on subscribing: 0 send, 1 only if new, 2 none.",
+            "es": "MQTT 5: mensajes retenidos al suscribirse: 0 se envían, 1 solo si es nueva, 2 ninguno."
+        },
+        "grpc.method": {
+            "en": "The method, as package.Service/Method.",
+            "es": "El método, como package.Service/Method."
+        },
+        "grpc.message": {
+            "en": "The request message, as JSON text.",
+            "es": "El mensaje de la llamada, como texto JSON."
+        },
+        "grpc.definition": {
+            "en": "The id of a definition saved in the workspace.",
+            "es": "El id de una definición guardada en el workspace."
+        },
+        "grpc.authority": {
+            "en": "The :authority of the call.",
+            "es": "El :authority de la llamada."
+        },
+        "grpc.deadlineMs": {
+            "en": "How long the server has to answer, in milliseconds.",
+            "es": "Cuánto tiene el servidor para responder, en milisegundos."
+        },
+        "grpc.connectTimeoutMs": {
+            "en": "How long to wait for the connection, in milliseconds.",
+            "es": "Cuánto esperar la conexión, en milisegundos."
+        },
+        "grpc.includeDefaults": {
+            "en": "Whether the answer writes the fields that hold their default.",
+            "es": "Si la respuesta escribe los campos con su valor por defecto."
+        },
+        "grpc.keepaliveMs": {
+            "en": "How often the connection is pinged, in milliseconds.",
+            "es": "Cada cuánto se hace ping a la conexión, en milisegundos."
+        },
+        "grpc.maximumMessageSizeKiB": {
+            "en": "The largest message taken in, in KiB.",
+            "es": "El mensaje más grande que se recibe, en KiB."
+        },
+        "grpc.verifyCertificate": {
+            "en": "Checks the certificate of a grpcs server. Default true.",
+            "es": "Comprueba el certificado de un servidor grpcs. Por defecto, true."
+        },
+        "files.path": {
+            "en": "The path its imports name it by.",
+            "es": "La ruta por la que lo nombran sus import."
+        },
+        "files.text": {
+            "en": "The whole text of the file.",
+            "es": "El texto entero del archivo."
+        },
+        "subscriptions.stomp": {
+            "en": "What STOMP asks for besides the destination.",
+            "es": "Lo que STOMP pide además del destino."
+        },
+        "subscriptions.stomp.ack": {
+            "en": "Who says a message was taken: auto (default), client or client-individual.",
+            "es": "Quién dice que un mensaje se recibió: auto (por defecto), client o client-individual."
         }
     },
     "notes": {}

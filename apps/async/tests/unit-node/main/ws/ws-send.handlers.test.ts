@@ -23,6 +23,7 @@ import {
 import type { SocketManager, SocketManagerEvents } from '../../../../src/main/ws/socket-manager.js';
 import type { SocketSendRequest } from '@mandor/runner';
 import { registerWsHandlers } from '../../../../src/main/ws/ws.handlers.js';
+import { idleCalls } from './support/idle-calls.js';
 
 let ipc: IpcSpy;
 let window: WindowSpy;
@@ -42,7 +43,13 @@ function manager(): SocketManager {
             return Promise.resolve();
         },
         retryNow: () => Promise.resolve(),
+        checkLines: () => undefined,
         startOperation: () => Promise.resolve(undefined),
+        subscribe: () => Promise.resolve(),
+        unsubscribe: () => Promise.resolve(),
+        rememberSubscription: () => undefined,
+        acknowledge: () => Promise.resolve({ confirmed: true }),
+        calls: idleCalls(),
         stopOperation: () => Promise.resolve(),
         send: (request) => {
             if (!live.has(request.connectionId)) {

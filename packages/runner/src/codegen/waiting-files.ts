@@ -17,6 +17,7 @@ const SLOTS_OF_TYPE: { [T in SendableBody['type']]: (body: SendableBodyOf<T>) =>
             .filter((field) => field.enabled && field.kind === 'file')
             .map(({ key, value, local }) => ({ field: key, path: value, local })),
     graphql: noSlots,
+    grpc: noSlots,
     json: noSlots,
     none: noSlots,
     text: noSlots,

@@ -7,6 +7,7 @@ import {
     resolvedHandshake,
 } from '@mandor/schema';
 import {
+    addressToKeep,
     computeDynamicValues,
     resolveTemplates,
     urlWithQuery,
@@ -25,7 +26,9 @@ export function effectiveUrlOf(
     scope: VariableScope,
     defaults: ConnectionDefaults = FACTORY_CONNECTION_DEFAULTS,
 ): string {
-    const templates: Record<string, string> = { url: connection.url };
+    const templates: Record<string, string> = {
+        url: addressToKeep(connection.url, connection.transport),
+    };
 
     for (const [index, line] of (connection.params ?? []).entries()) {
         const at = String(index);

@@ -1,6 +1,7 @@
 import { useTranslator } from '@mandor/i18n';
 import { useCallback, useSyncExternalStore } from 'react';
 
+import { titleOrKnown } from '../tab/known-titles.js';
 import type { TabKindSpec } from '../tab/tab-kind-registry.js';
 import { shownTitle } from '../tab/tab-title.js';
 import type { Tab } from '../tab/tab.js';
@@ -21,7 +22,11 @@ export function useTabTitle(kind: TabKindSpec, resource: Tab['resource']): strin
     );
     const translate = useTranslator();
     const read = useCallback(
-        () => shownTitle(kind.title(resource, translate), translate),
+        () =>
+            shownTitle(
+                titleOrKnown({ kind: kind.id, resource }, kind.title(resource, translate)),
+                translate,
+            ),
         [kind, resource, translate],
     );
 

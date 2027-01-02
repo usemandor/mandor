@@ -68,6 +68,9 @@ type ResolveOptions = {
     onUnfilled?: ((unfilled: Unfilled) => void) | undefined;
 };
 
+/** What a url with no scheme goes over, where the body says it is not http. */
+const SCHEME_OF_BODY: Partial<Record<HttpSend['body']['type'], 'grpc'>> = { grpc: 'grpc' };
+
 const NO_AUTH_PARTS: AuthParts = { headers: [], query: [], cookies: [], subprotocols: [] };
 
 /** What `resolvedRequestOf` adds to the options of a send: whether a token is asked for, and how. */
@@ -207,6 +210,7 @@ export async function resolvedRequestOf(
             literal: parts.query,
             encode: encodeUrl,
         },
+        scheme: SCHEME_OF_BODY[request.body.type],
     });
 
     if (!url.ok) {

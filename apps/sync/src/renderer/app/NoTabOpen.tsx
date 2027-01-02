@@ -23,6 +23,9 @@ export function NoTabOpen() {
                 <CommandAction command="request.newGraphql" icon="graphql">
                     {requests('graphqlRequest')}
                 </CommandAction>
+                <CommandAction command="request.newGrpc" icon="transport-grpc">
+                    {requests('grpcRequest')}
+                </CommandAction>
                 <SyncImportAction place="empty" />
             </EmptyActions>
             <EmptyActions>

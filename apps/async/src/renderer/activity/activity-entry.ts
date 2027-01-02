@@ -1,4 +1,5 @@
 import type { ActivityRecord, ErrorCode, WsScriptNote } from '@mandor/ipc';
+import type { ConnectionTransport } from '@mandor/schema';
 
 /**
  * A frame the window followed against the operations alive on its connection. `late` says it
@@ -8,7 +9,22 @@ import type { ActivityRecord, ErrorCode, WsScriptNote } from '@mandor/ipc';
 export type FollowedRecord = ActivityRecord & { late?: boolean | undefined };
 
 /** A recorded frame plus the environment main used when it opened the socket. */
-export type ConnectionMessage = FollowedRecord & { environmentId: string | null };
+export type ConnectionMessage = FollowedRecord & {
+    environmentId: string | null;
+    /** The row says the name of the event before its payload: the server named it, on purpose. */
+    namedInRow?: true | undefined;
+    /** What the broker made of a publish it was to answer for; absent until it says. */
+    confirmation?: PublishConfirmation | undefined;
+    /** What the person told the broker of a message that waited for it. */
+    answered?: AckAnswer | undefined;
+    /** Whether a receipt of the broker said it took that answer. */
+    answerConfirmed?: boolean | undefined;
+};
+
+export type AckAnswer = 'acknowledged' | 'rejected';
+
+/** What is known of a publish the broker answers for; `unknown` when no answer came. */
+export type PublishConfirmation = 'confirmed' | 'refused' | 'unknown';
 
 /** A network failure with the moment it happened: the activity log needs both. */
 export type ConnectionFault = {
@@ -18,6 +34,8 @@ export type ConnectionFault = {
     message?: string | undefined;
     /** What the server answered, or the value or name that could not be sent. */
     answer?: string | undefined;
+    /** What the connection it happened to speaks: some words name its schemes. */
+    transport?: ConnectionTransport | undefined;
 };
 
 /** The socket of a connection coming up or going down: the lines that frame what it moved. */
@@ -42,7 +60,15 @@ export type ConnectionFaultEntry = Timed & {
 };
 
 export type ConnectionStatusEntry = Timed & {
-    detail: { status: ConnectionStatus };
+    /**
+     * `resumedAfter` is the id a stream of events asked to carry on after, and `byServer` that
+     * the server was who disconnected the socket.
+     */
+    detail: {
+        status: ConnectionStatus;
+        byServer?: boolean | undefined;
+        resumedAfter?: string | undefined;
+    };
     kind: 'connection-status';
 };
 

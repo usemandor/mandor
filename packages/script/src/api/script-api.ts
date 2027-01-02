@@ -139,6 +139,7 @@ export const SCRIPT_API: readonly ApiEntry[] = [
     mandorEntry('message', 'message.direction', "'incoming' | 'outgoing'"),
     mandorEntry('message', 'message.binary', 'boolean'),
     mandorEntry('message', 'message.event', TEXT_OR_NOTHING),
+    mandorEntry('message', 'message.eventId', TEXT_OR_NOTHING),
     mandorEntry('message', 'message.json', '(): MandorSample'),
     mandorEntry('socket', 'socket.send', '(text: string): void', ['text']),
     mandorEntry(

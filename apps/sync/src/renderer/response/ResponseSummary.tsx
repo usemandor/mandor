@@ -41,8 +41,7 @@ export function ResponseSummary({ children, response }: ResponseSummaryProps) {
             data-part="response-summary"
             data-state="done"
         >
-            <ResponseStatus status={response.status} statusText={response.statusText} />
-            <Separator />
+            <SummaryStatus status={response.status} statusText={response.statusText} />
             <ResponseFact
                 label={labels('responseTime')}
                 part="response-time"
@@ -66,6 +65,23 @@ export function ResponseSummary({ children, response }: ResponseSummaryProps) {
             <GraphqlUninspectedBadge uninspected={graphqlUninspected} />
             <SummaryExtras>{children}</SummaryExtras>
         </div>
+    );
+}
+
+/**
+ * The status, once the server has said one: a gRPC stream says its own after the last message,
+ * so until then there is none to draw.
+ */
+function SummaryStatus({ status, statusText }: Pick<HttpResponse, 'status' | 'statusText'>) {
+    if (status === 0 && statusText === '') {
+        return null;
+    }
+
+    return (
+        <>
+            <ResponseStatus status={status} statusText={statusText} />
+            <Separator />
+        </>
     );
 }
 

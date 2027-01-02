@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { historyEntrySchema } from '../../src/history/history-entry-schema.js';
-import { historySummaryOf, historySummarySchema } from '../../src/history/history-summary.js';
+import {
+    historySummaryOf,
+    historySummarySchema,
+    stoppedByPerson,
+} from '../../src/history/history-summary.js';
 
 const ID = '7d9c1f0e-3b52-4a56-8d1b-6f2a9e4c7b10';
 
@@ -52,6 +56,25 @@ describe('historySummaryOf', () => {
         expect(historySummarySchema.parse(summary)).toEqual(summary);
     });
 
+    it('reads a stream the person stopped as the answer it was, and one cut as a failure', () => {
+        const ended = (code: string, rest: object) =>
+            historyEntrySchema.parse({
+                ...base,
+                outcome: { kind: 'failure', code, message: '', ...rest },
+            });
+        const stopped = ended('request-aborted', { response });
+        const cut = ended('request-failed', { response });
+        const never = ended('request-aborted', {});
+
+        expect(historySummaryOf(stopped).outcome).toMatchObject({ kind: 'response', status: 404 });
+        expect(historySummaryOf(cut).outcome).toEqual({ kind: 'failure', code: 'request-failed' });
+        expect([stopped, cut, never].map(({ outcome }) => stoppedByPerson(outcome))).toEqual([
+            true,
+            false,
+            false,
+        ]);
+    });
+
     it('says a send was GraphQL, with the operation it ran, and nothing of the query', () => {
         const entry = historyEntrySchema.parse({
             ...base,
@@ -61,6 +84,18 @@ describe('historySummaryOf', () => {
         const summary = historySummaryOf(entry);
 
         expect(summary.graphql).toEqual({ operationName: 'Hero' });
+        expect(historySummarySchema.parse(summary)).toEqual(summary);
+    });
+
+    it('says the method a send of gRPC called', () => {
+        const entry = historyEntrySchema.parse({
+            ...base,
+            request: { ...base.request, grpc: { method: 'shop.Orders/Get' } },
+            outcome: { kind: 'response', response },
+        });
+        const summary = historySummaryOf(entry);
+
+        expect(summary.grpc).toEqual({ method: 'shop.Orders/Get' });
         expect(historySummarySchema.parse(summary)).toEqual(summary);
     });
 

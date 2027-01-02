@@ -21,9 +21,9 @@ description: O que verificar quando um request falha, uma variável sai como est
     </li>
     <li>
         <q>O tempo limite do request expirou antes de o response completo chegar.</q> Aumente o
-        <strong>Tempo limite</strong>, ou o <strong>Tempo limite do handshake</strong> no Realtime.
-        Se a mensagem disser que o servidor pode ter aplicado a alteração, verifique antes de enviar
-        de novo.
+        <strong>Tempo limite</strong>, ou o <strong>Tempo limite de conexão</strong> no Realtime. Se
+        a mensagem disser que o servidor pode ter aplicado a alteração, verifique antes de enviar de
+        novo.
     </li>
     <li>
         <q>O response é maior que o limite que este request permite.</q> Aumente
@@ -34,8 +34,11 @@ description: O que verificar quando um request falha, uma variável sai como est
         <a href="{{docs}}request/network.html#redirects">redirecionamentos</a>.
     </li>
     <li>
-        WebSocket e GraphQL aceitam endereços <code>ws</code> ou <code>wss</code>; o Socket.IO
-        aceita <code>http</code> ou <code>https</code>.
+        WebSocket e GraphQL aceitam endereços <code>ws</code> ou <code>wss</code>; Socket.IO e
+        Server-Sent Events aceitam <code>http</code> ou <code>https</code>. MQTT aceita
+        <code>mqtt</code>, <code>mqtts</code>, <code>ws</code> ou <code>wss</code>. STOMP aceita
+        <code>stomp</code>, <code>stomps</code>, <code>ws</code> ou <code>wss</code>. gRPC aceita
+        <code>grpc</code> ou <code>grpcs</code>.
     </li>
 </ul>
 

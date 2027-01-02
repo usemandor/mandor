@@ -212,7 +212,9 @@ export function terminalStep(step: CollectionRunStep, output: Output, told = fal
         ...consoleLines(step, output),
     ];
 
-    output.write(`${headOf(step, output)}  ${statusText(step.status, output)}  ${time}\n`);
+    output.write(
+        `${headOf(step, output)}  ${statusText(step.status, output, step.method)}  ${time}\n`,
+    );
     output.write(details.join(''));
 }
 

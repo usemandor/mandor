@@ -1,12 +1,8 @@
 import { useMessages } from '@mandor/i18n';
 
-import type { ConnectionStatus, ConnectionStatusEntry } from '../../activity-entry.js';
+import type { ConnectionStatusEntry } from '../../activity-entry.js';
+import { statusLabelOf } from '../../lib/entry-words.js';
 import { DockBand } from './DockBand.js';
-
-const LABEL_OF_STATUS: Record<ConnectionStatus, 'stateConnected' | 'stateDisconnected'> = {
-    connected: 'stateConnected',
-    disconnected: 'stateDisconnected',
-};
 
 type ConnectionStatusDetailProps = {
     entry: ConnectionStatusEntry;
@@ -14,10 +10,12 @@ type ConnectionStatusDetailProps = {
 
 /**
  * The socket coming up or going down, read in the same dock as any other line. Its moment is the
- * band's to say, as for a frame; the dock says only what happened.
+ * band's to say, as for a frame; the dock says only what happened, and why nothing tries again
+ * where its server was who disconnected it.
  */
 export function ConnectionStatusDetail({ entry }: ConnectionStatusDetailProps) {
     const messages = useMessages('connections');
+    const { byServer } = entry.detail;
 
     return (
         <>
@@ -28,7 +26,11 @@ export function ConnectionStatusDetail({ entry }: ConnectionStatusDetailProps) {
                 data-part="activity-detail"
             >
                 <p className="text-sm text-text-secondary">
-                    {messages(LABEL_OF_STATUS[entry.detail.status])}
+                    {messages(
+                        byServer === true
+                            ? 'stateDisconnectedByServerHelp'
+                            : statusLabelOf(entry.detail),
+                    )}
                 </p>
             </div>
         </>

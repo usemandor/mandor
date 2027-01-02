@@ -38,6 +38,7 @@ const READS = [
     'get_folder',
     'get_globals',
     'list_graphql_schemas',
+    'list_grpc_definitions',
     'list_changes',
     'get_change',
 ];
@@ -57,6 +58,7 @@ const DELETES = [
     'delete_model',
     'delete_response',
     'delete_graphql_schema',
+    'delete_grpc_definition',
     'restore_change',
     'empty_origin',
     'remove_origin',
@@ -69,10 +71,18 @@ const WRITES = [
     'update_request',
     'create_graphql_request',
     'update_graphql_request',
+    'create_grpc_request',
+    'update_grpc_request',
     'create_message',
     'update_message',
     'create_socketio_message',
     'update_socketio_message',
+    'create_mqtt_message',
+    'update_mqtt_message',
+    'create_stomp_message',
+    'create_grpc_message',
+    'update_stomp_message',
+    'update_grpc_message',
     'create_graphql_operation',
     'update_graphql_operation',
     'create_connection',
@@ -92,6 +102,7 @@ const WRITES = [
     'move_node',
     'update_globals',
     'save_graphql_schema',
+    'save_grpc_definition',
 ];
 
 const SENDS = ['send_request', 'run_collection', 'test_connection'];

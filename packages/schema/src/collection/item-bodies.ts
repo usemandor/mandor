@@ -1,14 +1,22 @@
 import { z } from 'zod';
 
+import { GRPC_MESSAGE_ITEM_KIND } from '../message/grpc-message-item-kind.js';
+import { grpcMessageItemSchema } from '../message/grpc-message-item-schema.js';
 import { MESSAGE_ITEM_KIND } from '../message/message-item-kind.js';
 import { messageItemSchema } from '../message/message-item-schema.js';
+import { MQTT_MESSAGE_ITEM_KIND } from '../message/mqtt-message-item-kind.js';
+import { mqttMessageItemSchema } from '../message/mqtt-message-item-schema.js';
 import { exampleEntrySchema } from '../named-response/shared-entry.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from '../message/socketio-message-item-kind.js';
 import { socketIoMessageItemSchema } from '../message/socketio-message-item-schema.js';
+import { STOMP_MESSAGE_ITEM_KIND } from '../message/stomp-message-item-kind.js';
+import { stompMessageItemSchema } from '../message/stomp-message-item-schema.js';
 import { OPERATION_ITEM_KIND } from '../operation/operation-item-kind.js';
 import { operationItemSchema } from '../operation/operation-item-schema.js';
 import { GRAPHQL_REQUEST_ITEM_KIND } from '../request/graphql-request-item-kind.js';
 import { graphqlRequestItemFields } from '../request/graphql-request-item-schema.js';
+import { GRPC_REQUEST_ITEM_KIND } from '../request/grpc-request-item-kind.js';
+import { grpcRequestItemFields } from '../request/grpc-request-item-schema.js';
 import { currentItemOf } from '../request/legacy-graphql-body.js';
 import { REQUEST_ITEM_KIND } from '../request/request-item-kind.js';
 import {
@@ -58,10 +66,17 @@ export const itemBodySchemas = {
     [GRAPHQL_REQUEST_ITEM_KIND]: graphqlRequestItemFields
         .omit({ name: true })
         .extend(writtenSettings),
+    [GRPC_REQUEST_ITEM_KIND]: grpcRequestItemFields.omit({ name: true }).extend(writtenSettings),
     [MESSAGE_ITEM_KIND]: messageItemSchema.omit({ name: true }),
     [SOCKETIO_MESSAGE_ITEM_KIND]: socketIoMessageItemSchema.omit({ name: true }),
     [OPERATION_ITEM_KIND]: operationItemSchema.omit({ name: true }),
+    [MQTT_MESSAGE_ITEM_KIND]: mqttMessageItemSchema.omit({ name: true }),
+    [STOMP_MESSAGE_ITEM_KIND]: stompMessageItemSchema.omit({ name: true }),
+    [GRPC_MESSAGE_ITEM_KIND]: grpcMessageItemSchema.omit({ name: true }),
 };
+
+/** Every kind of item some app opens. */
+export type ItemKind = keyof typeof itemBodySchemas;
 
 /** A map, so a kind named like a property of an object is a kind nobody opens. */
 const SCHEMA_OF_KIND = new Map<string, z.ZodType>(Object.entries(itemBodySchemas));

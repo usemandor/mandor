@@ -50,4 +50,24 @@ describe('the words of a failed send', () => {
         expect(errorMessageOf('socket hang up')).toBe('socket hang up');
         expect(errorMessageOf('')).toBe('unknown error');
     });
+
+    it.each([
+        [
+            'OpenSSL',
+            '80D90000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl\\record\\methods\\tlsany_meth.c:77:\n',
+            'wrong version number',
+        ],
+        [
+            'BoringSSL',
+            '56143813140352:error:100000f7:SSL routines:OPENSSL_internal:WRONG_VERSION_NUMBER:../../third_party/boringssl/src/ssl/tls_record.cc:127:\n',
+            'wrong version number',
+        ],
+        [
+            'an alert',
+            'write EPROTO 80D90000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:ssl\\record\\rec_layer_s3.c:918:SSL alert number 40\n',
+            'write EPROTO ssl/tls alert handshake failure',
+        ],
+    ])('tells an error of %s by its reason alone', (_library, raw, said) => {
+        expect(errorMessageOf(new Error(raw))).toBe(said);
+    });
 });

@@ -42,7 +42,7 @@ describe('the transport of the bar', () => {
         );
     });
 
-    it('offers the three transports, whichever one is in use', () => {
+    it('offers every transport, whichever one is in use', () => {
         draw('socketio');
         openList('Connection type: Socket.IO');
 
@@ -50,6 +50,10 @@ describe('the transport of the bar', () => {
             'WebSocket',
             'Socket.IO',
             'GraphQL',
+            'Server-Sent Events',
+            'MQTT',
+            'STOMP',
+            'gRPC',
         ]);
         expect(document.querySelector('[data-part="menu-content"]')).toHaveAttribute(
             'data-fit-trigger',

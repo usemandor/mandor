@@ -1,6 +1,7 @@
 import { envStore } from '@mandor/env';
 import { type Connection, openFieldsOf } from '@mandor/schema';
 import { settlePendingWrites } from '@mandor/shell';
+import { addressToKeep } from '@mandor/vars';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionDefaultsStore } from '../connection-defaults-store.js';
@@ -37,14 +38,21 @@ export async function openSocket(
         connection,
     );
 
+    const { defaults } = connectionDefaultsStore.getState();
+
     // Before the open: the pushes of state arrive while it waits, and the bar reads this with them.
-    connectionsStore.getState().setDialed(connection.id, dialedTargetOf(connection, environmentId));
+    connectionsStore
+        .getState()
+        .setDialed(connection.id, dialedTargetOf(connection, environmentId, defaults));
 
     const opened = await asyncBridge.ws.open({
         connectionId: connection.id,
         ...scope,
         environmentId,
-        ...openFieldsOf(connection, connectionDefaultsStore.getState().defaults),
+        ...openFieldsOf(
+            { ...connection, url: addressToKeep(connection.url, connection.transport) },
+            defaults,
+        ),
         ...(way.skipScripts === true ? { skipScripts: true } : {}),
     });
 

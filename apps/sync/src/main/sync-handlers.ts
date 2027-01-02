@@ -3,6 +3,7 @@ import {
     readSecret,
     systemNetworkFor,
     systemOAuthAccess,
+    registerGrpcDefinitionHandlers,
     systemOpenDialog,
     systemSaveDialog,
     type AppHandlerContext,
@@ -15,6 +16,7 @@ import { registerCodegenHandlers } from './codegen/codegen.handlers.js';
 import { createCookieJarStore } from './cookies/cookie-jar-store.js';
 import { registerCookiesHandlers } from './cookies/cookies.handlers.js';
 import { registerGraphqlHandlers } from './graphql/graphql.handlers.js';
+import { registerGrpcContractHandlers } from './grpc/grpc-contract.handlers.js';
 import { createHistoryRetention } from './history/history-retention.js';
 import { createHistorySweep } from './history/history-sweep.js';
 import { registerHistoryHandlers } from './history/history.handlers.js';
@@ -60,6 +62,9 @@ const requestHandlers: AppHandlers = (ipc, context) => [
         tell: (output) => {
             pushToWindow(context.window, CHANNELS.requestScriptOutput, output);
         },
+        tellLive: (push) => {
+            pushToWindow(context.window, CHANNELS.requestLive, push);
+        },
         warn: (message) => {
             context.logger.log('warn', message);
         },
@@ -79,6 +84,22 @@ const historyHandlers: AppHandlers = (ipc, context) => {
 /** The schema of the server a GraphQL request points at, kept and asked for. */
 const graphqlHandlers: AppHandlers = (ipc, context) => [
     registerGraphqlHandlers(ipc, {
+        ...dialing(context),
+        scriptVariables: context.scriptVariables,
+    }),
+];
+
+/** The dialog `.proto` files are chosen in. */
+const chooseProtos = systemOpenDialog([{ name: 'Protocol Buffers', extensions: ['proto'] }]);
+
+/** The contracts of gRPC requests: kept in the workspace, or asked of their server. */
+const grpcHandlers: AppHandlers = (ipc, context) => [
+    registerGrpcDefinitionHandlers(ipc, {
+        notices: context.notices,
+        logger: context.logger,
+        choose: chooseProtos,
+    }),
+    registerGrpcContractHandlers(ipc, {
         ...dialing(context),
         scriptVariables: context.scriptVariables,
     }),
@@ -105,6 +126,7 @@ export const SYNC_HANDLERS: readonly AppHandlers[] = [
     requestHandlers,
     historyHandlers,
     graphqlHandlers,
+    grpcHandlers,
     cookiesHandlers,
     bodyFilesHandlers,
     codegenHandlers,

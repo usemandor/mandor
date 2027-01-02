@@ -13,6 +13,7 @@ import { connectionsStore } from '../connections-store.js';
 import { carriesSends } from './live-state.js';
 import { openConnection } from './open-connection.js';
 import { openSocket } from './open-socket.js';
+import { reportFailure } from './report-failure.js';
 import { startConnection } from './start-connection.js';
 
 /** One waiting for its next attempt carries nothing: choosing it dials now. */
@@ -91,7 +92,7 @@ async function startThrough(targetId: string, operation: OutboundOperation): Pro
     });
 
     if (!result.ok) {
-        connectionsStore.getState().setConnectionError(targetId, result.error.code);
+        reportFailure(targetId, result.error);
     }
 
     return result.ok;

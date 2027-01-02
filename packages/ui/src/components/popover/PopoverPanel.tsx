@@ -3,6 +3,7 @@ import type { PropsWithChildren } from 'react';
 
 import { cn } from '../../lib/cn.js';
 import { HeaderActionsContext } from '../collapsible/CollapsibleHeader.js';
+import { RowNameProvider } from '../row/row-name.js';
 
 /** Air a panel keeps to the edges of the window: a control gap. */
 const WINDOW_MARGIN = 8;
@@ -14,6 +15,8 @@ const WINDOW_MARGIN = 8;
 const SHAPES = {
     // A list to choose from: as wide as its trigger and as tall as the room it has, from the sheet.
     choice: { box: 'flex flex-col p-1', offset: 4 },
+    // A table of pairs, whose columns do not fit in a form.
+    fields: { box: 'w-108 p-3', offset: 4 },
     form: { box: 'w-80 p-3', offset: 4 },
     // Rows of a list, each with a name, a line about it and where it is.
     list: { box: 'w-100 p-1', offset: 10 },
@@ -86,7 +89,9 @@ export function PopoverPanel({
                 {...(side === undefined ? {} : { side })}
                 sideOffset={SHAPES[shape].offset}
             >
-                <HeaderActionsContext value={false}>{children}</HeaderActionsContext>
+                <HeaderActionsContext value={false}>
+                    <RowNameProvider value={undefined}>{children}</RowNameProvider>
+                </HeaderActionsContext>
             </PopoverPrimitive.Content>
         </PopoverPrimitive.Portal>
     );

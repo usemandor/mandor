@@ -16,6 +16,7 @@ import { closeRepo, type IpcSpy, openRepo, spyIpc, spyWindow } from '@mandor/hos
 import type { SocketManager } from '../../../../src/main/ws/socket-manager.js';
 import type { SocketOpenRequest } from '@mandor/runner';
 import { registerWsHandlers } from '../../../../src/main/ws/ws.handlers.js';
+import { idleCalls } from './support/idle-calls.js';
 
 let ipc: IpcSpy;
 let dispose: () => void;
@@ -42,7 +43,13 @@ function manager(): SocketManager {
             return Promise.resolve();
         },
         retryNow: () => Promise.resolve(),
+        checkLines: () => undefined,
         startOperation: () => Promise.resolve(undefined),
+        subscribe: () => Promise.resolve(),
+        unsubscribe: () => Promise.resolve(),
+        rememberSubscription: () => undefined,
+        acknowledge: () => Promise.resolve({ confirmed: true }),
+        calls: idleCalls(),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
     };
@@ -106,6 +113,7 @@ describe('which environment a socket resolves against', () => {
                 connectionId: 'echo',
                 url: 'wss://{{host}}/socket',
                 headers: { 'x-target': '{{host}}' },
+                renew: expect.any(Function) as unknown,
             },
         ]);
     });

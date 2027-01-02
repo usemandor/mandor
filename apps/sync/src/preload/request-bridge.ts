@@ -4,6 +4,7 @@ import {
     requestBodyReadResultSchema,
     requestBodySaveResultSchema,
     emptyResultSchema,
+    requestLiveSchema,
     requestScriptOutputSchema,
     requestSendLogSchema,
     requestSendResultSchema,
@@ -11,7 +12,7 @@ import {
 } from '@mandor/ipc';
 
 /**
- * Sends a request, reads what came back and hears what its scripts said. Every answer and push is
+ * Sends a request, reads what came back and hears what arrives while it does. Every answer and push is
  * validated at this edge, like those of the other areas: one out of contract is a bug in main,
  * louder thrown than shown.
  */
@@ -25,6 +26,10 @@ export function createRequestBridge({ call, subscribe }: BridgeKit): RequestArea
         onScriptOutput: (handler) =>
             subscribe(CHANNELS.requestScriptOutput, (push) => {
                 handler(requestScriptOutputSchema.parse(push));
+            }),
+        onLive: (handler) =>
+            subscribe(CHANNELS.requestLive, (push) => {
+                handler(requestLiveSchema.parse(push));
             }),
         onSendLog: (handler) =>
             subscribe(CHANNELS.requestSendLog, (push) => {

@@ -29,6 +29,17 @@ describe('the line of the socket coming up or going down', () => {
         );
     });
 
+    it('says after which event a stream carried on, in the row and in the dock', () => {
+        const entry = statusEntryOf('connected');
+        const resumed = { ...entry, detail: { ...entry.detail, resumedAfter: '42' } };
+
+        render(<ConnectionStatusRow entry={resumed} />, { wrapper: Wrapper });
+
+        expect(byPart('activity-status-row')).toHaveTextContent(
+            'Conectada · sigue después del evento 42',
+        );
+    });
+
     it('says the socket went down', () => {
         render(<ConnectionStatusRow entry={statusEntryOf('disconnected')} />, {
             wrapper: Wrapper,
@@ -50,5 +61,21 @@ describe('the line of the socket coming up or going down', () => {
 
         expect(byPart('activity-detail')).toHaveAttribute('data-format', 'text');
         expect(byPart('activity-detail').textContent).toBe('Desconectada');
+    });
+
+    it('says it was the server who disconnected the socket, and in the dock why none retries', () => {
+        const entry = statusEntryOf('disconnected');
+        const kicked = { ...entry, detail: { ...entry.detail, byServer: true } };
+
+        render(
+            <>
+                <ConnectionStatusRow entry={kicked} />
+                <ConnectionStatusDetail entry={kicked} />
+            </>,
+            { wrapper: Wrapper },
+        );
+
+        expect(byPart('activity-status-row')).toHaveTextContent('Desconectada por el servidor');
+        expect(byPart('activity-detail')).toHaveTextContent('así que no se reintenta');
     });
 });

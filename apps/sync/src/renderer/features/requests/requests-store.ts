@@ -1,5 +1,5 @@
 import type { RequestBody, SendableItem, TextMemory } from '@mandor/schema';
-import { scopeToOrigin } from '@mandor/shell';
+import { movedResource, scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { initialExamplesSlice, type ExampleDraft, type ExamplesSlice } from './examples.slice.js';
@@ -22,6 +22,11 @@ type RequestsActions = {
     finishSend: (resource: string, sendId: string, outcome: SendOutcome) => void;
     /** Lets go of a request once its last view is gone; a read or a send still in flight finds nothing to fill. */
     forget: (resource: string) => void;
+    /**
+     * What is filed under a request, or under anything hanging from it, goes with it when its
+     * resource changes: the answer on screen and what is typed are still of the same thing.
+     */
+    followMove: (from: string, to: string) => void;
     /** The draft and the send of an example go with it when its name, and so its resource, changes. */
     moveExample: (from: string, to: string) => void;
     reset: () => void;
@@ -51,6 +56,20 @@ function moved<Value>(
     const entry = entries[from];
 
     return entry === undefined ? entries : { ...without(entries, from), [to]: entry };
+}
+
+/** The entries with what is filed at a resource, or under it, taken to where that went. */
+function followed<Value>(
+    entries: Record<string, Value>,
+    from: string,
+    to: string,
+): Record<string, Value> {
+    return Object.fromEntries(
+        Object.entries(entries).map(([resource, entry]) => [
+            movedResource(resource, from, to),
+            entry,
+        ]),
+    );
 }
 
 function actionsFor(set: RequestsStoreApi['setState']): RequestsActions {
@@ -112,6 +131,22 @@ function actionsFor(set: RequestsStoreApi['setState']): RequestsActions {
 
                 return { sends: { ...state.sends, [resource]: { ...outcome, sendId } } };
             });
+        },
+        /** A read its tab already asked for at the new place would write over what was typed. */
+        followMove: (from, to) => {
+            set((state) => ({
+                asides: followed(state.asides, from, to),
+                barMemories: followed(state.barMemories, from, to),
+                bodyAsides: followed(state.bodyAsides, from, to),
+                exampleDrafts: followed(state.exampleDrafts, from, to),
+                pendings: followed(state.pendings, from, to),
+                reading:
+                    state.requests[from] === undefined
+                        ? state.reading
+                        : state.reading.filter((each) => each !== to),
+                requests: followed(state.requests, from, to),
+                sends: followed(state.sends, from, to),
+            }));
         },
         moveExample: (from, to) => {
             set((state) => ({

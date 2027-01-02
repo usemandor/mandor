@@ -1,6 +1,6 @@
 <!--
 title: WebSocket과 Socket.IO 클라이언트: 연결 · Mandor
-description: WebSocket, Socket.IO, GraphQL over WebSocket에 연결하고, Auth와 Header를 설정하고, 연결 유지와 재연결을 관리합니다.
+description: WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL over WebSocket, Server-Sent Events에 연결하고, Auth와 Header를 설정하고, 연결 유지와 재연결을 관리합니다.
 -->
 <h1>연결</h1>
 <p class="lead">
@@ -12,13 +12,15 @@ description: WebSocket, Socket.IO, GraphQL over WebSocket에 연결하고, Auth�
 <ol>
     <li>
         <strong>연결</strong> 옆에서 <strong>새 연결</strong>을 선택합니다.
-        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong> 중에서
-        고릅니다.
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
+        <strong>MQTT</strong>, <strong>STOMP</strong>, <strong>gRPC</strong>,
+        <strong>Server-Sent Events</strong> 중에서 고릅니다.
     </li>
     <li>
-        URL을 작성합니다. <code>ws://</code> 또는 <code>wss://</code>이며, Socket.IO는
-        <code>http://</code>나 <code>https://</code>를 씁니다. <code>{{variables}}</code> 형식의
-        변수도 쓸 수 있습니다.
+        URL을 작성합니다. <code>ws://</code> 또는 <code>wss://</code>이며, Socket.IO와 Server-Sent
+        Events는 <code>http://</code>나 <code>https://</code>를 씁니다.
+        <code>{{variables}}</code> 형식의 변수도 쓸 수 있습니다. gRPC는 <code>grpc://</code> 또는
+        <code>grpcs://</code> 뒤에 호스트와 포트를 씁니다.
     </li>
     <li><strong>연결</strong>을 클릭합니다.</li>
 </ol>
@@ -67,6 +69,58 @@ description: WebSocket, Socket.IO, GraphQL over WebSocket에 연결하고, Auth�
     <strong>Schema 불러오기</strong>에는 실제 연결이 필요합니다. 파싱되지 않는 query는 서버가 소켓을
     닫기 때문에 보내지 않습니다.
 </p>
+<h3 id="sse">Server-Sent Events</h3>
+<p>
+    이 연결은 받기만 합니다. 보낼 것이 없으며 활동이 전체 너비를 씁니다. 서버가 이벤트에 이름을
+    붙이면 줄이 그 이름으로 시작하고, 상세에는 <code>id</code>도 나옵니다. 검색은 둘 다 찾습니다.
+    <strong>설정</strong>에서 이벤트 최대 크기와 인증서 확인을 정합니다.
+    <code>onMessage</code> 스크립트는 이름과 <code>id</code>를 받습니다.
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    주소는 <code>mqtt://</code>, <code>mqtts://</code>, <code>ws://</code> 또는
+    <code>wss://</code>입니다. 기본값은 MQTT 5이며 <strong>설정</strong>에서 3.1.1로 바꿉니다.
+    <strong>구독</strong>(topic 필터, QoS, 선택 색상)도 같은 곳에 있습니다. 켜 둔 것은 연결할 때
+    요청하고, 활동 위의 필터를 누르면 그 메시지만 보입니다. Client id, clean start, 세션 만료,
+    keepalive, last will, 인증서도 여기에 있습니다.
+</p>
+<p>
+    보낸 메시지의 줄에는 broker가 확인한 내용이 표시되고, <strong>retain 삭제</strong>로 topic에
+    보관된 것을 지웁니다. last will은 연결이 끊어질 때만 발행됩니다. 직접 연결을 끊으면 작별 인사를
+    보냅니다. 비밀번호 거부나 다른 클라이언트가 세션을 가져간 경우는 다시 시도하지 않으며, 줄에
+    이유가 표시됩니다.
+</p>
+<h3 id="stomp">STOMP</h3>
+<p>
+    주소는 <code>stomp://</code>, <code>stomps://</code>, <code>ws://</code>,
+    <code>wss://</code>입니다. 버전은 기본으로 협상하며 <strong>설정</strong>에서 1.2, 1.1, 1.0으로
+    고정합니다. virtual host, heartbeat, 인증서, <strong>구독</strong>(destination, ack, headers,
+    선택 색상)도 같은 곳에 있습니다. 사용자 이름과 비밀번호는 <strong>Auth</strong>에 넣습니다.
+    Spring의 JWT처럼 서버가 <code>CONNECT</code> 프레임에서 읽는 토큰은 <strong>Header</strong>에
+    넣습니다. Spring처럼 SockJS를 쓰면 WebSocket URL은 <code>/websocket</code>으로 끝납니다.
+</p>
+<p>
+    보낸 메시지의 줄은 해당 <code>RECEIPT</code>가 도착해야 <q>broker가 확인함</q>이라고 표시합니다.
+    ack가 <code>client</code>나 <code>client-individual</code>이면 구독이 살아 있는 동안 받은
+    메시지마다 <strong>확인</strong> 또는 <strong>거부</strong>를 할 수 있습니다. broker의
+    <code>ERROR</code>는 메시지와 본문과 함께 표시되고, STOMP 규정대로 연결을 닫습니다.
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    <code>grpcs://</code>는 TLS를 쓰고 <code>grpc://</code>는 쓰지 않습니다. <strong>연결</strong>이
+    채널을 열고, 열 수 없으면 이유를 알려 줍니다. <strong>메타데이터</strong>에 쓴 내용은 모든
+    호출과 함께 전달되며, authority, 데드라인, Keepalive, 인증서 확인, 수신 한도는
+    <strong>설정</strong>에 있습니다.
+</p>
+<p>
+    메시지는 메서드를 가집니다. 메서드는 <code>.proto</code> 파일의 정의나 서버 리플렉션에서
+    <a href="{{docs}}request/grpc.html#contract">Request처럼</a> 고릅니다.
+    <strong>호출 시작</strong>은 새 호출로 보냅니다. 클라이언트 스트리밍과 양방향 스트리밍에서는
+    이후 전송이 같은 호출에 실리고, <strong>전송 마치기</strong>는 내 쪽을 닫으며
+    <strong>호출 취소</strong>는 호출을 끝냅니다. 활동에는 각 응답과 호출이 끝난 방식(코드, 이름,
+    서버의 말, 누가 정했는지)이 표시됩니다. 연결이 끊겨 잘린 호출은 유실로 기록하며 다시 보내지
+    않습니다.
+</p>
 
 <h2 id="auth">Auth와 설정</h2>
 <p>
@@ -80,7 +134,14 @@ description: WebSocket, Socket.IO, GraphQL over WebSocket에 연결하고, Auth�
     Mandor는 기본적으로 다시 연결합니다. 최대 5회 시도하며 500 ms부터 두 배씩 늘려 최대 8초까지
     기다립니다. 다시 연결되면 구독을 새로 시작하지만, 처리 중이던 query나 mutation은 유실로 알리며
     두 번 보내지 않습니다. WebSocket과 GraphQL은 30초마다 ping을 보내고 10초 안에 pong이 없으면
-    연결을 끊습니다.
+    연결을 끊습니다. Server-Sent Events는 <code>Last-Event-ID</code>를 보내며 다시 연결하고, 줄에는
+    어느 이벤트 다음부터 이어지는지 표시되며, 서버의 <code>retry:</code>가 최소 대기 시간입니다.
+    ping 대신 30초마다 회선을 확인하며, 조용한 stream은 열린 채로 남습니다.
+</p>
+<p>
+    각 시도는 처음처럼 연결합니다. 변수, Auth, 프록시, 인증서를 다시 읽고, 만료된 토큰은 갱신하며,
+    <code>onBeforeConnect</code>도 다시 실행합니다. 기준은 연결할 때의 내용입니다. 어떤 시도도
+    브라우저를 열지 않습니다. 토큰에 로그인이 필요하면 그 시도는 실패하고 이유를 알립니다.
 </p>
 
 <h2 id="next">다음 단계</h2>

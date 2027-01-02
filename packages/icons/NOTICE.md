@@ -24,7 +24,7 @@ además nombra en `considered` los Codicons que se miraron.
 | `transport-mqtt`      | simple-icons           | es la marca del protocolo; broadcast dice emitir, no MQTT.                                                          |
 | `transport-socketio`  | simple-icons           | es la marca de la biblioteca; plug dice conectar, no Socket.IO.                                                     |
 | `transport-sse`       | propia                 | broadcast dice emitir, no SSE, que no tiene logo: van sus siglas y una flecha.                                      |
-| `transport-stomp`     | propia                 | es la marca del protocolo; server-process dice un proceso, no STOMP.                                                |
+| `transport-stomp`     | propia                 | es la bota del protocolo, en línea como el resto; server-process dice un proceso, no STOMP.                         |
 | `transport-websocket` | propia                 | es la marca del protocolo; plug dice conectar, no WebSocket.                                                        |
 | `console`             | derivada de `terminal` | es terminal, que el paquete trae en un lienzo de 24; aquí va redibujado en el de 16.                                |
 | `docs`                | propia                 | book es demasiado simple: ni líneas ni la hoja que el riel pasa.                                                    |

@@ -43,7 +43,7 @@ export { FolderTabKind } from './FolderTabKind.js';
 export { FolderSection } from './components/folder/FolderSection.js';
 export { FolderSectionBody } from './components/folder/FolderSectionBody.js';
 export { folderPartsOf, folderResource } from './lib/folder-resource.js';
-export { isInTree } from './lib/is-in-tree.js';
+export { isInTree, isItemGone } from './lib/is-in-tree.js';
 export { openFolderTab } from './lib/open-folder-tab.js';
 export { EventScript } from './components/scripts/EventScript.js';
 export { ScriptsByEvent } from './components/scripts/ScriptsByEvent.js';

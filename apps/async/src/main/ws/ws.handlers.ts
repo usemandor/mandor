@@ -1,11 +1,4 @@
-import {
-    CHANNELS,
-    failure,
-    wsCloseRequestSchema,
-    type Empty,
-    type Result,
-    type WsStatePush,
-} from '@mandor/ipc';
+import { CHANNELS, success } from '@mandor/ipc';
 
 import {
     type AppHandlerContext,
@@ -21,20 +14,23 @@ import {
     newScriptEvents,
     type OpenedSocket,
     type ReadSecretValue,
-    type ScriptEvents,
     type ScriptEventsDeps,
 } from '@mandor/runner';
 
 import type { ActivityRecorder } from '../record/activity-recorder.js';
 import { registerActivityWeight } from './activity-weight.js';
+import { closeEverySocket, closeSocket } from './close-socket.js';
 import { openSocket } from './open-socket.js';
 import type { OpeningEnd } from './opening-slot.js';
+import { watchPages } from './page-watch.js';
 import { retryNowSocket } from './retry-now-socket.js';
 import { sendOverSocket } from './send-over-socket.js';
-import { socketAttempt } from './socket-attempt.js';
-import type { CreateSocketManager, SocketManager } from './socket-manager.js';
+import type { CreateSocketManager } from './socket-manager.js';
+import { SubscriptionNames } from './subscription-names.js';
 import { windowBatch } from './window-tail.js';
 import { registerWsGraphqlHandlers } from './ws-graphql.handlers.js';
+import { registerWsGrpcHandlers } from './ws-grpc.handlers.js';
+import { registerWsSubscriptionHandlers } from './ws-subscription.handlers.js';
 
 export type WsHandlerDeps = {
     window: PushTarget;
@@ -57,21 +53,8 @@ export type WsHandlerDeps = {
     onScriptNote?: ((note: EventNote) => void) | undefined;
     /** The caps of the scripts that run while a socket lives. Absent: those of `SCRIPT_LIMITS`. */
     scriptLimits?: ScriptEventsDeps['limits'];
-};
-
-/** What the state of a socket starts or ends among its scripts. */
-const SCRIPTS_ON_STATE: Partial<
-    Record<WsStatePush['state'], (events: ScriptEvents, connectionId: string) => void>
-> = {
-    open: (events, connectionId) => {
-        events.connected(connectionId);
-    },
-    closed: (events, connectionId) => {
-        events.ended(connectionId);
-    },
-    error: (events, connectionId) => {
-        events.ended(connectionId);
-    },
+    /** Tells when the machine wakes from sleep; returns how to stop hearing it. */
+    onResume?: ((listener: () => void) => () => void) | undefined;
 };
 
 /** The scripts of a connection, when the app brought all they need. */
@@ -104,20 +87,24 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
 
     const opened = new Map<string, OpenedSocket>();
     const opening = new Map<string, AbortController>();
-    const tell = (note: EventNote) => deps.onScriptNote?.(note);
+    const names = new SubscriptionNames();
     const activity = registerActivityWeight(ipc);
     const events = newScriptEvents({
         scripts: scriptsOf(deps),
         opened,
         send: (request) => manager.send(request),
-        say: tell,
+        say: (note) => deps.onScriptNote?.(note),
         limits: deps.scriptLimits,
     });
     const manager = createManager({
         onState: (push) => {
             pushToWindow(deps.window, CHANNELS.wsState, push);
-            // onConnect on each open, a reconnect too; the end of the socket ends its onMessage.
-            SCRIPTS_ON_STATE[push.state]?.(events, push.connectionId);
+
+            // onConnect on each open, a reconnect too. A socket that ends by itself cuts nothing:
+            // what it said last still waits for its onMessage.
+            if (push.state === 'open') {
+                events.connected(push.connectionId);
+            }
         },
         onActivity: (push) => {
             // The recording writes what arrived as it arrived: beside the push, never after it.
@@ -126,17 +113,36 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
                 ...push,
                 environmentId: opened.get(push.connectionId)?.environmentId ?? null,
                 ...windowBatch(push.records, activity.bytes()),
+                ...names.statesOf(push.connectionId, push.records),
             });
             // onMessage queues what arrived and never makes the port wait.
             events.arrived(push.connectionId, push.records);
         },
     });
 
-    ipc.handle(CHANNELS.wsOpen, (_event, raw) =>
-        openSocket(
+    // What asking anything of an open socket takes, whoever asks.
+    const sockets = {
+        manager,
+        opened,
+        opening,
+        events,
+        readSecret: deps.readSecret,
+        scriptVariables: deps.scriptVariables,
+    };
+
+    // A page that reloads or dies asks for no close, and the one after it knows of no socket.
+    const pages = watchPages(() => {
+        closeEverySocket(sockets);
+    });
+
+    ipc.handle(CHANNELS.wsOpen, (event, raw) => {
+        pages.seen(event);
+
+        return openSocket(
             {
                 manager,
                 opened,
+                names,
                 opening,
                 assertUrl,
                 readSecret: deps.readSecret,
@@ -145,33 +151,31 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
                 pushState: (push) => {
                     pushToWindow(deps.window, CHANNELS.wsState, push);
                 },
-                onScriptNote: tell,
+                onScriptNote: deps.onScriptNote,
             },
             raw,
-        ),
-    );
-    ipc.handle(CHANNELS.wsSend, (_event, raw) =>
-        sendOverSocket(
-            {
-                manager,
-                opened,
-                readSecret: deps.readSecret,
-                scriptVariables: deps.scriptVariables,
-            },
-            raw,
-        ),
-    );
-    ipc.handle(CHANNELS.wsClose, (_event, raw) =>
-        closeSocket({ manager, opened, opening, events }, raw),
-    );
-    ipc.handle(CHANNELS.wsRetryNow, (_event, raw) => retryNowSocket(manager, raw));
-
-    const removeGraphql = registerWsGraphqlHandlers(ipc, {
-        manager,
-        opened,
-        readSecret: deps.readSecret,
-        scriptVariables: deps.scriptVariables,
+        );
     });
+    ipc.handle(CHANNELS.wsSend, (_event, raw) => sendOverSocket(sockets, raw));
+    ipc.handle(CHANNELS.wsClose, (_event, raw) => closeSocket(sockets, raw));
+    ipc.handle(CHANNELS.wsRetryNow, (_event, raw) => retryNowSocket(manager, raw));
+    // The window asks when the network returns, main when the machine wakes: the same check.
+    ipc.handle(CHANNELS.wsCheckLines, () => {
+        manager.checkLines();
+
+        return Promise.resolve(success({}));
+    });
+
+    const stopHearing = deps.onResume?.(() => {
+        manager.checkLines();
+    });
+
+    // What each protocol answers beyond the channels every socket has.
+    const removals = [
+        registerWsGraphqlHandlers(ipc, sockets),
+        registerWsGrpcHandlers(ipc, sockets),
+        registerWsSubscriptionHandlers(ipc, { ...sockets, names }),
+    ];
 
     return () => {
         for (const controller of opening.values()) {
@@ -179,6 +183,8 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         }
 
         opening.clear();
+        stopHearing?.();
+        pages.stop();
         events.dispose();
         manager.disposeAll();
         opened.clear();
@@ -186,44 +192,11 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         ipc.removeHandler(CHANNELS.wsSend);
         ipc.removeHandler(CHANNELS.wsClose);
         ipc.removeHandler(CHANNELS.wsRetryNow);
-        removeGraphql();
+        ipc.removeHandler(CHANNELS.wsCheckLines);
+        removals.forEach((remove) => {
+            remove();
+        });
+        names.clear();
         activity.remove();
     };
-}
-
-type CloseDeps = {
-    manager: SocketManager;
-    opened: Map<string, OpenedSocket>;
-    opening: Map<string, AbortController>;
-    events: ScriptEvents;
-};
-
-async function closeSocket(deps: CloseDeps, raw: unknown): Promise<Result<Empty>> {
-    const request = wsCloseRequestSchema.safeParse(raw);
-
-    if (!request.success) {
-        return failure('bad-request', request.error.message);
-    }
-
-    const id = request.data.connectionId;
-
-    // The script still running before the open stops here: the socket it was for never opens. It
-    // stays in the slot until it ends itself, so an open that begins meanwhile is the one that
-    // replaces it, and the stopped one can tell it is no longer the latest.
-    deps.opening.get(id)?.abort('closed' satisfies OpeningEnd);
-
-    deps.events.ended(id);
-
-    const closing = deps.opened.get(id);
-
-    // Closing has no code of its own: the contract names the two failures that can cost the
-    // user a message, and a close that refused is not one of them.
-    return socketAttempt('unknown', async () => {
-        await deps.manager.close(request.data);
-
-        // An open that came while this one closed holds the slot now: only this entry leaves.
-        if (deps.opened.get(id) === closing) {
-            deps.opened.delete(id);
-        }
-    });
 }

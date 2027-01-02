@@ -13,6 +13,8 @@ export type SyncSendReason =
     | 'tls'
     /** The port answers in plain text: it speaks no TLS. */
     | 'tls-plain'
+    /** The line was cut while TLS was still greeting: the port may speak none. */
+    | 'tls-cut'
     /** The server asks for a client certificate and got none. */
     | 'tls-client-required'
     /** The lowest version the request allows is above the highest. */
@@ -30,6 +32,8 @@ export type SyncSendReason =
     | 'http-version'
     | 'redirect-scheme'
     | 'redirect-limit'
+    /** The server took the request and redirected to an address nobody answers at. */
+    | 'redirect-unreached'
     /** The proxy speaks a protocol no agent of the transport dials. */
     | 'proxy-scheme'
     /** The address of the proxy is no URL. */

@@ -1,7 +1,7 @@
 import { shellStore, TabProvider } from '@mandor/shell';
 import { AddressBar, caretOffsetIn } from '@mandor/ui';
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AddressField } from '../src/index.js';
 import { ENVIRONMENT, Wrapper } from './support/variable-field.js';
@@ -12,13 +12,14 @@ afterEach(() => {
 });
 
 /** The address of the tab `tab-1`, drawn as its body would draw it. */
-function drawInTab(value: string): HTMLElement {
+function drawInTab(value: string, onLeave?: () => void): HTMLElement {
     render(
         <TabProvider value={{ resource: 'mandor://local/local/loose/a1', tabId: 'tab-1' }}>
             <AddressField
                 environment={ENVIRONMENT}
                 label="URL"
                 onChange={() => undefined}
+                onLeave={onLeave}
                 onVariablesChange={() => undefined}
                 value={value}
             />
@@ -60,6 +61,19 @@ describe('the address of an address bar (AddressField)', () => {
         expect(textbox).toHaveFocus();
         expect(caretOffsetIn(textbox)).toBe('http://api.test'.length);
         expect(shellStore.getState().openedTabId).toBeNull();
+    });
+
+    it('says the address was left, once the focus goes', () => {
+        const onLeave = vi.fn();
+        const textbox = drawInTab('localhost:1', onLeave);
+
+        fireEvent.focus(textbox);
+
+        expect(onLeave).not.toHaveBeenCalled();
+
+        fireEvent.blur(textbox);
+
+        expect(onLeave).toHaveBeenCalledTimes(1);
     });
 
     it('leaves the focus alone in a tab that was only brought to the front', () => {

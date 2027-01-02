@@ -1,6 +1,7 @@
 import type { WithheldCauses } from '@mandor/runner';
 
 import type { HintReader } from '../../run/secrets-hint.js';
+import { publishRefused, subscriptionsStand } from './broker-frames.js';
 import { secretsHint } from '../withheld-view.js';
 import type { ReceivedContract } from './received-contracts.js';
 import type { Opening } from './socket-opening.js';
@@ -63,6 +64,45 @@ function heldAgainst(
     };
 }
 
+/**
+ * The closes of a server that is done: a normal one, one that gives no code, the 0 of MQTT, and the
+ * status of a stream that only ended.
+ */
+const DONE: ReadonlySet<number> = new Set([0, 200, 204, 1000, 1005]);
+
+/**
+ * Whether the server hung up on an error, which ended the test. One of Socket.IO that puts the
+ * client out never says why, so it is not taken for one that is done.
+ */
+function hungUp(
+    ended: string | undefined,
+    { closure, putOut }: Pick<Session['socket'], 'closure' | 'putOut'>,
+): boolean {
+    const closed = closure();
+
+    return ended === 'closed' && closed !== undefined && (putOut() || !DONE.has(closed.code));
+}
+
+/** What a broker did not take: a publish, or a filter the connection asks for. */
+function brokerAnswers(frames: Session['socket']['frames'], asked = 0) {
+    return {
+        unpublished: publishRefused(frames),
+        unsubscribed: !subscriptionsStand(frames, asked),
+    };
+}
+
+/** What the socket says of what was sent; `strict` asks for what the server refused too. */
+function socketAnswers(socket: Session['socket'], strict: boolean) {
+    return {
+        unacked: socket.unacked(),
+        // A call still waiting for a free stream never left.
+        unsent: socket.unsent() || socket.calls.held(),
+        cutShort: socket.calls.cutShort(),
+        notOk: strict && socket.calls.notOk(),
+        refused: strict && socket.refused(),
+    };
+}
+
 /** The frames as answered, each with what its schema says of it. */
 function judgedFrames({ socket }: Session, received: ReadonlyMap<number, ReceivedContract>) {
     return socket.frames.map((frame, at) => {
@@ -73,7 +113,7 @@ function judgedFrames({ socket }: Session, received: ReadonlyMap<number, Receive
 }
 
 /** The answer of a test, taken before its own close, which is no close of the server. */
-export function reportOf<Ended>(
+export function reportOf<Ended extends string>(
     state: Session,
     opening: Opening & Partial<Heard<Ended>>,
     received: ReadonlyMap<number, ReceivedContract>,
@@ -87,16 +127,30 @@ export function reportOf<Ended>(
         withheldCauses,
         missed = false,
         unfinished = false,
+        asked,
         ...rest
     } = opening;
     const opened = entry !== undefined;
     const closure = opened ? socket.closure() : undefined;
+    const dropped = opened && hungUp(rest.ended, socket);
     const held = heldAgainst(input.strict === true, sent, received);
-    const unacked = socket.unacked();
-    const refused = input.strict === true && socket.refused();
+    const verdict = verdictOf({
+        opened,
+        sent,
+        notes,
+        ...socketAnswers(socket, input.strict === true),
+        unfinished,
+        missed,
+        dropped,
+        ...brokerAnswers(socket.frames, asked),
+        ...held,
+    });
+
+    // The verdict is of what was heard. The calls still alive end after it, so each one says how.
+    socket.endCalls(target.open.connectionId);
 
     return {
-        ...verdictOf({ opened, sent, notes, unacked, unfinished, missed, refused, ...held }),
+        ...verdict,
         opened,
         ...rest,
         environment: target.environment,

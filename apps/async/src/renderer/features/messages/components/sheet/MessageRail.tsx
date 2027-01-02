@@ -20,8 +20,10 @@ import {
 import type { ComponentType, RefObject } from 'react';
 
 import { BinaryEncodingPalette } from '../../../../editor/BinaryEncodingPalette.js';
+import { OtherPayloadForms } from '../../../../editor/OtherPayloadForms.js';
 import { payloadLanguage } from '../../../../editor/payload-language.js';
 import { PayloadTypePalette } from '../../../../editor/PayloadTypePalette.js';
+import { PublishOptions } from '../../../../editor/PublishOptions.js';
 import { WaitForAck } from '../../../../editor/WaitForAck.js';
 import { NO_WAIT } from '../../../../events/event-kinds.js';
 import { FormatButton } from '../../../../sheet/components/rail/FormatButton.js';
@@ -55,7 +57,7 @@ export function MessageRail({ section, writing, ...tools }: MessageRailProps) {
 }
 
 /**
- * Whether it waits for an answer, how the body is read, its layout and one made from the schema:
+ * Whether it waits for an answer or how it is published, how the body is read, its layout and one made from the schema:
  * only a json body has the last two.
  */
 function PayloadTools({ editor, message, onEdit, resource }: ToolsProps) {
@@ -71,25 +73,34 @@ function PayloadTools({ editor, message, onEdit, resource }: ToolsProps) {
                 }}
                 transport={SHEET_KINDS[message.kind].transport}
             />
-            <PayloadTypePalette
-                label={messages('payloadTypeLabel')}
-                names={{
-                    binary: messages('payloadTypeBinary'),
-                    json: messages('payloadTypeJson'),
-                    text: messages('payloadTypeText'),
+            <PublishOptions
+                onChange={(part) => {
+                    onEdit(part);
                 }}
-                onValueChange={(payloadType) => {
-                    onEdit({ payloadType });
-                }}
-                payloadType={message.payloadType}
+                publish={message}
+                transport={SHEET_KINDS[message.kind].transport}
             />
-            <BinaryEncodingPalette
-                encoding={message.binaryEncoding}
-                onValueChange={(binaryEncoding) => {
-                    onEdit({ binaryEncoding });
-                }}
-                payloadType={message.payloadType}
-            />
+            <OtherPayloadForms transport={SHEET_KINDS[message.kind].transport}>
+                <PayloadTypePalette
+                    label={messages('payloadTypeLabel')}
+                    names={{
+                        binary: messages('payloadTypeBinary'),
+                        json: messages('payloadTypeJson'),
+                        text: messages('payloadTypeText'),
+                    }}
+                    onValueChange={(payloadType) => {
+                        onEdit({ payloadType });
+                    }}
+                    payloadType={message.payloadType}
+                />
+                <BinaryEncodingPalette
+                    encoding={message.binaryEncoding}
+                    onValueChange={(binaryEncoding) => {
+                        onEdit({ binaryEncoding });
+                    }}
+                    payloadType={message.payloadType}
+                />
+            </OtherPayloadForms>
             <JsonTools editor={editor} message={message} onEdit={onEdit} resource={resource} />
         </>
     );

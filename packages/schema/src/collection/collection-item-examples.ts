@@ -1,14 +1,20 @@
 import { responseRefOf } from '../named-response/shared-entry.js';
 import { keyExamples } from '../request/example-keys.js';
 import { GRAPHQL_REQUEST_ITEM_KIND } from '../request/graphql-request-item-kind.js';
+import { GRPC_REQUEST_ITEM_KIND } from '../request/grpc-request-item-kind.js';
 import { REQUEST_ITEM_KIND } from '../request/request-item-kind.js';
 import type { CollectionItem } from './collection-item.js';
 import type { CollectionItemExample } from './collection-node.js';
 
-const STATUS_MARK = /^([1-5]\d\d|default)$/;
+/** An HTTP status, a gRPC code or `default`. */
+const STATUS_MARK = /^([1-5]\d\d|1[0-6]|\d|default)$/;
 
-/** The kinds whose body keeps examples of their answers: both requests sent over HTTP. */
-const KINDS_WITH_EXAMPLES = new Set<string>([REQUEST_ITEM_KIND, GRAPHQL_REQUEST_ITEM_KIND]);
+/** The kinds whose body keeps examples of their answers: every request sent over HTTP. */
+const KINDS_WITH_EXAMPLES = new Set<string>([
+    REQUEST_ITEM_KIND,
+    GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
+]);
 
 type Entry = { name: string; mark: string | undefined; shared: boolean };
 
@@ -35,7 +41,7 @@ function exampleOf(entry: Entry, key: string): CollectionItemExample {
 
 /**
  * The examples an item lists under it in the tree, read off its body by its kind: those of a
- * request, of HTTP or GraphQL. The tree carries them so a row can show them without opening the file; a kind that
+ * request of any kind. The tree carries them so a row can show them without opening the file; a kind that
  * has none, or a body without any, leaves the whole list out.
  */
 export function collectionItemExamples(item: CollectionItem): CollectionItemExample[] | undefined {

@@ -1,6 +1,7 @@
 import {
     isSentQueryRow,
     queryValueOf,
+    type GrpcBlock,
     type HttpSend,
     type LocalFile,
     type RequestLine,
@@ -16,7 +17,8 @@ export type ResolvedBody =
     | { type: 'urlencoded'; fields: [string, string][] }
     | { type: 'form'; fields: ResolvedFormField[] }
     | { type: 'binary'; file: string; local?: LocalFile | undefined }
-    | { type: 'graphql'; query: string; variables: string; operationName?: string | undefined };
+    | { type: 'graphql'; query: string; variables: string; operationName?: string | undefined }
+    | ({ type: 'grpc' } & GrpcBlock);
 
 /** A field of a multipart form as it goes out. */
 type ResolvedFormField = {
@@ -92,6 +94,10 @@ const TEMPLATES_OF_TYPE: {
     form: formTemplates,
     // The query is GraphQL as written: its `$name` are not ours and a `{{` in it is a string.
     graphql: (body) => ({ 'graphql:variables': body.variables }),
+    grpc: (body) => ({
+        'grpc:message': wireJson(body.message),
+        'grpc:authority': body.authority ?? '',
+    }),
     // The editor writes JSONC: what reaches the server is the JSON it means.
     json: (body) => ({ body: wireJson(body.content) }),
     none: noTemplates,
@@ -191,6 +197,13 @@ const RESOLVED_OF_TYPE: {
         fields: sendable(body.fields).map((row) => resolvedField(row, values)),
     }),
     graphql: (body, values) => ({ ...body, variables: resolvedText(values, 'graphql:variables') }),
+    grpc: (body, values) => ({
+        ...body,
+        message: resolvedText(values, 'grpc:message'),
+        ...(body.authority !== undefined && {
+            authority: resolvedText(values, 'grpc:authority'),
+        }),
+    }),
     json: resolvedContent,
     none: asWritten,
     text: resolvedContent,

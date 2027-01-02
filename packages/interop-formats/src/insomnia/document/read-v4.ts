@@ -11,7 +11,7 @@ import {
     type InsomniaNodeParts,
     type InsomniaV4Resource,
 } from './insomnia-v4-schema.js';
-import { environmentOf, folderOf, requestOf, websocketOf } from './node-of.js';
+import { environmentOf, folderOf, grpcOf, requestOf, websocketOf } from './node-of.js';
 
 /** The types of the list that are a request of some protocol; HTTP and WebSocket are the ones read. */
 const REQUEST_SUFFIX = '_request';
@@ -69,6 +69,7 @@ const NODES = new Map<
     (resource: InsomniaV4Resource, resources: Resources) => InsomniaNode[]
 >([
     ['request', (resource) => [requestOf(partsOf(resource), resource.description ?? '')]],
+    ['grpc_request', (resource) => [grpcOf(partsOf(resource), resource.description ?? '')]],
     ['websocket_request', (resource) => [websocketOf(resource, resource.description ?? '')]],
     [
         'request_group',

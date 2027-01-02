@@ -29,7 +29,7 @@ describe('the lines a note of the scripts writes to the console', () => {
             at: 7,
             logs: [
                 { level: 'info', text: 'ready' },
-                { level: 'warn', notice: 'no-reconnect' },
+                { level: 'warn', notice: 'note-cut' },
             ],
         });
 
@@ -38,7 +38,7 @@ describe('the lines a note of the scripts writes to the console', () => {
             {
                 key: '7-log-1',
                 tone: 'warn',
-                text: 'Un script se ejecutó antes de abrir esta conexión: no se reconecta sola.',
+                text: 'La salida de los scripts era demasiado larga: se cortó el resto.',
             },
         ]);
     });

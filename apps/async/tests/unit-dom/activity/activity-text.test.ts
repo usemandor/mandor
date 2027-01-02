@@ -20,12 +20,21 @@ describe('the text an entry of the timeline carries', () => {
         expect(activityText(faultEntryOf('ws-send-failed'))).toBe('ws-send-failed');
     });
 
+    it('reads the words the network and the server gave for a fault', () => {
+        const fault = faultEntryOf('ws-open-failed');
+        const detail = { ...fault.detail, message: 'getaddrinfo ENOTFOUND api', answer: '403' };
+
+        expect(activityText({ ...fault, detail })).toBe(
+            'ws-open-failed getaddrinfo ENOTFOUND api 403',
+        );
+    });
+
     /** What main said has no text of its own: a code is not what anybody would search for. */
     it('reads a note of the scripts by its moment and what the scripts themselves wrote', () => {
         const entry = scriptEntryOf({
             logs: [
                 { level: 'log', text: 'ticket ok' },
-                { level: 'warn', notice: 'no-reconnect' },
+                { level: 'warn', notice: 'note-cut' },
             ],
             tests: [{ name: 'has ticket', passed: true }],
             error: { message: 'x is not defined', errorName: 'ReferenceError' },

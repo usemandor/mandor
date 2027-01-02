@@ -8,9 +8,11 @@ import { useMemo, type ReactNode } from 'react';
 import type { ConnectionMessageEntry } from '../../activity-entry.js';
 import { useInboundVerdict } from '../../hooks/useInboundVerdict.js';
 import type { InboundVerdict } from '../../inbound-verdict.js';
+import { isCallNote } from '../../lib/call-words.js';
 import { frameFormat, type Frame } from '../../lib/frame-payload.js';
 import { frameText } from '../../lib/frame-text.js';
 import { defaultViewOf, type FrameView } from '../../lib/frame-views.js';
+import { BrokerProperties } from './BrokerProperties.js';
 import { DockBand } from './DockBand.js';
 import { FramePayloadView } from './FramePayloadView.js';
 import { FrameViewMenu } from './FrameViewMenu.js';
@@ -22,6 +24,19 @@ type ConnectionMessageDetailProps = {
 /** The view the reader picked, and the frame they picked it on. */
 type ChosenView = { entryId: string; view: FrameView };
 
+/** The chosen line of a message: what has no payload is said whole by its band. */
+export function ConnectionMessageDetail({ entry }: ConnectionMessageDetailProps): ReactNode {
+    const { broker, subscription } = entry.detail;
+
+    const bare = isCallNote(entry.detail) && entry.detail.data === '';
+
+    if (broker !== undefined || subscription !== undefined || bare) {
+        return <DockBand entry={entry} />;
+    }
+
+    return <FrameDetail entry={entry} />;
+}
+
 /**
  * The chosen frame read whole: the payload in the view the band names — the one its format calls
  * for until the reader picks another — because what the connection announced it would send is a
@@ -29,7 +44,7 @@ type ChosenView = { entryId: string; view: FrameView };
  * opens on its own. An inbound frame that broke the schema of the item it pairs with lists here
  * the fields that broke it, with the route and the reason.
  */
-export function ConnectionMessageDetail({ entry }: ConnectionMessageDetailProps): ReactNode {
+function FrameDetail({ entry }: ConnectionMessageDetailProps): ReactNode {
     const record = entry.detail;
     const [chosen, setChosen] = useRemembered<ChosenView | null>('message-view', null);
     const limit = useLimitBytes('limits.formatMb');
@@ -59,6 +74,7 @@ export function ConnectionMessageDetail({ entry }: ConnectionMessageDetailProps)
                 data-part="activity-detail"
             >
                 <SchemaVerdict verdict={verdict} />
+                <BrokerProperties properties={record.properties} />
                 <FramePayloadView entryId={entry.id} frame={record} view={view} />
             </div>
         </>

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { retryNowSocket } from '../../../../src/main/ws/retry-now-socket.js';
 import type { SocketManager } from '../../../../src/main/ws/socket-manager.js';
+import { idleCalls } from './support/idle-calls.js';
 
 function manager(retryNow: SocketManager['retryNow']): SocketManager {
     return {
@@ -9,8 +10,14 @@ function manager(retryNow: SocketManager['retryNow']): SocketManager {
         disposeAll: () => undefined,
         open: () => Promise.resolve(),
         retryNow,
+        checkLines: () => undefined,
         send: () => Promise.resolve(),
         startOperation: () => Promise.resolve(undefined),
+        subscribe: () => Promise.resolve(),
+        unsubscribe: () => Promise.resolve(),
+        rememberSubscription: () => undefined,
+        acknowledge: () => Promise.resolve({ confirmed: true }),
+        calls: idleCalls(),
         stopOperation: () => Promise.resolve(),
     };
 }

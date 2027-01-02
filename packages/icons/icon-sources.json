@@ -712,11 +712,10 @@
             "source": {
                 "origin": "own",
                 "file": "authoring/transport-stomp.svg",
-                "sha256": "39740182675d7d2cdf59c4de20fe956b079e9adf579f31ebc8e911c5652f4783",
+                "sha256": "911ffe71c7a41deb0464388a788c246420c397736eb1a0fcd57a815f52d4f582",
                 "license": "Mandor (MIT)",
-                "ownWeight": true,
                 "considered": ["server-process"],
-                "reason": "es la marca del protocolo; server-process dice un proceso, no STOMP."
+                "reason": "es la bota del protocolo, en línea como el resto; server-process dice un proceso, no STOMP."
             }
         },
         "transport-websocket": {

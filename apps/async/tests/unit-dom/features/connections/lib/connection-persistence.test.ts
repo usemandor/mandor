@@ -8,7 +8,6 @@ import {
     createConnection,
     loadConnections,
     selectConnections,
-    selectFaultFor,
 } from '../../../../../src/renderer/features/connections/index.js';
 import { renameConnection } from '../../../../../src/renderer/features/connections/lib/rename-connection.js';
 import type { WorkspaceScope } from '../../../../../src/renderer/features/connections/lib/workspace-scope.js';
@@ -128,7 +127,7 @@ describe('connection persistence', () => {
         await renameConnection(SCOPE, original, 'Principal');
 
         expect(connectionsStore.getState().connections[0]?.name).toBe('Gateway');
-        expect(selectFaultFor('alpha')(connectionsStore.getState())?.code).toBe('fs-write');
+        expect(connectionsStore.getState().failure?.fault.code).toBe('fs-write');
     });
 
     it('puts only the name back when a rename is refused, over what was typed since', async () => {

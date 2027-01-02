@@ -2,6 +2,7 @@ import type { Connection } from './connection.js';
 import { DEFAULT_GRAPHQL_OPTIONS, type GraphqlProtocolChoice } from './graphql-options.js';
 import { DEFAULT_HANDSHAKE_OPTIONS } from './handshake-options.js';
 import { DEFAULT_KEEPALIVE_OPTIONS } from './keepalive-options.js';
+import { fieldsOver } from './fields-over.js';
 import { DEFAULT_RETRY_OPTIONS } from './retry-options.js';
 import {
     DEFAULT_SOCKETIO_OPTIONS,
@@ -49,6 +50,7 @@ export type ResolvedSocketio = {
     engineTransport: SocketIoEngineTransport;
     ackTimeoutMs: number;
     maximumMessageSizeKiB: number;
+    verifyCertificate: boolean;
 };
 
 /** What a GraphQL connection dials with beside its url; the saved schema is no dial setting. */
@@ -58,14 +60,26 @@ export type ResolvedGraphql = {
     protocol: GraphqlProtocolChoice;
 };
 
+/**
+ * What a stream of server-sent events is read with. Both are the app's to default, and it sets
+ * them where it sets the ones of a websocket: there is one pair of limits for a socket.
+ */
+export type ResolvedSse = {
+    maximumMessageSizeKiB: number;
+    verifyCertificate: boolean;
+};
+
 /** The websocket settings that are the app's to default: how big a frame, how much trust. */
 export type WebsocketDefaults = Pick<
     ResolvedWebsocket,
     'maximumMessageSizeKiB' | 'verifyCertificate'
 >;
 
-/** The Socket.IO settings that are the app's to default: how long an ack, how big a frame. */
-export type SocketioDefaults = Pick<ResolvedSocketio, 'ackTimeoutMs' | 'maximumMessageSizeKiB'>;
+/** The Socket.IO settings that are the app's to default: ack wait, frame size, trust. */
+export type SocketioDefaults = Pick<
+    ResolvedSocketio,
+    'ackTimeoutMs' | 'maximumMessageSizeKiB' | 'verifyCertificate'
+>;
 
 /**
  * What every connection dials with while it keeps nothing of its own. What names a place — a
@@ -88,6 +102,7 @@ export const FACTORY_CONNECTION_DEFAULTS: ConnectionDefaults = {
     socketio: {
         ackTimeoutMs: DEFAULT_SOCKETIO_OPTIONS.ackTimeoutMs,
         maximumMessageSizeKiB: DEFAULT_SOCKETIO_OPTIONS.maximumMessageSizeKiB,
+        verifyCertificate: DEFAULT_SOCKETIO_OPTIONS.verifyCertificate,
     },
     websocket: {
         maximumMessageSizeKiB: DEFAULT_WEBSOCKET_OPTIONS.maximumMessageSizeKiB,
@@ -110,20 +125,15 @@ export function resolvedWebsocket(
     };
 }
 
-/**
- * Each field of `fallback`, unless `saved` decided it. What was saved comes from disk: a field
- * kept empty, or one the group no longer has, falls away.
- */
-function fieldsOver<V extends object>(
-    saved: { [K in keyof V]?: V[K] | undefined } | undefined,
-    fallback: V,
-): V {
-    const kept = Object.entries(saved ?? {}).filter(
-        ([key, value]: [string, unknown]) =>
-            Object.hasOwn(fallback, key) && value !== undefined && value !== null,
-    );
-
-    return { ...fallback, ...Object.fromEntries(kept) };
+/** The SSE settings this connection dials with, defaults included. */
+export function resolvedSse(
+    connection: Pick<Connection, 'sse'>,
+    defaults: ConnectionDefaults = FACTORY_CONNECTION_DEFAULTS,
+): ResolvedSse {
+    return fieldsOver<ResolvedSse>(connection.sse, {
+        maximumMessageSizeKiB: defaults.websocket.maximumMessageSizeKiB,
+        verifyCertificate: defaults.websocket.verifyCertificate,
+    });
 }
 
 /** The policy this connection comes back by when the server hangs up, defaults included. */
@@ -162,6 +172,7 @@ export function resolvedSocketio(
         engineTransport: DEFAULT_SOCKETIO_OPTIONS.engineTransport,
         ackTimeoutMs: defaults.socketio.ackTimeoutMs,
         maximumMessageSizeKiB: defaults.socketio.maximumMessageSizeKiB,
+        verifyCertificate: defaults.socketio.verifyCertificate,
     };
 
     return fieldsOver(connection.socketio, fallback);

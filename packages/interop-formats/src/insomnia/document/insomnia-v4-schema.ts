@@ -54,6 +54,9 @@ export const nodePartsShape = {
     url: maybeText,
     body: bodySchema.nullish(),
     headers: z.array(rowSchema).nullish(),
+    /** What a gRPC request says of itself: its method and the metadata it sends. */
+    protoMethodName: maybeText,
+    metadata: z.array(rowSchema).nullish(),
     parameters: z.array(rowSchema).nullish(),
     pathParameters: z.array(rowSchema).nullish(),
     authentication: z.record(z.string(), z.unknown()).nullish(),

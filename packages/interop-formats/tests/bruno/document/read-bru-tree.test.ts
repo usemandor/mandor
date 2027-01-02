@@ -42,14 +42,14 @@ describe('nodesOfBruDir', () => {
         expect(nodesOfBruDir(dir, []).map((node) => node.name)).toEqual(['A', 'B']);
     });
 
-    it('leaves out a request that is not HTTP and says so', () => {
+    it('leaves out a request of a kind the app does not send and says so', () => {
         const skipped: BrunoSkipped[] = [];
         const dir = dirTreeOf(
-            [file('Feed.bru', 'meta {\n  name: Feed\n  type: grpc\n}\n')],
+            [file('Feed.bru', 'meta {\n  name: Feed\n  type: soap\n}\n')],
             'folder.bru',
         );
 
         expect(nodesOfBruDir(dir, skipped)).toEqual([]);
-        expect(skipped).toEqual([{ kind: 'grpc', name: 'Feed' }]);
+        expect(skipped).toEqual([{ kind: 'soap', name: 'Feed' }]);
     });
 });

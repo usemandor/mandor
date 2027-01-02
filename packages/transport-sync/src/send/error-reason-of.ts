@@ -51,15 +51,26 @@ const REASON_OF_CODE: ReadonlyMap<string, SyncSendReason> = new Map<string, Sync
     ['ERR_HTTP_VERSION_REFUSED', 'http-version'],
     // A server that speaks ALPN and shares no protocol with the offer ends the handshake so.
     ['ERR_SSL_TLSV1_ALERT_NO_APPLICATION_PROTOCOL', 'http-version'],
-    // The handshake failed for a cause the person can act on.
+    // The handshake failed for a cause the person can act on. Node carries OpenSSL and Electron
+    // carries BoringSSL, which names some of them its own way.
     ['ERR_SSL_WRONG_VERSION_NUMBER', 'tls-plain'],
     ['ERR_SSL_PACKET_LENGTH_TOO_LONG', 'tls-plain'],
+    ['ERR_SSL_DATA_LENGTH_TOO_LONG', 'tls-plain'],
+    ['ERR_SSL_ENCRYPTED_LENGTH_TOO_LONG', 'tls-plain'],
     ['ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED', 'tls-client-required'],
+    ['ERR_SSL_TLSV1_ALERT_CERTIFICATE_REQUIRED', 'tls-client-required'],
     ['ERR_SSL_NO_PROTOCOLS_AVAILABLE', 'tls-versions'],
+    ['ERR_SSL_NO_SUPPORTED_VERSIONS_ENABLED', 'tls-versions'],
     ['ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION', 'tls-mismatch'],
     ['ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE', 'tls-mismatch'],
     ['ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE', 'tls-mismatch'],
     ['ERR_SSL_UNSUPPORTED_PROTOCOL', 'tls-mismatch'],
+    // What a server says of a certificate is about the one this end showed.
+    ['ERR_SSL_TLSV1_ALERT_UNKNOWN_CA', 'tls-client-cert'],
+    ['ERR_SSL_SSL/TLS_ALERT_BAD_CERTIFICATE', 'tls-client-cert'],
+    ['ERR_SSL_SSLV3_ALERT_BAD_CERTIFICATE', 'tls-client-cert'],
+    ['ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN', 'tls-client-cert'],
+    ['ERR_SSL_SSLV3_ALERT_CERTIFICATE_UNKNOWN', 'tls-client-cert'],
     ['UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'tls-authority'],
     ['SELF_SIGNED_CERT_IN_CHAIN', 'tls-authority'],
     ['DEPTH_ZERO_SELF_SIGNED_CERT', 'tls-authority'],
@@ -101,6 +112,9 @@ function namesTls(code: string | undefined, message: string): boolean {
 /** What the parser of undici says when the connection ends in the middle of an answer. */
 const CUT_ANSWER = 'Invalid EOF state';
 
+/** What Node says, as `ECONNRESET`, of a line cut before TLS was up. */
+const CUT_GREETING = 'before secure TLS connection was established';
+
 /** The parser names its refusals by class alone: an answer cut short, or one that is no HTTP. */
 function parsedReasonOf(error: unknown): SyncSendReason | undefined {
     if (!(error instanceof Error) || error.name !== 'HTTPParserError') {
@@ -114,6 +128,10 @@ function reasonOfError(error: unknown): SyncSendReason {
     const code = codeOf(error);
     const mapped = code === undefined ? undefined : REASON_OF_CODE.get(code);
     const message = error instanceof Error ? error.message : String(error);
+
+    if (message.includes(CUT_GREETING)) {
+        return 'tls-cut';
+    }
 
     const named = mapped ?? parsedReasonOf(error);
 

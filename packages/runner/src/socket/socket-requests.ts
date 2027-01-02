@@ -1,4 +1,12 @@
-import type { ConnectionTransport, GraphqlProtocolChoice, SocketIoVersion } from '@mandor/schema';
+import type {
+    ConnectionTransport,
+    GraphqlProtocolChoice,
+    MqttLastWill,
+    MqttSubscriptionEntry,
+    MqttVersionChoice,
+    SocketIoVersion,
+    StompAckChoice,
+} from '@mandor/schema';
 
 /** The certificate material of one dial, read from disk by main; the passphrase unsealed. */
 type SocketTls = {
@@ -7,6 +15,64 @@ type SocketTls = {
     key?: string | undefined;
     pfx?: Uint8Array | undefined;
     passphrase?: string | undefined;
+};
+
+/** What an MQTT connection is opened with, every value resolved. */
+export type SocketMqtt = {
+    version?: MqttVersionChoice | undefined;
+    clientId?: string | undefined;
+    username?: string | undefined;
+    password?: string | undefined;
+    cleanSession?: boolean | undefined;
+    keepaliveSeconds?: number | undefined;
+    sessionExpirySeconds?: number | undefined;
+    will?: (Omit<MqttLastWill, 'payload'> & { message: string }) | undefined;
+    userProperties?: [string, string][] | undefined;
+    alpn?: string[] | undefined;
+};
+
+/** What the CONNECT frame of a STOMP connection says, every value resolved. */
+type SocketStomp = {
+    host?: string | undefined;
+    login?: string | undefined;
+    passcode?: string | undefined;
+    headers?: Record<string, string> | undefined;
+    heartbeat?: { sendMs: number; receiveMs: number } | undefined;
+};
+
+/** What only the calls of a gRPC connection take. */
+type SocketGrpc = {
+    authority?: string | undefined;
+    deadlineMs?: number | undefined;
+    includeDefaults?: boolean | undefined;
+    keepaliveMs?: number | undefined;
+};
+
+/** A subscription on its way to the broker: `written` is the filter as the connection says it. */
+export type SocketSubscription = {
+    written: string;
+    destination: string;
+    mqtt?: MqttSubscriptionEntry | undefined;
+    stomp?:
+        { ack?: StompAckChoice | undefined; headers?: [string, string][] | undefined } | undefined;
+};
+
+/** How a broker is to deliver one message, every value resolved. */
+export type SocketDelivery = {
+    qos?: 0 | 1 | 2 | undefined;
+    retain?: boolean | undefined;
+    properties?:
+        | {
+              contentType?: string | undefined;
+              responseTopic?: string | undefined;
+              correlationData?: Uint8Array | undefined;
+              messageExpirySeconds?: number | undefined;
+              userProperties?: [string, string][] | undefined;
+              headers?: [string, string][] | undefined;
+          }
+        | undefined;
+    /** Whether a STOMP server is asked to answer that it took the message. */
+    stomp?: { receipt?: boolean | undefined } | undefined;
 };
 
 export type SocketOpenRequest = {
@@ -41,11 +107,24 @@ export type SocketOpenRequest = {
     connectionParams?: Record<string, unknown> | undefined;
     /** How long a GraphQL server may take to confirm the greeting. Absent: the transport default. */
     ackTimeoutMs?: number | undefined;
+    /** What only an MQTT connection is opened with. */
+    mqtt?: SocketMqtt | undefined;
+    /** What only a STOMP connection is opened with. */
+    stomp?: SocketStomp | undefined;
+    /** What only a gRPC connection is opened with. */
+    grpc?: SocketGrpc | undefined;
+    /** What a broker is asked for as soon as it takes the connection. */
+    subscriptions?: SocketSubscription[] | undefined;
     /** How the connection comes back when the server hangs up. Absent: the transport default. */
     reconnect?:
         | { baseMs: number; ceilingMs: number; maxAttempts: number; spread?: number | undefined }
         | undefined;
     keepalive?: { intervalMs: number; pongTimeoutMs: number } | undefined;
+    /**
+     * This request as it would be made now, asked before each attempt to come back: a token may
+     * have run out since. Absent: every attempt dials what the socket opened with.
+     */
+    renew?: ((signal: AbortSignal) => Promise<SocketOpenRequest>) | undefined;
 };
 
 /**
@@ -63,6 +142,8 @@ export type SocketSendRequest = {
     schemaUnchecked?: boolean | undefined;
     /** The text is a JSON payload: a transport of typed arguments sends the value it spells. */
     json?: boolean | undefined;
+    /** How a broker is to deliver it; `event` is the topic. */
+    delivery?: SocketDelivery | undefined;
 };
 
 /** The JSON object an operation puts on the wire. */

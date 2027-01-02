@@ -1,7 +1,34 @@
-import { cancelAcks } from './ack-waiting.js';
+import { keptAnswerOf } from '../client/server-answer.js';
+import { cancelAcks, loseAcks } from './ack-waiting.js';
+import { forgetCalls } from './call-book.js';
+import { cancelCalls, cutDroppedCalls } from './call-operations.js';
 import type { LiveConnection } from './live-connection.js';
-import { forgetOperations } from './operation-book.js';
-import { cancelRetry } from './reconnect-policy.js';
+import { cancelPendingOpen } from './open-closure.js';
+import { forgetOperations, rejectAnswers } from './operation-book.js';
+import { giveUpOperations, loseOperations } from './operations.js';
+import { cancelRetry, isWaitingToDial } from './reconnect-policy.js';
+import { forgetSubscriptions } from './subscription-book.js';
+import { loseSubscriptions } from './subscription-notes.js';
+
+/** What a dropped line leaves unanswered is said at once: nobody knows what the server did. */
+export function loseUnanswered(connection: LiveConnection): void {
+    const said = keptAnswerOf(connection.lastError);
+
+    rejectAnswers(connection.operations);
+    loseOperations(connection);
+    cutDroppedCalls(connection);
+    loseAcks(connection, said);
+    loseSubscriptions(connection, said);
+}
+
+/**
+ * What a connection being let go says before it goes quiet: what still waited for an answer will
+ * get none, as for a drop, and every call still alive ends here.
+ */
+export function sayFarewell(connection: LiveConnection): void {
+    loseAcks(connection);
+    cancelCalls(connection);
+}
 
 /**
  * Stops what a connection would still do by itself — its retry, its ack waits, its operations —
@@ -9,12 +36,14 @@ import { cancelRetry } from './reconnect-policy.js';
  * the caller.
  */
 export function silenceConnection(connection: LiveConnection): boolean {
-    const waited = connection.reconnectTimer !== undefined;
+    const waited = isWaitingToDial(connection);
 
     connection.userClosed = true;
     cancelRetry(connection);
     cancelAcks(connection);
     forgetOperations(connection.operations);
+    forgetCalls(connection.calls);
+    forgetSubscriptions(connection.subscriptions);
 
     return waited;
 }
@@ -28,6 +57,46 @@ export function retireConnection(connection: LiveConnection): void {
     silenceConnection(connection);
     connection.batcher.dispose();
     connection.client.dispose();
+}
+
+/** Lets a connection go with nobody left to hand its open to: whoever waits on it hears of it. */
+export function disposeConnection(connection: LiveConnection): void {
+    retireConnection(connection);
+    cancelPendingOpen(connection);
+}
+
+/**
+ * A connection that ended for good leaves the map, as a close by the user does: it held the
+ * headers and the keys it opened with, and nothing closes an id whose view reads it as ended
+ * — not leaving the origin either — so kept, they outlived the origin they were resolved from.
+ * One with a call that outlived a GOAWAY stays until that call ends: it is still to be heard.
+ */
+export function releaseConnection(
+    held: Map<string, LiveConnection>,
+    closing: Map<string, LiveConnection>,
+    connection: LiveConnection,
+): void {
+    const { connectionId } = connection.request;
+
+    connection.batcher.flush();
+
+    if (connection.calls.size > 0) {
+        connection.whenCallsEnd = () => {
+            releaseConnection(held, closing, connection);
+        };
+
+        return;
+    }
+
+    retireConnection(connection);
+
+    if (held.get(connectionId) === connection) {
+        held.delete(connectionId);
+    }
+
+    if (closing.get(connectionId) === connection) {
+        closing.delete(connectionId);
+    }
 }
 
 /**
@@ -54,6 +123,8 @@ export function takeOverId(
         return undefined;
     }
 
+    sayFarewell(previous);
+    giveUpOperations(previous);
     previous.batcher.flush();
     retireConnection(previous);
 

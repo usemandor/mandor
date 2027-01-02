@@ -14,6 +14,8 @@ export type SendTold = {
     warnings: string[];
     out: OutResult;
     saved: Saved | null;
+    /** The head and the body were written as they arrived: what is left is how it ended. */
+    streamed?: boolean | undefined;
 };
 
 type Omitted = 'binary' | 'large';
@@ -72,12 +74,19 @@ function answerText(
     out: OutResult,
     output: Output,
 ): string {
-    const head = `${statusText(step.status, output)}  ${output.paint('dim', timeText(step))}\n`;
+    const head = `${statusText(step.status, output, step.method)}  ${output.paint('dim', timeText(step))}\n`;
     const redirects = redirectLines(step).map((line) => `${line}\n`);
     const headers = response.headers.map(([name, value]) => `${name}: ${value}\n`);
     const rest = `${redirects.join('')}${headers.join('')}${bodyLines(toldBody(response, out))}`;
 
     return `${head}${terminalText(rest)}`;
+}
+
+/** What is left to tell of an answer written as it arrived. */
+function endText(step: CollectionRunStep, output: Output): string {
+    const redirects = redirectLines(step).map((line) => `${line}\n`);
+
+    return `${terminalText(redirects.join(''))}${output.paint('dim', timeText(step))}\n`;
 }
 
 function savedText(saved: Saved): string {
@@ -91,8 +100,10 @@ function savedText(saved: Saved): string {
 }
 
 /** What goes to the side of the answer: the warnings and failures, and what was saved. */
-function besideAnswer(io: CliIo, { ran, warnings, out, saved }: SendTold): void {
-    const { error } = ran.step;
+function besideAnswer(io: CliIo, { ran, warnings, out, saved, streamed }: SendTold): void {
+    // A stream the reader stopped with Ctrl+C ended as they asked: nothing failed.
+    const stopped = streamed === true && io.signal.aborted;
+    const error = stopped ? null : ran.step.error;
 
     for (const warning of warnings) {
         io.err.write(`${io.err.paint('yellow', 'warning')}: ${terminalText(warning)}\n`);
@@ -150,7 +161,11 @@ export function sendReport(io: CliIo, asJson: boolean, told: SendTold): void {
     }
 
     if (ran.response !== null) {
-        io.out.write(answerText(ran.step, ran.response, out, io.out));
+        io.out.write(
+            told.streamed === true
+                ? endText(ran.step, io.out)
+                : answerText(ran.step, ran.response, out, io.out),
+        );
     }
 
     besideAnswer(io, told);

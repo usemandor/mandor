@@ -13,7 +13,7 @@
  */
 
 const CODE = /[\\/](?:packages|apps)[\\/][^\\/]+[\\/]src[\\/]/u;
-const LEDGER = /[\\/](?:code-timers\.mjs|vitest[\\/]timers\.ts)/u;
+const LEDGER = /[\\/](?:code-timers\.mjs|vitest[\\/]timer-ledger\.ts)/u;
 const LIBRARY = /[\\/]node_modules[\\/]/u;
 const ROUNDS = 10;
 
@@ -68,12 +68,13 @@ export function timerLedger(host) {
         return handle;
     }
 
+    /** @returns {boolean} whether the code had left anything */
     function runLeftovers() {
         for (let round = 0; round < ROUNDS; round += 1) {
             const left = [...waiting.values()];
 
             if (left.length === 0) {
-                return;
+                return round > 0;
             }
 
             for (const timer of left) {

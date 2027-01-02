@@ -1,6 +1,6 @@
-import { failure, success } from '@mandor/ipc';
-import type { CollectionNode } from '@mandor/schema';
-import { bridge, shellStore } from '@mandor/shell';
+import { failure, ROOT_GROUP_ID, success } from '@mandor/ipc';
+import type { CollectionNode, CollectionSetNode } from '@mandor/schema';
+import { bridge, selectOpenResources, shellStore } from '@mandor/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { collectionStore } from '../src/collection-store.js';
@@ -11,7 +11,7 @@ import { TWO_FOLDERS } from './support/two-folders.js';
 const WORKSPACE = 'events';
 const BOTH = ['pedidos', 'envios'];
 
-const [ORDERS, SHIPMENTS] = TWO_FOLDERS as [CollectionNode, CollectionNode];
+const [ORDERS, SHIPMENTS] = TWO_FOLDERS as [CollectionSetNode, CollectionSetNode];
 
 type Answer = (nodes: CollectionNode[], standing?: string[]) => void;
 
@@ -114,6 +114,36 @@ describe('loadCollection', () => {
         expect(main.asked).toEqual([['envios']]);
         expect(onScreen()).toEqual(['Orders', 'Envios']);
         expect(collectionStore.getState().nodes[1]).toBe(SHIPMENTS);
+    });
+
+    it('takes what is open along with what somebody else moved', async () => {
+        const main = heldMain();
+        const { openTab, setOrigins } = shellStore.getState();
+
+        setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
+        shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: WORKSPACE });
+        openTab(ROOT_GROUP_ID, {
+            id: 'paid',
+            kind: 'item',
+            resource: 'mandor://local/events/item/pedidos/pedido-pagado',
+        });
+        collectionStore.getState().setNodes(TWO_FOLDERS, WORKSPACE);
+
+        const done = loadCollection(WORKSPACE, ['envios', 'pedidos']);
+        const moved = { ...item('envios/pedido-pagado'), name: 'Pedido pagado' };
+
+        await main.answer(
+            [
+                { ...ORDERS, children: [] },
+                { ...SHIPMENTS, children: [moved] },
+            ],
+            BOTH,
+        );
+        await done;
+
+        expect(selectOpenResources(shellStore.getState())).toEqual([
+            'mandor://local/events/item/envios/pedido-pagado',
+        ]);
     });
 
     it('puts a new collection where it stands, and lets go of one that is gone', async () => {

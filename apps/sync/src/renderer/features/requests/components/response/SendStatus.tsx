@@ -7,6 +7,7 @@ import { useStore } from 'zustand';
 
 import { failureDetail } from '../../../../response/lib/failure-detail.js';
 import { scriptOutputStore } from '../../lib/script-output-store.js';
+import { isStoppedStream } from '../../lib/stopped-stream.js';
 import type { SendEntry, SendOutcome } from '../../responses.slice.js';
 import { OpenHistoryButton } from './OpenHistoryButton.js';
 import { ScriptMarks } from './ScriptMarks.js';
@@ -77,7 +78,7 @@ function FailureBand({ entry, onSendWithoutScripts }: SendOutcomeStatusProps) {
     const errors = useMessages('errors');
     const labels = useMessages('requests');
 
-    if (entry.state !== 'failed') {
+    if (entry.state !== 'failed' || isStoppedStream(entry)) {
         return null;
     }
 

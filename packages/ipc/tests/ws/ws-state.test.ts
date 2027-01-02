@@ -15,6 +15,20 @@ describe('ws:state push', () => {
         expect(wsStatePushSchema.parse(push)).toEqual(push);
     });
 
+    it('carries the id a stream went on from and the wait before the next attempt', () => {
+        const opened = { connectionId: 'gateway', resumedAfter: '42', state: 'open' };
+        const waiting = { connectionId: 'gateway', state: 'reconnecting', waitMs: 3000 };
+
+        expect(wsStatePushSchema.parse(opened)).toEqual(opened);
+        expect(wsStatePushSchema.parse(waiting)).toEqual(waiting);
+    });
+
+    it('carries that the server was who disconnected the socket', () => {
+        const push = { byServer: true, connectionId: 'gateway', state: 'closed' };
+
+        expect(wsStatePushSchema.parse(push)).toEqual(push);
+    });
+
     it('carries how the socket before a retry ended: its close code and its words', () => {
         const push = {
             attempt: 1,

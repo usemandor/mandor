@@ -15,7 +15,9 @@ import {
 import { CONTENT_TYPE_SAID } from '../document/content-types.js';
 import { ENCODING_BESIDE, samplesOfTexts } from '../document/payload-samples.js';
 import { withSchemaPlaces } from '../document/schema-places.js';
+import { withMqttMessage } from './mqtt-bindings.js';
 import { pointerOf } from './pointer-of.js';
+import { withStompMessage } from './stomp-written.js';
 
 type Message = Record<string, unknown>;
 
@@ -49,7 +51,13 @@ export function messagesOfDocument(
                 : [
                       [
                           operation,
-                          bodyOf(operation.message, ir.payloadSchemas, models.hoisted),
+                          withStompMessage(
+                              withMqttMessage(
+                                  bodyOf(operation.message, ir.payloadSchemas, models.hoisted),
+                                  operation.mqtt,
+                              ),
+                              operation.stomp,
+                          ),
                       ] as const,
                   ],
         ),

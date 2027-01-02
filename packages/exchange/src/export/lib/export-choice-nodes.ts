@@ -11,25 +11,40 @@ const KIND_ICONS: Record<OutlineKind, IconName> = {
     doc: 'doc',
     docFolder: 'folder',
     environment: 'environment',
+    eventStream: 'transport-sse',
     folder: 'folder',
     graphql: 'graphql',
+    grpc: 'transport-grpc',
+    grpcConnection: 'transport-grpc',
+    grpcMessage: 'transport-grpc',
     message: 'transport-websocket',
+    mqtt: 'transport-mqtt',
+    mqttMessage: 'transport-mqtt',
     operation: 'graphql',
     other: 'file',
     request: 'http',
     settings: 'braces',
     socketio: 'transport-socketio',
     socketioMessage: 'transport-socketio',
+    stomp: 'transport-stomp',
+    stompMessage: 'transport-stomp',
 };
 
 /** The transport of the kinds that have one: a connection and the messages it sends. */
 const KIND_TRANSPORTS: Partial<Record<OutlineKind, ConnectionTransport>> = {
     connection: 'websocket',
+    eventStream: 'sse',
     graphql: 'graphql',
+    grpcConnection: 'grpc',
+    grpcMessage: 'grpc',
     message: 'websocket',
+    mqtt: 'mqtt',
+    mqttMessage: 'mqtt',
     operation: 'graphql',
     socketio: 'socketio',
     socketioMessage: 'socketio',
+    stomp: 'stomp',
+    stompMessage: 'stomp',
 };
 
 /**

@@ -19,6 +19,7 @@ describe('postmanFormat', () => {
         expect(Object.keys(postmanFormat.unwritten).sort()).toEqual([
             'connection',
             'doc',
+            'grpc',
             'message',
         ]);
     });

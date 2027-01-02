@@ -24,6 +24,7 @@ function contextOf(onSent?: (sent: SentRequest) => void): DispatchContext {
     return contextWith(fixture, onSent);
 }
 
+/* What of it is HTTP is `dispatch-http`, reached here as a send reaches it. */
 describe('taking a request from its variables to the wire', () => {
     it('resolves the environment, sends and hands back the response with the type of the body', async () => {
         const answer = await dispatchItem(

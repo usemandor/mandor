@@ -20,6 +20,23 @@ const socketIoPartsSchema = z.object({
     expectAck: z.unknown().optional(),
 });
 
+const mqttPartsSchema = z.object({
+    topic: text,
+    description: text,
+    schema: text,
+    qos: z.unknown().optional(),
+    retain: z.unknown().optional(),
+    properties: z.unknown().optional(),
+});
+
+const stompPartsSchema = z.object({
+    destination: text,
+    description: text,
+    schema: text,
+    receipt: z.unknown().optional(),
+    headers: z.unknown().optional(),
+});
+
 /** What any message holds that a format may lose, whatever its transport. */
 type HeldByMessage = { hasDetails: boolean; schema: string };
 
@@ -62,4 +79,34 @@ export function socketIoLossesOf(
         ...addressedLossesOf({ hasDetails, schema }, unkept),
         ...(waits ? [unkept.message?.acknowledgement] : []),
     ];
+}
+
+/** An MQTT message is addressed by its topic, and says how it is published. */
+export function mqttLossesOf(
+    item: CollectionItem,
+    unkept: UnkeptLevels,
+): (OutlineLoss | undefined)[] {
+    const { topic, description, schema, qos, retain, properties } = mqttPartsSchema.parse(
+        item.body,
+    );
+    const hasDetails =
+        [qos, retain, properties].some((part) => part !== undefined) ||
+        [topic, description, schema].some((part) => part !== '');
+
+    return addressedLossesOf({ hasDetails, schema }, unkept);
+}
+
+/** A STOMP message is addressed by its destination, and carries headers of its own. */
+export function stompLossesOf(
+    item: CollectionItem,
+    unkept: UnkeptLevels,
+): (OutlineLoss | undefined)[] {
+    const { destination, description, schema, receipt, headers } = stompPartsSchema.parse(
+        item.body,
+    );
+    const hasDetails =
+        [receipt, headers].some((part) => part !== undefined) ||
+        [destination, description, schema].some((part) => part !== '');
+
+    return addressedLossesOf({ hasDetails, schema }, unkept);
 }

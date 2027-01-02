@@ -62,3 +62,34 @@ describe('what each kind of message writes beside its payload', () => {
         expect(EVENT_KINDS.message.address({ ...COMPOSED, event: 'x' }, 'Saludo')).toEqual({});
     });
 });
+
+describe('what an MQTT message takes from its file and writes back', () => {
+    it('reads the topic as the address and how the broker is to deliver it', () => {
+        expect(
+            heldOf('mqtt', {
+                kind: 'mqtt',
+                name: 'Saludo',
+                topic: 'casa/luz',
+                qos: 1,
+                retain: true,
+                payload: 'on',
+                payloadType: 'text',
+            }),
+        ).toMatchObject({
+            event: 'casa/luz',
+            payload: 'on',
+            publish: { qos: 1, retain: true, properties: undefined },
+        });
+    });
+
+    it('leaves out of the file what says nothing', () => {
+        const publish = { qos: 0 as const, retain: false };
+
+        expect(EVENT_KINDS.mqtt.address({ ...COMPOSED, publish }, 'Saludo')).toEqual({
+            properties: undefined,
+            qos: undefined,
+            retain: undefined,
+            topic: undefined,
+        });
+    });
+});

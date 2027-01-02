@@ -50,6 +50,22 @@ function graphqlSnippet(body: ResolvedBodyOf<'graphql'>, resolved: ResolvedReque
     };
 }
 
+/** The message of a gRPC call, on one line; what else it says goes beside it. */
+function grpcSnippet(body: ResolvedBodyOf<'grpc'>): SnippetBody {
+    return { type: 'text', contentType: 'application/grpc', text: compactJson(body.message) };
+}
+
+function callOf(body: ResolvedBody): Pick<SnippetRequest, 'call'> {
+    if (body.type !== 'grpc') {
+        return {};
+    }
+
+    const { method, authority, deadlineMs, connectTimeoutMs, keepaliveMs, includeDefaults } = body;
+    const call = { method, authority, deadlineMs, connectTimeoutMs, keepaliveMs, includeDefaults };
+
+    return { call };
+}
+
 type FormField = ResolvedBodyOf<'form'>['fields'][number];
 
 /** The names of the files chosen on this computer, by the id of their field. */
@@ -82,6 +98,7 @@ const SNIPPET_BODY_OF_TYPE: {
         fields: body.fields.map((field) => snippetField(field, names)),
     }),
     graphql: graphqlSnippet,
+    grpc: grpcSnippet,
     json: jsonSnippet,
     none: noSnippetBody,
     text: contentSnippet,
@@ -142,7 +159,13 @@ export function snippetRequestOf(
     const { method, url, body } = resolved;
 
     return {
-        request: { method, url, headers: headersOf(resolved), body: bodyOf(resolved, names) },
+        request: {
+            method,
+            url,
+            headers: headersOf(resolved),
+            body: bodyOf(resolved, names),
+            ...callOf(body),
+        },
         leftOutFile: leftOutFileOf(body, names),
         leftOutAuth: resolved.signing?.scheme ?? null,
     };

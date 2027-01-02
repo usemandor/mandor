@@ -1,7 +1,6 @@
 import {
     type EventNote,
     networkFieldsOf,
-    NO_RECONNECT,
     noteOfChain,
     type OpenedSocket,
     resolveWsOpen,
@@ -9,7 +8,7 @@ import {
     type SecretsOff,
     type WithheldCauses,
 } from '@mandor/runner';
-import { assertSocketUrl, SocketOpenError } from '@mandor/transport-async';
+import { assertSocketUrl, NO_RETRIES, SocketOpenError } from '@mandor/transport-async';
 
 import { assertResolvedHost } from '../../run/unresolved-host.js';
 import type { Target } from './connection-target.js';
@@ -28,6 +27,8 @@ export type Opening = {
     withheld?: string[];
     withheldCauses?: WithheldCauses | undefined;
     entry?: OpenedSocket;
+    /** How many topic filters a broker was asked for on opening. */
+    asked?: number;
     error?: OpenFailure;
 };
 
@@ -113,12 +114,15 @@ export async function openSocket(run: OpeningRun): Promise<Opening> {
         url = to.request.url;
 
         await socket.dial(
-            { ...to.request, reconnect: NO_RECONNECT, ...networkFieldsOf(to.network) },
+            { ...to.request, reconnect: NO_RETRIES, ...networkFieldsOf(to.network) },
             signal,
         );
 
+        const filters = to.request.subscriptions?.map(({ destination }) => destination);
+
         return {
             url,
+            asked: new Set(filters).size,
             secretsOff: to.secretsOff,
             withheld: to.withheld,
             withheldCauses: to.withheldCauses,

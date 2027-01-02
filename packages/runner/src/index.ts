@@ -114,6 +114,13 @@ export { diskBodySpill } from './request/disk-body-spill.js';
 export { type DispatchContext, dispatchItem } from './request/dispatch-item.js';
 export { failureOfSend, graphqlPayloadCode } from './request/failure-of-send.js';
 export type { HttpSendRequest } from './request/http-send.js';
+export { type ChannelContracts, createChannelContracts } from './grpc/channel-contracts.js';
+export { grpcContractSummary } from './grpc/grpc-contract-summary.js';
+export type { FoundContract } from './grpc/grpc-contract-of.js';
+export { methodNamed } from './grpc/grpc-method-of.js';
+export { GrpcSendError } from './grpc/grpc-send-error.js';
+export { readGrpcContract } from './grpc/read-grpc-contract.js';
+
 export type { FileSupply, GivenFiles } from './request/body-file-bytes.js';
 export type { ResolvedBody, ResolvedBodyOf } from './request/request-templates.js';
 export type { SendGuard } from './request/guarded-resolution.js';
@@ -121,6 +128,7 @@ export { questionGuard } from './request/question-guard.js';
 export { resolvedRequestOf, resolveRequest } from './request/resolve-request.js';
 export type { ResolvedRequest } from './request/resolved-request.js';
 export { decodedBytes, encodingOf } from './request/response-of.js';
+export type { LiveAnswer } from './request/live-answer.js';
 export { textContract } from './request/schema-verdict.js';
 export { callsModel, exampleMismatch } from './request/example-mismatch.js';
 export type { ContractDifferences } from './request/contract-differences.js';
@@ -181,18 +189,21 @@ export {
 } from './socket/resolve-ws-open.js';
 export type { SecretsOff } from './socket/handshake-causes.js';
 export { PayloadUnreadableError } from './socket/payload-unreadable-error.js';
+export { resolveWsCall } from './socket/resolve-ws-call.js';
 export { resolveWsSend, type SentThrough } from './socket/resolve-ws-send.js';
+export { resolveWsSubscription } from './socket/resolve-ws-subscription.js';
 export type { WithheldCause, WithheldCauses } from './request/withheld-causes.js';
 export {
     newScriptEvents,
     type ScriptEvents,
     type ScriptEventsDeps,
 } from './socket/script-events.js';
-export { NO_RECONNECT, networkFieldsOf } from './socket/socket-network.js';
+export { networkFieldsOf } from './socket/socket-network.js';
 export type {
     SocketOpenRequest,
     SocketSendRequest,
     SocketStartOperation,
+    SocketSubscription,
 } from './socket/socket-requests.js';
 export { type SetByScripts, socketScope } from './socket/socket-scope.js';
 

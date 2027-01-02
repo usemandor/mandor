@@ -111,6 +111,19 @@ describe('breadcrumbs', () => {
         );
     });
 
+    it('keeps the field of something filed nowhere yet, as the whole trail', () => {
+        render(
+            <Breadcrumbs
+                field={{ label: 'Evento', onValueChange: vi.fn(), value: '' }}
+                label="Ubicación"
+                parts={[]}
+            />,
+        );
+
+        expect(screen.getByRole('textbox', { name: 'Evento' })).toBeVisible();
+        expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    });
+
     it('draws no field and keeps the text of the last stretch without one', () => {
         render(<Breadcrumbs label="Ubicación" parts={['pagos', 'gateway']} />);
 

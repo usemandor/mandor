@@ -39,7 +39,7 @@ const PROTOCOL_LABELS: Record<GraphqlProtocolChoice, string> = {
 /**
  * The rows a GraphQL connection dials with: the subprotocol its server speaks, what the socket
  * greets it with — its `{{variables}}` painted as anywhere else —, where the types of the server
- * come from, and then how long the server may take to confirm, beside the handshake timeout that
+ * come from, and then how long the server may take to confirm, beside the connection timeout that
  * follows it. The ping that keeps the line alive is the Keepalive section's, as in any
  * transport. Every change writes the graphql group as the file has it, so the entries it does
  * not touch stay as they were.

@@ -27,6 +27,8 @@ describe('the title of a change in words', () => {
         [{ verb: 'edit', what: 'globals', name: '' }, 'Edit globals'],
         [{ verb: 'rename', what: 'model', from: 'Old', name: 'New' }, 'Rename model Old to New'],
         [{ what: 'modelFolder', name: '', count: 2 }, 'Delete 2 model folders'],
+        [{ what: 'definition', name: '', count: 2 }, 'Delete 2 gRPC definitions'],
+
         [
             { verb: 'create', what: 'folder', name: '', count: 2, also: REQUESTS },
             'Create 2 folders and 17 items',

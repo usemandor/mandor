@@ -16,20 +16,23 @@ import {
 import { credentialsAsHeader } from '../url/url-credentials.js';
 import { cutAfterGoodbye } from './cut-after-goodbye.js';
 import { hearEngineRefusals } from './engine-refusals.js';
+import { hearV2Failures, hearV2ServerErrors } from './hear-v2-failures.js';
+import { departuresOf, type Departures } from './socketio-departures.js';
+import { keepV2ReservedEvents } from './keep-v2-reserved-events.js';
+import type { SocketIoVersion } from './socketio-version.js';
+import { PacketTrail } from './packet-trail.js';
 import { pollingAgentOf } from './polling-agent-of.js';
 import { baseAgentOf } from './prepared-agent-of.js';
 import { proxyAgentOf } from './proxy-agent-of.js';
+import type { RedirectedError } from './redirected-error.js';
 import { queryAgentOf, withoutQuery } from './query-agent-of.js';
+import { engineSocketLine, engineV2Line, type EngineLine } from './socketio-line.js';
 import { endUnreadableFrames, refuseForeignPackets } from './refuse-foreign-packets.js';
-import { SocketIoRefusedError } from './socketio-refused-error.js';
 import { dropStalledUpgrade, type EngineHolder } from './stalled-upgrade.js';
 import { keepWrittenNumbers } from './written-numbers.js';
 
 /** How the bytes travel underneath the Socket.IO protocol. */
 export type EngineTransport = 'websocket-only' | 'polling-only' | 'polling-then-upgrade';
-
-/** The protocol the server speaks: v3 and v4 share one, v2 is the one before it. */
-export type SocketIoVersion = 'v4' | 'v2';
 
 export type SocketIoDialOptions = {
     /** Where the server mounts Engine.IO. */
@@ -70,8 +73,13 @@ export type DialedSocket = {
     /** A server may name an event with a number, which arrives as one. */
     onAny: (listener: AnyListener) => unknown;
     emit: (event: string, ...args: unknown[]) => unknown;
+    /** Runs an emission; `unsent` is called if the line goes before it leaves. */
+    follow: PacketTrail['follow'];
+    /** Why a poll failed, when the server sent it somewhere else. */
+    redirected: () => RedirectedError | undefined;
     connect: () => unknown;
-    disconnect: () => unknown;
+    disconnect: Departures['disconnect'];
+    leave: Departures['leave'];
     removeAllListeners: () => unknown;
     /**
      * Cuts the lines of an attempt that has not opened, after `disconnect`: the request in
@@ -81,6 +89,8 @@ export type DialedSocket = {
      * its own with `disconnect` and is not aborted.
      */
     abort: () => void;
+    /** What an open socket can be asked with; nothing where the protocol has no ping. */
+    line: () => EngineLine | undefined;
 };
 
 const ENGINE_TRANSPORTS: Record<EngineTransport, string[]> = {
@@ -105,18 +115,25 @@ const DIALS: Record<SocketIoVersion, Dial> = {
         });
 
         const connect = socket.connect.bind(socket);
+        const disconnect = socket.disconnect.bind(socket);
+        const trail = new PacketTrail();
 
         dropStalledUpgrade(socket.io);
         keepWrittenNumbers(socket.io);
 
         return Object.assign(socket, {
+            ...departuresOf(trail, disconnect),
             abort: cutAfterGoodbye(socket.io, dialing.abort),
             // The engine exists only once the socket dialled, and hears nothing before this.
             connect: () => {
                 connect();
                 refuseForeignPackets(socket.io.engine);
                 hearEngineRefusals(socket.io.engine);
+                trail.watch(socket.io.engine);
             },
+            follow: trail.follow.bind(trail),
+            line: () => engineSocketLine(socket.io.engine),
+            redirected: dialing.redirected,
         });
     },
 };
@@ -133,7 +150,10 @@ export function dialSocketIo(uri: string, options: SocketIoDialOptions): DialedS
 }
 
 /** Where and with what both versions dial, and how an attempt that has not opened is torn down. */
-type Dialing = { abort: () => void; options: Record<string, unknown>; uri: string };
+type Dialing = Pick<DialedSocket, 'abort' | 'redirected'> & {
+    options: Record<string, unknown>;
+    uri: string;
+};
 
 /** The agent each transport of the engine goes out by. */
 type TransportAgents = { polling: HttpAgent; websocket: HttpAgent };
@@ -143,8 +163,12 @@ function dialingOf(uri: string, options: SocketIoDialOptions): Dialing {
     const proxy = proxyAgentOf(options.proxy, attempt.signal);
     const { protocol, search } = new URL(uri);
     const secure = SECURE_SCHEMES.has(protocol);
+    let redirect: RedirectedError | undefined;
+    const polling = pollingAgentOf(secure, proxy, options.maximumPayloadBytes, (refusal) => {
+        redirect = refusal;
+    });
     const agents: TransportAgents = {
-        polling: queryAgentOf(search, pollingAgentOf(secure, proxy, options.maximumPayloadBytes)),
+        polling: queryAgentOf(search, polling),
         websocket: queryAgentOf(search, baseAgentOf(secure, proxy)),
     };
 
@@ -155,6 +179,7 @@ function dialingOf(uri: string, options: SocketIoDialOptions): Dialing {
             agents.websocket.destroy();
         },
         options: sharedOptionsOf(options, agents),
+        redirected: () => redirect,
         uri: withoutQuery(uri),
     };
 }
@@ -188,16 +213,12 @@ function sharedOptionsOf(
     };
 }
 
-/**
- * An event packet, the only kind the v2 client hands `onevent`. Its parser lets through no name
- * but a string or a number, and one with no data is refused at the engine.
- */
-type V2Packet = { data: [string | number, ...unknown[]] };
-
-type V2Socket = Omit<DialedSocket, 'abort' | 'onAny'> & {
+type V2Socket = Omit<
+    DialedSocket,
+    'abort' | 'follow' | 'leave' | 'line' | 'onAny' | 'redirected'
+> & {
     readonly connected: boolean;
     readonly io: EngineHolder;
-    onevent: (packet: V2Packet) => void;
 };
 
 /**
@@ -215,28 +236,20 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
         ...(options.auth === undefined ? {} : { query: options.auth }),
     }) as V2Socket;
     const anyListeners: AnyListener[] = [];
-    const deliver = socket.onevent.bind(socket);
+    const trail = new PacketTrail();
 
     dropStalledUpgrade(socket.io);
     keepWrittenNumbers(socket.io);
+    keepV2ReservedEvents(socket, anyListeners);
+    hearV2ServerErrors(socket, anyListeners);
     endUnreadableFrames(socket.io);
 
     const abort = cutAfterGoodbye(socket.io, dialing.abort);
 
-    socket.onevent = (packet) => {
-        const [event, ...args] = packet.data;
-
-        for (const listener of anyListeners) {
-            listener(event, ...args);
-        }
-
-        deliver(packet);
-    };
-
     return {
         on: (event, listener) => {
             if (event === 'connect_error') {
-                return hearV2Failures(socket, listener);
+                return hearV2Failures(socket, listener as (error: Error) => void);
             }
 
             return socket.on(event, listener);
@@ -249,32 +262,17 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
             socket.connect();
             refuseForeignPackets(socket.io.engine);
             hearEngineRefusals(socket.io.engine);
+            trail.watch(socket.io.engine);
         },
-        disconnect: () => socket.disconnect(),
+        follow: trail.follow.bind(trail),
+        redirected: dialing.redirected,
+        ...departuresOf(trail, () => socket.disconnect()),
         removeAllListeners: () => {
             anyListeners.length = 0;
 
             return socket.removeAllListeners();
         },
         abort,
+        line: () => engineV2Line(socket.io.engine),
     };
-}
-
-/**
- * The failed attempts of a v2 socket, as errors: the engine hands over whatever it said, often a
- * bare string, and a server that turns the socket down from its namespace says it as an `error`
- * the client would sit on until its handshake ran out.
- */
-function hearV2Failures(socket: V2Socket, listener: Listener): unknown {
-    const failed = listener as (error: Error) => void;
-
-    socket.on('error', (said: unknown) => {
-        if (!socket.connected) {
-            failed(said instanceof Error ? said : new SocketIoRefusedError(said));
-        }
-    });
-
-    return socket.on('connect_error', (failure: unknown) => {
-        failed(failure instanceof Error ? failure : new Error(String(failure)));
-    });
 }

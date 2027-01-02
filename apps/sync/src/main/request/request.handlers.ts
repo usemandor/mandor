@@ -8,22 +8,21 @@ import {
     success,
     type Channel,
 } from '@mandor/ipc';
-import { responsesInFlight, type SendItemDeps } from '@mandor/runner';
+import { responsesInFlight } from '@mandor/runner';
 
 import { hideAnswer } from './hidden-answer.js';
 import { readBodyWindow } from './read-body-window.js';
-import { runSend, type Inflight, type SendDeps } from './run-send.js';
+import { runSend, type Inflight, type WindowSendDeps } from './run-send.js';
 import { saveBody } from './save-body.js';
 
 /**
  * A send of the person runs its scripts: their workers and the values they set come with it. The
  * scripts of an answer still running are counted here, one count for the sends of this window.
  */
-export type RequestHandlerDeps = SendDeps &
-    Omit<SendItemDeps, 'inFlight'> & {
-        /** Where the user picks to save a body; the dialog of the system in the app. */
-        chooseSavePath: ChooseSavePath;
-    };
+export type RequestHandlerDeps = Omit<WindowSendDeps, 'inFlight' | 'live'> & {
+    /** Where the user picks to save a body; the dialog of the system in the app. */
+    chooseSavePath: ChooseSavePath;
+};
 
 const CHANNEL_LIST: Channel[] = [
     CHANNELS.requestSend,
@@ -44,7 +43,7 @@ export function registerRequestHandlers(ipc: HandlerIpc, deps: RequestHandlerDep
     const inflight: Inflight = new Map();
     const sends = { ...deps, inFlight: responsesInFlight() };
 
-    ipc.handle(CHANNELS.requestSend, (_event, raw) => runSend(sends, inflight, raw));
+    ipc.handle(CHANNELS.requestSend, (event, raw) => runSend(sends, inflight, raw, event));
     ipc.handle(CHANNELS.requestCancel, (_event, raw) => {
         const input = requestCancelRequestSchema.safeParse(raw);
 

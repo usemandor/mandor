@@ -6,7 +6,11 @@ import { Tooltip } from '@mandor/ui';
 /** What each transport is called: proper names, the same in every language. */
 const TRANSPORT_NAMES: Record<ConnectionTransport, string> = {
     graphql: 'GraphQL',
+    grpc: 'gRPC',
+    mqtt: 'MQTT',
     socketio: 'Socket.IO',
+    sse: 'Server-Sent Events',
+    stomp: 'STOMP',
     websocket: 'WebSocket',
 };
 

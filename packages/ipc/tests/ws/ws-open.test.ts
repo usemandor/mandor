@@ -21,6 +21,41 @@ describe('ws:open payload', () => {
         });
     });
 
+    it('takes what only a STOMP connection dials with, over its own schemes alone', () => {
+        const request = {
+            connectionId: 'broker',
+            workspaceId: 'payments',
+            environmentId: null,
+            template: { url: 'stomp://{{host}}:61613' },
+            transport: 'stomp',
+            stomp: { version: '1.2', host: '/', heartbeatOutMs: 0 },
+            subscriptions: [{ destination: '/queue/a', stomp: { ack: 'client' } }],
+        };
+
+        expect(wsOpenRequestSchema.parse(request)).toMatchObject({ stomp: request.stomp });
+        expect(
+            wsOpenRequestSchema.safeParse({ ...request, template: { url: 'mqtt://broker' } })
+                .success,
+        ).toBe(false);
+    });
+
+    it('takes what only a gRPC connection dials with, over its own schemes alone', () => {
+        const request = {
+            connectionId: 'service',
+            workspaceId: 'payments',
+            environmentId: null,
+            template: { url: 'grpcs://{{host}}:443' },
+            transport: 'grpc',
+            grpc: { definition: 'shop', authority: 'api.test', deadlineMs: 5000 },
+        };
+
+        expect(wsOpenRequestSchema.parse(request)).toMatchObject({ grpc: request.grpc });
+        expect(
+            wsOpenRequestSchema.safeParse({ ...request, template: { url: 'https://api.test' } })
+                .success,
+        ).toBe(false);
+    });
+
     it('keeps the mark of a param written with no equals sign', () => {
         const param = { bare: true, enabled: true, key: 'wsdl', value: '' };
         const parsed = wsOpenRequestSchema.parse({

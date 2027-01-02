@@ -19,6 +19,7 @@ const KINDS: Readonly<Record<ConflictAreaName, IconName>> = {
     globals: 'globe',
     model: 'model',
     'graphql-schema': 'graphql',
+    'grpc-definition': 'transport-grpc',
     response: 'arrow-inbound',
     origins: 'cloud',
     repo: 'cloud',

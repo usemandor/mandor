@@ -22,6 +22,7 @@ describe('workspaceBundleSchema', () => {
             responses: [],
             connections: [],
             graphqlSchemas: [],
+            grpcDefinitions: [],
         });
     });
 

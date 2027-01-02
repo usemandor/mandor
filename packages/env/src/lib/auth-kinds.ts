@@ -3,6 +3,9 @@ import type { ApiKeyPlacement, AuthConfig, ConcreteAuth } from '@mandor/schema';
 /** What a level says about its auth: it defers upward, or it carries one scheme. */
 export type AuthKind = 'inherit' | ConcreteAuth['type'];
 
+/** What some types do in a protocol that carries its auth its own way, in place of their own text. */
+export type AuthDescriptions = Partial<Record<AuthKind, 'describeBasicConnect'>>;
+
 type AuthKindEntry = {
     kind: AuthKind;
     label: string;

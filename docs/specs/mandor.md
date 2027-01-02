@@ -73,6 +73,10 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Reintento                 | reconexión con backoff, política de sesión. Al volver, solo se reanuda una suscripción; una query o una mutación en curso se da por perdida y se dice                                           | reintento de petición                                                                                                               |
 | Documento estándar        | AsyncAPI                                                                                                                                                                                        | OpenAPI                                                                                                                             |
 | GraphQL                   | conexión GraphQL sobre WebSocket (`graphql-transport-ws`; `graphql-ws` con `auto`); la operación es un item sin destino que sale por la conexión activa, y su actividad se agrupa por operación | request de tipo propio sobre HTTP, con su pestaña, destino y respuesta                                                              |
+| gRPC                      | conexión a un servidor; el mensaje es un item con su método, y las llamadas abiertas se empiezan, se alimentan, se terminan y se cancelan                                                       | unary y streaming del servidor, request de tipo propio (§gRPC en Request)                                                           |
+| MQTT                      | transporte de conexión con suscripciones guardadas; el mensaje es un item con topic, QoS y retain, y sale por la conexión activa                                                                | no es un transporte                                                                                                                 |
+| STOMP                     | transporte de conexión con suscripciones guardadas y su modo de ack; el mensaje es un item con destination y headers, y sale por la conexión activa                                             | no es un transporte                                                                                                                 |
+| Server-Sent Events        | transporte de conexión que solo recibe, sin items que montar                                                                                                                                    | no es un transporte: la respuesta es de su request                                                                                  |
 | GraphQL mal escrito       | no sale: una query que no parsea o variables que no son objeto hacen que el servidor cierre la conexión entera                                                                                  | sale como está escrito; el servidor contesta el error                                                                               |
 | Panel al lado del item    | actividad: lista, filtros y detalle del marco                                                                                                                                                   | respuesta: body, cabeceras, cookies, tiempos; el historial es superficie aparte                                                     |
 | Vista previa de pestaña   | nunca: abre mantenida                                                                                                                                                                           | un clic abre en vista previa                                                                                                        |
@@ -128,7 +132,23 @@ el body recibido hasta ahí, lo comprimido hasta donde se pudo descomprimir, mar
 incompletos junto al error de siempre; un body grande va a disco como cualquier otro. La app los
 enseña bajo la banda del error, con sus pestañas, y el historial los guarda igual. No se juzgan
 contra el schema ni corren pruebas; se copian y se guardan como ejemplo. `send_request` responde
-`response` con `incomplete: true` y `error`. Nada se enseña a medida que llega.
+`response` con `incomplete: true` y `error`.
+
+Solo una respuesta `text/event-stream` se enseña a medida que llega; el body se lee, se guarda y se
+limita como cualquier otro. El tiempo límite del request cuenta hasta que el stream empieza; en `run`,
+con `--json`, con `--out` y con un `--max-time` escrito, cubre todo. En la app es la vista
+previa del body: una fila por evento, con su nombre, su peso y su hora, bajo cuántos llegaron y un
+campo que los busca por nombre, id o contenido; detenerla tú no es un error. El evento elegido se
+abre en una tarjeta propia, como una entrada de Actividad en Realtime: cuál es («Evento 7»; en gRPC,
+«Mensaje 3»), nombre, peso, hora, id y cuánto después del anterior llegó, y lo que trae con el lector
+del body (formato, ajuste de línea y copiar). El final de una llamada gRPC rechazada se lista como lo
+que es, «Llamada terminada», con su status y el motivo del servidor. La tarjeta se va con
+la lista al mirar otra sección y el envío siguiente empieza sin ninguno abierto. La
+ventana guarda los últimos 5000 eventos o 8 MiB y dice cuántos soltó; un evento de más de 1 MiB no
+se lista. El texto tal como llegó se ve al terminar, y desde el historial la lista sale del body,
+sin horas. Los scripts y las pruebas corren al terminar, no en una detenida o cortada. `mandor
+send` escribe los eventos según llegan; con `--json` o `--out` sale como siempre. `send_request`
+escucha hasta `maxEvents` (100) o `maxSeconds` (10) y dice en `stream` por qué paró.
 
 Las filas de Query, Path, headers y urlencoded en Request, y las de params y headers de una
 conexión en Realtime, tienen un panel de tipo: tipo, obligatorio, obsoleto, valor por defecto,
@@ -175,12 +195,12 @@ de un form-data así lo escrito y las cabeceras de cada parte, no esos archivos;
 binario, `send_request` dice solo su tamaño.
 
 Tres trampas que no se unifican: el ack de Socket.IO es un par enlazado en la actividad, no un
-request; la suscripción GraphQL es transporte de Realtime; gRPC, cuando entre, entra en Realtime
-aunque sea unary.
+request; la suscripción GraphQL es transporte de Realtime; gRPC se reparte por lo que queda abierto:
+unary y streaming del servidor en Request, client y bidireccional en Realtime.
 
 En Realtime toda conexión abre vacía y vuelve a quedar vacía al cerrar lo montado. El transporte
 decide qué monta: cada tipo de item lo sirve uno solo. `message` sale por WebSocket, `socketio` por
-Socket.IO y `operation` por GraphQL, que además deja escribir una suelta; cada uno lleva en
+Socket.IO, `grpc-message` por gRPC y `operation` por GraphQL, que además deja escribir una suelta; cada uno lleva en
 Colecciones la marca de su conexión. Un mensaje de Socket.IO sale como el evento que guarda o, si
 no guarda ninguno, con el nombre del item: el archivo solo escribe `event` cuando difiere del
 nombre, y lo recibido se reconoce con la misma regla. Cada conexión conserva lo montado en cada
@@ -212,12 +232,53 @@ conectar: conectar corre scripts y abre un socket, y eso lo decide el usuario.
 En Realtime, con el socket abierto y la dirección editada después (URL, params encendidos, entorno,
 transporte, namespace o ruta del motor), la barra dice «dirección anterior» y ofrece reconectar a
 la nueva. Si solo cambió lo que acompaña a la dirección (headers, `auth` de la conexión o de
-Socket.IO, opciones de GraphQL, transporte del motor y versión de Socket.IO, subprotocolos), dice
+Socket.IO, o un ajuste que viaja al abrir: protocolo, límites, certificado, keepalive o
+reintentos, también los que pone la app por defecto), dice
 «configuración anterior» y su tooltip nombra qué cambió, sin valores. La ventana compara
 plantillas, no valores: lo que se marcó contra lo que dice el documento hoy, sin resolver
 variables, así que un secreto no se pinta. Editar no reconecta y el envío no se bloquea: sale por
 el socket que está abierto. Con el socket conectando o reconectando el botón de reconectar se
 ofrece igual: la píldora dice el estado real del socket y el botón, el cambio.
+
+Cada intento de reconexión abre como la primera vez: antes de marcar, main vuelve a resolver
+variables, auth, proxy y certificados a partir de lo que la ventana envió al conectar (nunca de lo
+que haya a medio editar), con las mismas reglas de secretos, renueva un token vencido y ejecuta
+otra vez `onBeforeConnect`, cuyo relato sale en la actividad. El estado sigue en «reconectando»
+mientras tanto, con el plazo del saludo; cerrar, abrir otra vez o soltar el gestor corta la
+resolución, y «Reintentar ahora» la corta y empieza otra. Un token que no se puede renovar, un
+script que falla o un plazo vencido cuentan como intento fallido con su motivo. Una reconexión
+nunca abre el navegador: iniciar sesión solo lo hace una persona al conectar. Server-Sent Events
+conserva `Last-Event-ID` y su espera mínima.
+
+Al despertar el equipo y al volver la red, Realtime comprueba en el momento cada conexión abierta
+con lo que su protocolo tiene (ping de WebSocket, `PINGREQ` de MQTT, latido de STOMP, `ping` de
+GraphQL, ping de Engine.IO, ping de HTTP/2 en gRPC), también con el keepalive apagado: si no contesta en el plazo del
+pong, cae como cualquier corte y reconecta. La que esperaba su próximo intento lo hace ya, sin
+gastar uno de los que quedan. A una conexión sana no le aparece ninguna fila ni cambio de estado.
+Server-Sent Events y Socket.IO 4 por long-polling no tienen con qué preguntar: se enteran como
+antes.
+
+Al cerrar la app (o soltar una conexión sin pasar por «Desconectar») cada conexión abierta se
+despide antes de cortar, sin demorar el cierre: marco 1001 en WebSocket, `connection_terminate`
+en el protocolo GraphQL antiguo, `DISCONNECT` en STOMP y en MQTT, `disconnect` en Socket.IO; en gRPC cancela las llamadas vivas.
+
+Lo mismo pasa si la ventana se recarga o su proceso cae: la página nueva no sabe de esos sockets, así
+que main los cierra. Y si otro borra el archivo de una conexión abierta, se desconecta, se detiene su
+grabación y su pestaña dice que ya no existe.
+
+Un saludo de WebSocket que falla sin rechazo HTTP dice por qué, también en GraphQL, STOMP, MQTT y
+`test_connection`: el subprotocolo no coincide (con lo pedido y lo respondido) o la respuesta no es
+de WebSocket. Un fallo sin nombre propio muestra las palabras de la librería. Un corte antes de abrir
+tiene nombre en cualquier transporte: en pleno saludo TLS dice que ese puerto puede no usar TLS, y
+si no, que el otro lado cerró la conexión.
+
+Un rechazo de credenciales sobre una conexión abierta (GraphQL 4401, `DISCONNECT` 135 de MQTT 5)
+puede ser un token vencido: vuelve una vez con el saludo renovado. Si la vuelven a rechazar antes de
+asentarse (5 s abierta), se acabó. En la primera apertura es definitivo, como los demás cierres
+definitivos de cada protocolo.
+
+Un proxy con una dirección ilegible o de un esquema que ningún proxy habla acaba el intento con su
+razón, al conectar y al volver.
 
 En Realtime, un payload escrito como JSON sale por Socket.IO como el valor que escribe (objeto,
 lista, número o `null`), igual que lo manda cualquier cliente de Socket.IO; uno de tipo texto sale
@@ -231,7 +292,9 @@ saltos). Las variables se resuelven antes de leer los bytes. Lo que no se puede 
 una línea bajo el editor lo dice mientras se escribe, sin bloquearlo, y el envío responde con el
 motivo. El archivo guarda `binaryEncoding` solo en un mensaje binario que no sea texto. La
 actividad muestra lo enviado como binario, con su peso, y un secreto dentro de esos bytes se tapa
-igual que en un texto. Los scripts, la grabación, la CLI y el MCP tratan el envío igual.
+igual que en un texto. Los scripts, la grabación, la CLI y el MCP tratan el envío igual. Exportar la
+actividad escribe cada mensaje con la misma línea que la grabación, entero; lo demás (una caída, un
+error, un script) lleva su `kind`.
 
 Cada línea de la actividad de Realtime son cuatro columnas: marca, detalle en una línea, peso y
 hora; el nombre del evento, la duración y «tardía» los dicen el tooltip y la banda del detalle. El
@@ -246,13 +309,108 @@ respuestas; los scripts y el schema leen su valor. Un ACK que el servidor llama
 sin datos confirma la espera. Si lo llama después de que venciera, la respuesta se enlaza con su
 envío por los últimos 64 plazos vencidos que la conexión recuerda, lleva el tiempo real y se marca
 «tardía»; la fila de «sin respuesta» no se toca, porque la actividad es un registro y no un
-estado. Socket.IO no tiene latido propio que ajustar: el protocolo lo negocia con el servidor, y
-el diálogo de ajustes no ofrece keepalive para esa conexión (lo que ya había guardado se conserva).
+estado. Si la conexión se corta antes, o se cierra o se abre otra vez con la espera en curso, se
+cierra como «Resultado desconocido», nunca como
+vencida. Un mensaje que no llegó a salir antes del corte lo dice en su propia línea («No se envió»)
+y conserva su contenido en el detalle; vale en WebSocket, Socket.IO y marcos escritos a mano de
+GraphQL. El límite es el sistema operativo: lo que ya aceptó, aunque el servidor no llegue a leerlo,
+cuenta como enviado, y por polling cuenta desde que la petición sale. Ninguna de esas líneas suma en
+el conteo ni corre `onMessage`. Socket.IO no tiene latido propio que ajustar: el protocolo lo negocia con el servidor, y
+el diálogo de ajustes no ofrece keepalive para esa conexión (lo que ya había guardado se conserva). Sí
+ofrece verificar el certificado del servidor (`socketio.verifyCertificate`), como WebSocket, con su
+valor por defecto en los ajustes de la app.
 El límite de tamaño de mensaje es por evento y corta también por polling.
 Todo nombre que escriba el servidor llega, también un número o uno vacío. Los que Socket.IO se
 reserva (`connect`, `disconnect` y los demás de cada versión) no se envían, y el error lo dice.
 Cancelar un intento de conexión con el motor ya abierto se despide del servidor antes de cortar
 sus líneas (hasta 2 s); sin motor abierto se cortan al momento.
+
+Una conexión Server-Sent Events (`sse`, direcciones `http`/`https`) solo recibe: no monta ningún
+item, y su panel no tiene mitad de mensaje, la actividad ocupa todo el ancho. Lo montado en otro
+transporte se conserva. La línea de un evento dice delante su nombre solo si el servidor le puso
+uno; el detalle dice nombre, `id` y peso, y buscar encuentra por los dos. Al volver, la conexión
+manda `Last-Event-ID` y la línea «Conectada» dice después de qué evento sigue, solo cuando se
+envió. El `retry:` del servidor es la espera mínima, y el número del intento dice la espera real.
+Sus ajustes son los que el motor usa: tamaño máximo de un evento y certificado (grupo `sse`; sin
+valor propio, los de WebSocket de la app), espera del saludo, codificar URL, Auth, Params,
+Headers, Reintento, Keepalive (solo el intervalo del sondeo de la línea: no hay respuesta que
+esperar y el silencio no corta) y Scripts. Un 204, una respuesta que no es `text/event-stream`, un
+401, una redirección y un corte dicen cada uno su frase. En la CLI, `test_connection` espera
+eventos por nombre (`waitFor.event`) o por número y juzga cada uno: el de nombre contra el
+mensaje de Socket.IO de ese evento, como en la app; el que no lo tiene, contra los mensajes que
+manda el servidor. Pedirle que envíe se rechaza antes de marcar. Comprimido o no, lo que llegó se
+enseña antes de decir el corte, también los eventos que venían junto con él. Un stream que no viene
+en la compresión que nombra, o que nombra una que Mandor no deshace, dice que la respuesta no se
+puede leer; uno cortado antes del final de su compresión es un corte como otro. Un evento mayor
+que el límite termina la conexión sin reintento y dice por qué: pedido otra vez desde el mismo
+`id`, volvería a llegar. Los headers de la conexión que Request no envía (`Expect`, `Keep-Alive`,
+`Transfer-Encoding`, `Upgrade`) tampoco salen aquí, ni un `Content-Length`: no hay cuerpo.
+
+Una conexión MQTT (`mqtt`, direcciones `mqtt`/`mqtts`/`ws`/`wss`) habla MQTT 5, o 3.1.1 si se elige.
+El mensaje es un item `mqtt`: el topic se escribe donde Socket.IO escribe el evento y admite
+`{{var}}`; vacío o con `+` o `#` no se envía, y se dice al enviar. QoS y retain van en la barra
+del editor; las propiedades de MQTT 5 (content type, response topic, datos de correlación,
+caducidad, user properties), en los ajustes del mensaje, y con 3.1.1 se guardan sin enviarse. La
+línea de lo enviado dice lo que el broker confirmó. La conexión guarda sus suscripciones (filtro,
+QoS, color opcional, encendida o no, y las opciones de MQTT 5): las encendidas se piden al
+conectar, un cambio llega al momento a una conexión abierta, y una línea encima de la actividad
+las enseña; pulsar un filtro deja solo sus mensajes. Lo recibido dice su topic y si venía retenido
+o reentregado, se busca por topic, y desde un retenido se borra en el broker (un publish retenido
+vacío). Ajustes: versión, client id (vacío: uno nuevo cada vez), clean start, expiración de
+sesión, keepalive, ALPN, tamaño máximo de un mensaje, last will, certificado, Auth (usuario y
+contraseña), user properties, Reintento y Scripts; headers y params solo viajan por `ws`/`wss`, y
+sus secciones solo se ven entonces o si ya había algo escrito. Cerrar, salir de la app o reabrir se despide del broker: el will solo se publica si la conexión
+cae. Un rechazo de credenciales o una sesión tomada por otro cliente no se reintentan, y la línea
+dice por qué. En la CLI y el MCP, `test_connection` suscribe, publica, espera por topic y juzga
+cada mensaje contra el contrato del de su topic.
+
+Una conexión STOMP (`stomp`, direcciones `stomp`/`stomps`/`ws`/`wss`) negocia 1.2, 1.1 o 1.0, o
+habla la que se elija. El mensaje es un item `stomp`: el destination se escribe donde MQTT escribe
+el topic y admite `{{var}}`; sus headers van en la tabla de siempre, el content type sale del tipo
+del payload si ningún header lo dice, y «Pedir receipt», en la barra del editor, viene marcado. La
+línea de lo enviado dice que el broker lo confirmó solo con su `RECEIPT`. La conexión guarda sus
+suscripciones (destination, `ack` `auto`, `client` o `client-individual`, headers, color opcional,
+encendida o no), con la misma línea encima de la actividad que MQTT; un destination puede ser un
+patrón del broker, y el color y el filtro de lo recibido van por la suscripción que lo trajo. Con
+ack manual, cada fila recibida ofrece confirmar o rechazar mientras la conexión y su suscripción
+sigan vivas, y en la fila queda lo que se hizo: confirmado por el broker solo con su `RECEIPT`, o
+enviado sin respuesta. Un `ERROR` del broker se ve con su mensaje y su cuerpo y cierra la conexión.
+Ajustes: versión, virtual host, «Headers», que son los del `CONNECT` (el token que lee Spring, el `client-id` de
+ActiveMQ; uno con el nombre de los nuestros ocupa su sitio), latidos de salida y de entrada, espera del saludo, certificado,
+tamaño máximo, Auth (usuario y contraseña, que viajan como `login` y `passcode`), Reintento y
+Scripts; los del handshake de WebSocket y los params solo viajan por `ws`/`wss`. Una URL de SockJS no se cambia: el fallo dice
+que la de WebSocket termina en `/websocket`. En la CLI y el MCP, `test_connection` se suscribe,
+envía, espera por destination y juzga cada mensaje contra el contrato del de su destination; no
+contesta ack ni nack. Mandor no abre transacciones de STOMP.
+
+Una suscripción se anota al leer la respuesta del broker, antes que los mensajes que lleguen pegados a
+ella.
+
+En la actividad, lo que un broker rechaza (un publish, una suscripción, su baja o lo que conteste un
+`ERROR`) lleva la marca roja de los fallos. En un panel angosto ceden el topic y lo que se dijo del
+mensaje, no el payload; el detalle lo dice entero. Lo último que un servidor manda se lista antes de
+la desconexión.
+
+Una conexión gRPC (`grpc`, direcciones `grpc`/`grpcs`; sin TLS salvo `grpcs`) abre un canal HTTP/2 y cada llamada va por él. El contrato es la definición
+elegida (`grpc-definitions/`, la misma de Request) o, sin ninguna, lo que el servidor dice por
+reflection. El mensaje es un item `grpc-message` con su método y el payload en JSON. Unary y
+streaming del servidor: cada envío es una llamada. Client streaming y bidireccional: «Empezar
+llamada» la abre, cada envío va en ella, «Terminar envío» cierra el lado propio y «Cancelar
+llamada» la corta; puede haber varias vivas a la vez. Cada llamada empezada acaba en una sola
+línea, con el código, el nombre, las palabras del servidor y quién puso el estado; lo que no salió
+no se escribe como enviado y, si la conexión cae, la llamada se da por perdida y no se repite. La
+metadata de la conexión viaja en cada llamada. Ajustes: authority, deadline,
+keepalive, valores por defecto, tope de recepción, certificado, espera del saludo, Auth, Metadata,
+Reintento y Scripts; `onMessage` solo ve mensajes, y `socket.send` avisa de que no envía ninguna
+llamada. En la CLI y el MCP, `test_connection` llama una vez por mensaje en unary y streaming del
+servidor; los mensajes de un método con streaming del cliente comparten llamada y su envío termina
+tras el último (bidireccional con `waitFor`: sigue abierta hasta cumplirlo o 2 s de silencio).
+`waitFor.messages` cuenta lo que contesta el servidor, lo que siga vivo se cancela después de juzgar
+y los fallos propios son `call` (cortada o vencida aquí), `ack` (un método que no contesta en
+stream y nunca acaba) y, con `strict`, `status`.
+
+Una conexión MQTT, STOMP o gRPC sin ningún mensaje abierto ofrece «Escribir un mensaje»: uno suelto,
+sin archivo, con su topic, destination o método, que vuelve al reabrir la app.
 
 Cada fallo tiene un código, y el código elige la frase traducida; el detalle (la línea y la
 columna de un error de sintaxis) viaja como mensaje. Un GraphQL que no sale dice si fue por las
@@ -262,14 +420,49 @@ escribió y se cortó (cierre o timeout total) dice que el servidor pudo aplicar
 pudo: un método fuera de GET, HEAD, OPTIONS y QUERY, o una mutación GraphQL; uno que no llegó a salir no
 lo dice. Nada se bloquea: el error aparece al intentar.
 
-Cuando el servidor contesta algo, la línea del fallo y su detalle en Realtime lo enseñan tal
-como vino, con los secretos tapados: el estado, las cabeceras (con `Location` en un 3xx) y el
-cuerpo, hasta 8 KiB, de un handshake rechazado, también a través de un proxy o por polling; el
-mensaje y el `data` con que Socket.IO rechaza un namespace; y la regla que rompió un marco. Una
-respuesta que no es Socket.IO se dice como tal, y un paquete ilegible con la conexión ya abierta la
-cierra diciendo por qué, igual en v2 y en v4. Un header o un subprotocolo con caracteres que no
+Cuando el servidor contesta algo, la línea del fallo y su detalle en Realtime lo enseñan tal como
+vino, con los secretos tapados: el estado, las cabeceras (con `Location` en un 3xx) y el cuerpo,
+hasta 8 KiB, de un handshake rechazado, también a través de un proxy o por polling; el mensaje y el
+`data` con que Socket.IO rechaza un namespace; y la regla que rompió un marco. Una respuesta que no
+es Socket.IO se dice como tal, y un paquete ilegible con la conexión ya abierta la cierra diciendo
+por qué, igual en v2 y en v4. Por polling, una redirección no se sigue: las credenciales no van a
+otra dirección, y la conexión dice que el servidor redirige. Un servidor de GraphQL del protocolo
+antiguo que contesta `connection_error` acaba el intento con sus palabras, y un broker MQTT que
+cuelga sin contestar al `CONNECT` lo dice así. Un header o un subprotocolo con caracteres que no
 caben se nombra antes de marcar, y el `#fragmento` de la URL se escribe y no viaja.
 `test_connection` responde lo mismo en el `message` de su error.
+
+## gRPC en Request
+
+Unary y streaming del servidor son un request de Request, de tipo propio (`kind: grpc`). Client
+streaming y bidireccional no se envían desde Request: el selector los enseña, dice que se abren en
+Mandor Realtime y enviarlos no finge nada. El reparto entre las apps es por lo que queda abierto.
+
+- La dirección admite `host:puerto` a secas; va sin TLS salvo que diga `grpcs://` o `https://`.
+- La barra: dirección, selector de método con búsqueda (por servicio, con su tipo; pinta hasta 100 y
+  dice cuántos faltan) y Enviar. Secciones: Mensaje (JSON con ejemplo desde el tipo, sugerencias y
+  errores en su sitio), Metadata, Auth, Scripts y Ajustes (certificado, versiones y cifrados TLS como
+  en HTTP, authority, deadline, espera de conexión, tope de recepción, valores por defecto, keepalive).
+- El contrato es una definición del workspace (`grpc-definitions/`): los textos de los `.proto`,
+  nunca una ruta. Se añade con archivos o una carpeta; varios requests la comparten y se administra
+  desde el selector. Sin definición, o al elegir el servidor, se pregunta por reflection en cada
+  envío; lo que dice la reflection no se guarda como definición.
+- Reemplazar una definición no destruye: si falla queda la última buena, y un método que ya no está
+  se conserva en el request y se dice en el selector.
+- La respuesta usa el panel de siempre: el mensaje en el visor (varios en un unary mal hecho, como
+  lista), estado con código y nombre (`5 NOT_FOUND`), metadata y trailers donde van los headers, y
+  el streaming en la lista en vivo de Server-Sent Events, con Cancelar. El estado que puso el
+  servidor se distingue del que pone Mandor (sin conexión, deadline, cancelado, respuesta que no es
+  gRPC). Un int64 llega como texto.
+- Variables en dirección, metadata y mensaje; secretos, proxy y certificados como en HTTP. La firma
+  de un request (AWS, Digest…) no se aplica a gRPC.
+- CLI y MCP: `run` y `send_request` lo ejecutan, un estado distinto de OK falla una corrida
+  estricta, y un agente crea, edita y lee el request y su definición.
+- `grpcurl`: pegarlo en la dirección o en el importador abre un request gRPC, y «Código» lo copia
+  como `grpcurl`, que pregunta los mensajes al servidor por reflection.
+- Intercambio: entra y sale por OpenCollection e Insomnia v5, entra por `.bru` e Insomnia v4, y
+  viaja en el archivo de Mandor con sus definiciones. Postman v2.1 y OpenAPI no lo escriben y lo
+  dicen.
 
 ## Historial de Request
 
@@ -281,7 +474,7 @@ Es una pestaña por workspace, sin título. Arriba, «Filtrar» (método, URL co
 nombre del request), un desplegable (todos, con error o los de un request, con búsqueda si pasan de
 diez) y el menú «⋯»: cuánto se guarda y vaciar. Una línea por envío bajo el rótulo de su día:
 método, ruta con su query, estado y hora; host, duración y tamaño van en el tooltip, y sin
-respuesta dice «Error». La lista es virtual y llega por tramos de 200, los nuevos primero, hasta
+respuesta dice «Error». Un stream que la persona detuvo es la respuesta que llegó, con su estado. La lista es virtual y llega por tramos de 200, los nuevos primero, hasta
 estar entera: el filtro busca en todos. Con envíos elegidos, la banda dice cuántos y ofrece
 comparar (con dos), borrar y quitar la selección, que también hace Escape.
 
@@ -329,7 +522,10 @@ workspaces/<id>/
 ```
 
 - **Ids opacos**: `newId()` de `@mandor/schema`, 12 caracteres, acuñado solo por main y por una
-  importación. Renombrar reescribe `name` o `title`; el archivo no se mueve. La interfaz nunca
+  importación. Renombrar reescribe `name` o `title`; el archivo no se mueve. Una carpeta se
+  ordena entre sus hermanas y entra en otra, como un item; en el primer nivel pasa a colección. Lo
+  que se mueve, aquí o fuera (un agente, la CLI, otro equipo), se lleva su pestaña, su respuesta y lo
+  que no se ha guardado. La interfaz nunca
   pinta ruta, segmento ni id.
 - **Documentos**: carpetas anidadas y orden a mano en cada nivel, guardado y fusionado como el de las
   colecciones. Sin orden guardado se leen por título; con orden, lo nuevo va al final. Un workspace
@@ -668,12 +864,21 @@ test falla si pierde algo sin declararlo.
   como cualquier otro.
 - **Conexiones en AsyncAPI.** Cada una sale como server, con el protocolo de su dirección ya resuelta
   y, sin entorno propio, uno por cada entorno que le dé valor. `x-mandor-connection` guarda la url
-  escrita, su entorno, sus variables (de una secreta, solo el nombre) y sus ajustes; headers y query
+  escrita, su entorno, sus variables (de una secreta, solo el nombre), sus ajustes y que se eligió «Sin auth», que de otro modo volvería heredando la del workspace; headers y query
   van además en el binding `ws`, y el namespace de Socket.IO en `pathname`. Cada operación lleva
   `x-mandor-name`. Importar un documento de Mandor devuelve conexiones, entornos y mensajes, los que
-  llegan incluidos, y exportarlo otra vez da el mismo documento. No viajan credenciales, scripts,
+  llegan incluidos, y exportarlo otra vez da el mismo documento. MQTT usa además los bindings 0.2.0
+  de AsyncAPI (CONNECT y last will en el server; QoS, retain y caducidad en la operación; content
+  type, response topic y correlación en el mensaje), que también se leen de un documento ajeno; lo
+  que el binding no nombra (user properties, mensaje sin topic) va en `x-mandor-mqtt`, y las
+  suscripciones en `x-mandor-connection`. Bruno, Insomnia y Postman no tienen MQTT: la exportación
+  lo dice. No viajan credenciales, scripts,
   reconexión, plazos ni la verificación del certificado; lo dicen el diálogo, la CLI y el MCP, con
-  un aviso aparte y solo para la conexión que tiene algo de eso, nombrada sin ningún valor.
+  un aviso aparte y solo para la conexión que tiene algo de eso, nombrada sin ningún valor. STOMP
+  sale como `stomp` o `stomps`, cuyos bindings están vacíos: los headers, el receipt y el mensaje sin
+  destination van en `x-mandor-stomp`, y sus suscripciones y ajustes en `x-mandor-connection`, así
+  que solo un documento de Mandor los devuelve. Bruno, Insomnia y Postman no tienen STOMP: la
+  exportación lo dice.
 - **Mensajes.** Lo que un documento AsyncAPI no tiene cómo decir va en una extensión que solo lee
   Mandor: `x-mandor-transport` si el servidor del canal no deja claro el transporte, y
   `x-mandor-payload` con el texto del payload cuando como valor no sería el mismo: una variable sin
@@ -714,7 +919,9 @@ test falla si pierde algo sin declararlo.
   que dice de cada uno si es válido y dónde empieza su primer problema). Un test corre el corpus
   por `parseMandorDocument` y por Ajv sobre el JSON Schema: si no dan el mismo veredicto, se
   arregla el esquema zod, no el caso. La 1.4.0 añade los modelos, con sus carpetas y su orden, y las
-  respuestas compartidas; un archivo 1.3.0 se lee igual. Una selección lleva los que alcanza, y los
+  respuestas compartidas; un archivo 1.3.0 se lee igual. La 1.5.0 añade los transportes `sse`,
+  `mqtt`, `stomp` y `grpc`, con sus grupos de ajustes, las suscripciones de una conexión, los items
+  de MQTT, STOMP y gRPC, y las definiciones gRPC en las dos apps. Una selección lleva los que alcanza, y los
   fijados, que son de cada persona, no viajan.
 - Cada app tiene su e2e `mandor-round-trip`: siembra la muestra completa, la exporta desde el
   diálogo, la importa en un workspace nuevo y compara las carpetas de los dos en disco, archivo a
@@ -1287,7 +1494,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       WebSocket, sin canal, cumple con cualquiera de
       los entrantes sin canal, que se nombra, o es `unmatched` y también falla. Responde con el mismo
       veredicto que `send_request`, reuniendo los tests de `onBeforeConnect`, `onConnect` y `onMessage`.
-      Sin envíos y con script `onMessage` termina tras 2 s de silencio.
+      Sin envíos y con script `onMessage` termina tras 2 s de silencio. Si el servidor cuelga con un
+      código de error antes de lo que se esperaba, falla (`closed`), salvo que algún test lo juzgue;
+      el `ERROR` de un broker STOMP es un rechazo y nunca cuenta como mensaje.
     - Un envío responde `undefinedVariables`, solo nombres y solo cuando hay: lo que nada definió y
       salió como está escrito (`{{nombre}}` de url, query, headers, body o auth, y `:nombre` de la ruta
       sin valor). Un secreto sin valor va en `secretsWithheld`. Guardar un request por la CLI o el MCP
@@ -1381,7 +1590,7 @@ nuevo en el aviso pide una fila aquí o un nombre distinto.
 | `createConnection`, `createWorkspace`, `deleteConnection`, `createDoc`, `renameDoc`, `deleteDoc`                                           | `schema`, `store-fs`, features                                            | Mismo verbo en capas distintas: `schema` arma, `store-fs` escribe, la feature lo pide por el bridge                                                          |
 | `initRepo`                                                                                                                                 | `git`, `store-fs`                                                         | `git` crea o adopta; `store-fs` escribe el esqueleto encima                                                                                                  |
 | `addOrigin`, `checkOrigin`, `listOrigins`, `removeOrigin`, `renameOrigin`                                                                  | `host`, `repos`                                                           | Los dos lados de la misma llamada al bridge                                                                                                                  |
-| `retryConnectionNow`, `openSocket`, `OpenTarget`, `stopOperation`, `LiveOperation`                                                         | `transport-async`, Async                                                  | El transporte actúa; la app lo pide por el bridge                                                                                                            |
+| `retryConnectionNow`, `openSocket`, `OpenTarget`, `stopOperation`, `LiveOperation`, `startCall`, `sendOnCall`, `endSending`                | `transport-async`, Async                                                  | El transporte actúa; la app lo pide por el bridge                                                                                                            |
 | `ActivityRecord`                                                                                                                           | `ipc`, `transport-async`                                                  | Espejo: el transporte no importa contratos; lo fija `ws-activity.test-d.ts`                                                                                  |
 | `HttpResponse`, `SyncResponse`                                                                                                             | `schema`, `transport-sync`                                                | Espejo: `transport-stays-a-leaf`                                                                                                                             |
 | `SocketIoVersion`, `tlsOptionsOf`                                                                                                          | `schema`, transportes                                                     | Los transportes son hojas y cada uno escribe la forma que habla                                                                                              |
@@ -1606,8 +1815,8 @@ cambia.
   usa se lee igual que antes, major es un `BUNDLE_FORMAT` nuevo y su primer número es el formato
   que describe); y la versión de cada app.
 - **Un id no se repite.** Desde la revisión `1.1.1` (un parche: cambia la descripción y entran
-  casos inválidos, la forma del schema no), en las listas de `environments`, `connections` y
-  `graphqlSchemas` el `id` es único, y en `docs` el `name`, sin distinguir mayúsculas: cada uno es
+  casos inválidos, la forma del schema no), en las listas de `environments`, `connections`,
+  `graphqlSchemas` y `grpcDefinitions` el `id` es único, y en `docs` el `name`, sin distinguir mayúsculas: cada uno es
   el nombre de un archivo, y en Windows y macOS `Staging` y `staging` son el mismo. Un archivo que
   repite uno se rechaza entero al leer (`refuseRepeatedIds`, en `schema`), nombrando el valor y la
   línea de la segunda aparición: aceptarlo escribiría la segunda entrada sobre el archivo de la
@@ -1796,6 +2005,10 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   (fin de línea sin CR, plegada, espacio antes de «:», longitud repetida) se arregla para leerla y se
   enseña como llegó; por un proxy o en HTTP/2, no. Un redirect a algo que no es HTTP no se sigue: el
   3xx es la respuesta, y la ventana, la CLI y el MCP dicen a dónde iba.
+- Un envío que falla dice hasta dónde llegó. Si un servidor lo recibió y lo redirigió a una dirección
+  que no responde, lo dice así y no como un servidor al que no se llegó. Un body `br` o `zstd`
+  cortado se enseña con lo que trajo, marcado como incompleto; lo que sobra tras el final de un
+  `deflate` se descarta.
 - Una cookie vuelve al servidor con los bytes que él escribió, aunque no sean UTF-8.
 - Crear, renombrar, mover o borrar algo de colecciones, documentos, entornos y conexiones se ve en
   el mismo gesto; el disco va detrás, en orden. Un rechazo se deshace junto con lo que dependía de

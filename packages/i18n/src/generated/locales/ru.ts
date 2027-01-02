@@ -18,6 +18,7 @@ import ruErrors from '../../lang/ru/errors.json?raw';
 import ruExport from '../../lang/ru/export.json?raw';
 import ruFaults from '../../lang/ru/faults.json?raw';
 import ruGraphql from '../../lang/ru/graphql.json?raw';
+import ruGrpc from '../../lang/ru/grpc.json?raw';
 import ruHistory from '../../lang/ru/history.json?raw';
 import ruImport from '../../lang/ru/import.json?raw';
 import ruMenu from '../../lang/ru/menu.json?raw';
@@ -54,6 +55,7 @@ export function readMessages(): object {
         export: JSON.parse(ruExport) as object,
         faults: JSON.parse(ruFaults) as object,
         graphql: JSON.parse(ruGraphql) as object,
+        grpc: JSON.parse(ruGrpc) as object,
         history: JSON.parse(ruHistory) as object,
         import: JSON.parse(ruImport) as object,
         menu: JSON.parse(ruMenu) as object,

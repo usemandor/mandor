@@ -1,5 +1,8 @@
+import { operationIdOf } from '@mandor/ipc';
+
 import { pickByKind, type ActivityEntry, type ByEntryKind } from '../activity-entry.js';
 import { activityText } from '../activity-text.js';
+import { cameThrough } from './came-through.js';
 import { frameOf } from './frame-of.js';
 
 /**
@@ -25,6 +28,11 @@ export type TimelineNarrowing = {
     operationId: string | null;
     query: string;
     schemaOnly: boolean;
+    /**
+     * The subscription the timeline is held to: only what came in through it. The head keeps the
+     * address its line writes; the timeline is drawn by the filter the broker was given for it.
+     */
+    topicFilter?: string | undefined;
     sides: TimelineSides;
 };
 
@@ -81,8 +89,22 @@ function drawnHeartbeat(entry: ActivityEntry, keepalive: boolean): boolean {
 function drawnOperation(entry: ActivityEntry, operationId: string | null): boolean {
     const frame = frameOf(entry);
 
+    return operationId === null || frame === undefined || operationIdOf(frame) === operationId;
+}
+
+/**
+ * Held to a subscription, a message stays only when it arrived through it; what is no message
+ * frames every one of them and stays.
+ */
+function drawnTopic(entry: ActivityEntry, { topicFilter: filter }: TimelineNarrowing): boolean {
+    const frame = frameOf(entry);
+
+    if (filter === undefined || frame === undefined) {
+        return true;
+    }
+
     return (
-        operationId === null || frame === undefined || frame.graphql?.operationId === operationId
+        frame.direction === 'in' && frame.subscription === undefined && cameThrough(filter, frame)
     );
 }
 
@@ -91,26 +113,55 @@ function drawn(entry: ActivityEntry, narrowing: TimelineNarrowing, query: string
         drawnSide(entry, narrowing.sides) &&
         drawnHeartbeat(entry, narrowing.keepalive) &&
         drawnOperation(entry, narrowing.operationId) &&
+        drawnTopic(entry, narrowing) &&
         matches(entry, query)
     );
 }
 
+/** What the head can hold the timeline to, as it stands now. */
+type Holdable = {
+    /** The operations still running. */
+    alive: readonly { operationId: string }[];
+    entries: readonly ActivityEntry[];
+    /** The lines of the connection that ask its broker for something, on or off. */
+    subscriptions: readonly { destination: string }[];
+};
+
 /**
  * The narrowing that still stands: an operation is held only while the list has a frame of it or
- * it still runs. Past that the menu no longer offers it, and holding it would hide every new frame.
+ * it still runs, and a subscription while the connection has its line. Past that nothing on
+ * screen offers it, and holding it would hide every new frame.
  */
 export function standingNarrowing(
     narrowing: TimelineNarrowing,
-    entries: readonly ActivityEntry[],
-    alive: readonly { operationId: string }[],
+    holdable: Holdable,
 ): TimelineNarrowing {
-    const { operationId } = narrowing;
-    const standing =
-        operationId === null ||
-        alive.some((each) => each.operationId === operationId) ||
-        entries.some((entry) => frameOf(entry)?.graphql?.operationId === operationId);
+    const { operationId, topicFilter } = narrowing;
+    const operation = operationId === null || offersOperation(holdable, operationId);
+    const topic =
+        topicFilter === undefined ||
+        holdable.subscriptions.some(({ destination }) => destination === topicFilter);
 
-    return standing ? narrowing : { ...narrowing, operationId: null };
+    if (operation && topic) {
+        return narrowing;
+    }
+
+    return {
+        ...narrowing,
+        operationId: operation ? operationId : null,
+        topicFilter: topic ? topicFilter : undefined,
+    };
+}
+
+function offersOperation({ alive, entries }: Holdable, operationId: string): boolean {
+    return (
+        alive.some((each) => each.operationId === operationId) ||
+        entries.some((entry) => {
+            const frame = frameOf(entry);
+
+            return frame !== undefined && operationIdOf(frame) === operationId;
+        })
+    );
 }
 
 function matches(entry: ActivityEntry, query: string): boolean {

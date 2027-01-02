@@ -95,6 +95,7 @@ const UTILITIES: WorkspaceFolderNode = {
                 operationId: 'salud',
             },
         },
+        ...SYNC_ITEMS.grpc,
     ],
 };
 
@@ -155,6 +156,18 @@ export const FULL_SYNC_WORKSPACE: WorkspaceData = {
             name: 'Linea',
             schema: '{"type":"object","properties":{"pedido":{"$ref":"Pedido"}}}',
             folder: ['Ventas', 'Detalle'],
+        },
+    ],
+    grpcDefinitions: [
+        {
+            id: 'pedidos',
+            name: 'tienda.v1',
+            files: [
+                {
+                    path: 'tienda/v1/pedidos.proto',
+                    text: 'syntax = "proto3";\npackage tienda.v1;\n\nservice Pedidos {\n  rpc Crear(Pedido) returns (Pedido);\n}\n\nmessage Pedido {\n  string id = 1;\n  string cliente = 2;\n}\n',
+                },
+            ],
         },
     ],
     graphqlSchemas: [

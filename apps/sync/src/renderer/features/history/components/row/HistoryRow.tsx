@@ -1,5 +1,5 @@
 import { useLanguage, useMessages } from '@mandor/i18n';
-import { GRAPHQL_MARK, type HistorySummary } from '@mandor/schema';
+import type { HistorySummary } from '@mandor/schema';
 import { Checkbox, cn, ListRow, MethodMark, RowLabel } from '@mandor/ui';
 import { memo } from 'react';
 import { useStore } from 'zustand';
@@ -11,6 +11,7 @@ import { selectHistoryFor } from '../../select-history-for.js';
 import { formatSentTime } from '../../lib/format-sent-time.js';
 import { outcomeText } from '../../lib/outcome-text.js';
 import { rowTipOf } from '../../lib/row-tip.js';
+import { sendMarkOf, sendNameOf } from '../../lib/send-said.js';
 import { urlPartsOf } from '../../lib/url-parts.js';
 
 type HistoryRowProps = {
@@ -49,7 +50,9 @@ export const HistoryRow = memo(function HistoryRow({ summary, workspaceId }: His
             selected={open}
         >
             <HistoryMark summary={summary} workspaceId={workspaceId} />
-            <RowLabel tip={rowTipOf(host === '' ? path : host, summary, language)}>{path}</RowLabel>
+            <RowLabel tip={rowTipOf(host === '' ? path : host, summary, language)}>
+                {sendNameOf(path, summary)}
+            </RowLabel>
             <HistoryOperation graphql={summary.graphql} />
             <HistoryOutcome summary={summary} />
             <span className={cn(FACT, 'text-text-secondary')}>
@@ -99,10 +102,7 @@ function HistoryMark({ summary, workspaceId }: HistoryRowProps) {
                 />
             </span>
             <span className={cn(!picking && 'group-hover:hidden group-focus-visible:hidden')}>
-                <MethodMark
-                    compact
-                    method={summary.graphql === undefined ? summary.method : GRAPHQL_MARK}
-                />
+                <MethodMark compact method={sendMarkOf(summary)} />
             </span>
         </span>
     );

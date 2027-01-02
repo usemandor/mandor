@@ -2,18 +2,18 @@ import type { ErrorCode, WsScriptNote } from '@mandor/ipc';
 
 import type {
     ConnectionFaultEntry,
+    ConnectionMessage,
     ConnectionMessageEntry,
     ConnectionScriptEntry,
     ConnectionStatus,
     ConnectionStatusEntry,
-    FollowedRecord,
 } from '../../../src/renderer/activity/activity-entry.js';
 
 const AT = 1_700_000_000_000;
 
 /** A frame of the timeline as connections hands it over: `hola` arriving, unless told otherwise. */
 export function messageEntryOf(
-    record: Partial<FollowedRecord> = {},
+    record: Partial<ConnectionMessage> = {},
     id = 'one',
 ): ConnectionMessageEntry {
     const detail = { at: AT, data: 'hola', direction: 'in' as const, ...record };

@@ -37,5 +37,11 @@
     "subscription": "subscription",
     "text": "Texto",
     "variables": "Variáveis",
-    "view": "Ver"
+    "view": "Ver",
+    "topic": "Topic",
+    "destination": "Destination",
+    "topicOf": "topic {{address}}",
+    "destinationOf": "destination {{address}}",
+    "method": "Método",
+    "methodOf": "método {{address}}"
 }

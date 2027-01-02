@@ -1,15 +1,46 @@
-# Realtime: WebSocket, Socket.IO, GraphQL
+# Realtime: WebSocket, Socket.IO, GraphQL, Server-Sent Events, MQTT, STOMP, gRPC
 
 A Realtime workspace holds **connections** (where to dial) and, in collections, **saved items** (what
 to send). One open connection sends the items of its kind.
 
-| `transport` | `url`                 | Sends                             | Create items with          |
-| ----------- | --------------------- | --------------------------------- | -------------------------- |
-| `websocket` | `ws://`, `wss://`     | messages: text, JSON, binary      | `create_message`           |
-| `socketio`  | `http://`, `https://` | events, with ack                  | `create_socketio_message`  |
-| `graphql`   | `ws://`, `wss://`     | queries, mutations, subscriptions | `create_graphql_operation` |
+| `transport` | `url`                                      | Sends                             | Create items with          |
+| ----------- | ------------------------------------------ | --------------------------------- | -------------------------- |
+| `websocket` | `ws://`, `wss://`                          | messages: text, JSON, binary      | `create_message`           |
+| `socketio`  | `http://`, `https://`                      | events, with ack                  | `create_socketio_message`  |
+| `graphql`   | `ws://`, `wss://`                          | queries, mutations, subscriptions | `create_graphql_operation` |
+| `sse`       | `http://`, `https://`                      | nothing: it only receives         |                            |
+| `mqtt`      | `mqtt://`, `mqtts://`, `ws://`, `wss://`   | messages published to a topic     | `create_mqtt_message`      |
+| `stomp`     | `stomp://`, `stomps://`, `ws://`, `wss://` | messages sent to a destination    | `create_stomp_message`     |
+| `grpc`      | `grpc://`, `grpcs://`                      | messages written to a method      | `create_grpc_message`      |
 
 Same cycle as Request: create, `test_connection`, read, fix.
+
+An `sse` connection takes no `send`: give `waitFor` a number of `messages`, or the `event` name the
+server gives. A named event is judged by the `incoming` Socket.IO message of that `event`; one with
+no name, as a WebSocket frame that names no channel.
+
+An `mqtt` connection asks for its `subscriptions` when it opens, and `test_connection` publishes once
+they are answered. `waitFor.event` is a topic or a filter with `+` or `#`, and an arrival is judged by
+the `incoming` MQTT message of its `topic`. A subscription the broker refused fails the test with
+`subscribe`; a publish it refused, with `publish`. "Confirmed" means the broker took it, never that
+someone received it. The will is published only on a real drop, not when the test closes.
+
+A `stomp` connection subscribes to its `subscriptions` when it opens, and `test_connection` sends once
+they are answered. `waitFor.event` is a destination, as a message names it or as a subscription asked
+for it (`/topic/a.*`), and an arrival is judged by the `incoming` STOMP message of its `destination`.
+An ERROR of the broker closes the connection, as STOMP says; a subscription it refused fails the test
+with `subscribe`. A message asks for a receipt unless `receipt` is `false`, and "confirmed" means the
+broker took it, never that someone received it. A test does not answer `ack` or `nack`.
+
+A `grpc` connection opens a channel, and each message calls its `method`, of `definition` or,
+without one, of what the server says by reflection. Unary and server streaming: one call per
+message. Client streaming and bidirectional: the messages of a method share one call, whose sending
+ends after the last; a bidirectional one with `waitFor` stays open until it is met or the server is
+quiet for 2 s. The headers of the connection are the metadata of every call. `waitFor.messages`
+counts what the server answers. A method that does not stream back and never ends fails with `ack`;
+a call this side ended (deadline) or that was cut, with `call`; with `strict` and no test, a status
+other than OK, with `status`. A call still alive when the test ends is cancelled after it is judged,
+so each call says how it ended.
 
 ## Set up
 
@@ -142,7 +173,46 @@ A message made only to test (broken JSON, an unknown type) is no part of the con
 }
 ```
 
-Change them with `update_message`, `update_socketio_message`, `update_graphql_operation`.
+MQTT: published to `topic`, which takes no `+` or `#`. `properties` are MQTT 5 only.
+
+```json create_mqtt_message
+{
+    "parent": "<id of Events>",
+    "name": "Lamp on",
+    "topic": "home/lamp/set",
+    "payload": { "on": true },
+    "qos": 1,
+    "retain": false
+}
+```
+
+STOMP: sent to `destination`; `headers` are lines, and the content type follows `payloadType` unless a
+`content-type` line says another.
+
+```json create_stomp_message
+{
+    "parent": "<id of Events>",
+    "name": "New order",
+    "destination": "/queue/orders",
+    "payload": { "id": 12 },
+    "headers": [{ "key": "priority", "value": "9" }]
+}
+```
+
+gRPC: written to the call of `method`, `package.Service/Method`. The payload is the request message
+as JSON.
+
+```json create_grpc_message
+{
+    "parent": "<id of Events>",
+    "name": "Say hello",
+    "method": "chat.Chat/Talk",
+    "payload": { "text": "hello" }
+}
+```
+
+Change them with `update_message`, `update_socketio_message`, `update_mqtt_message`,
+`update_stomp_message`, `update_grpc_message`, `update_graphql_operation`.
 
 ## Connections
 
@@ -175,6 +245,72 @@ Change them with `update_message`, `update_socketio_message`, `update_graphql_op
         "protocol": "graphql-transport-ws",
         "connectionParams": "{ \"token\": \"{{token}}\" }"
     }
+}
+```
+
+```json create_connection
+{
+    "workspace": "Shop live",
+    "name": "Order news",
+    "url": "http://localhost:3000/events",
+    "transport": "sse",
+    "sse": { "maximumMessageSizeKiB": 512 }
+}
+```
+
+Username and password of a broker go in `auth`, type `basic`; `mqtt` holds the rest (`version`,
+`clientId`, `will`).
+
+```json create_connection
+{
+    "workspace": "Shop live",
+    "name": "Home broker",
+    "url": "mqtt://localhost:1883",
+    "transport": "mqtt",
+    "mqtt": { "version": "5", "will": { "topic": "home/tester", "payload": "gone" } },
+    "subscriptions": [{ "destination": "home/#", "enabled": true, "mqtt": { "qos": 1 } }]
+}
+```
+
+STOMP takes its login and passcode the same way; `stomp` holds `version`, the virtual `host` and the
+heartbeats. RabbitMQ asks for destinations under `/queue/` or `/topic/`.
+
+```json create_connection
+{
+    "workspace": "Shop live",
+    "name": "Order broker",
+    "url": "stomp://localhost:61613",
+    "transport": "stomp",
+    "stomp": { "host": "/", "heartbeatInMs": 20000 },
+    "subscriptions": [
+        { "destination": "/queue/orders", "enabled": true, "stomp": { "ack": "client-individual" } }
+    ]
+}
+```
+
+gRPC takes host and port. `grpc` holds `definition`, `authority`, `deadlineMs`, `keepaliveMs` and the
+rest. Save the `.proto` texts first, or leave `definition` out where the server answers reflection.
+
+```json save_grpc_definition
+{
+    "workspace": "Shop live",
+    "name": "Chat proto",
+    "files": [
+        {
+            "path": "chat.proto",
+            "text": "syntax = \"proto3\"; package chat; message Line { string text = 1; } service Chat { rpc Talk (stream Line) returns (stream Line); }"
+        }
+    ]
+}
+```
+
+```json create_connection
+{
+    "workspace": "Shop live",
+    "name": "Support chat",
+    "url": "grpc://localhost:50051",
+    "transport": "grpc",
+    "grpc": { "definition": "<id of Chat proto>", "deadlineMs": 30000 }
 }
 ```
 
@@ -230,15 +366,15 @@ Tests live in the scripts of the connection, on each message. Same rules as
 
 ## Read the report
 
-| Field      | Read                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------- |
-| `passed`   | opened, all sent, `waitFor` met, tests green                                                                        |
-| `verified` | a test looked. Not: judge `frames` yourself                                                                         |
-| `failure`  | `error`, `send`, `ack` (none came), `tests`, `wait`; strict adds `graphql-errors`, `contract`, `contract-unchecked` |
-| `tests`    | each test, with its event                                                                                           |
-| `frames`   | in order, with direction and `ms`; acks carry `replyTo`; long ones are cut                                          |
-| `ended`    | why it stopped listening. Not a verdict: read `passed` and `failure`                                                |
-| `error`    | why it did not open: `reason`, `message`, `closure`                                                                 |
+| Field      | Read                                                                                                                                                                                                                                                                         |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `passed`   | opened, all sent, `waitFor` met, tests green                                                                                                                                                                                                                                 |
+| `verified` | a test looked. Not: judge `frames` yourself                                                                                                                                                                                                                                  |
+| `failure`  | `error`, `send`, `ack` (none came, or a query got no answer), `publish`, `subscribe`, `call` (gRPC: ended here or cut), `tests`, `wait`, `closed` (hung up on an error, no test ran); strict adds `status` (gRPC not OK), `graphql-errors`, `contract`, `contract-unchecked` |
+| `tests`    | each test, with its event                                                                                                                                                                                                                                                    |
+| `frames`   | in order, with direction and `ms`; acks carry `replyTo`; long ones are cut                                                                                                                                                                                                   |
+| `ended`    | why it stopped listening. Not a verdict: read `passed` and `failure`                                                                                                                                                                                                         |
+| `error`    | why it did not open: `reason`, `message`, `closure`                                                                                                                                                                                                                          |
 
 `send_request` and `run_collection` are for Request only. The connection does not stay open: live use
 is in the app.

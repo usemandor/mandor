@@ -25,6 +25,7 @@ export { emptyPathRow, withRowsOfPath } from './path/path-rows.js';
 export { assertSafeAuthority } from './resolution/assert-safe-authority.js';
 export { sameDestination } from './resolution/same-destination.js';
 export { trimHeaderValue } from './resolution/trim-header-value.js';
+export { addressToKeep } from './resolution/address-to-keep.js';
 export { withDefaultScheme } from './resolution/with-default-scheme.js';
 export {
     scriptGuard,

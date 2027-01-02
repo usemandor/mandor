@@ -134,7 +134,8 @@ async function clientOf(
  */
 export function networkFor(deps: NetworkDeps): NetworkFor {
     return async (url) => {
-        const target = new URL(url);
+        // Proxies and certificates are kept by host for http urls, which `grpc:` spells apart.
+        const target = new URL(url.replace(/^grpc(s?):/iu, 'http$1:'));
         const settings = await deps.settings();
         const proxy = await PROXY_OF_MODE[settings.proxy.mode]({ deps, settings, target });
         const certificate = settings.clientCertificates.find((entry) =>

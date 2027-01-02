@@ -23,7 +23,7 @@ description: Que vérifier quand une requête échoue, qu’une variable part te
     </li>
     <li>
         <q>Le délai de la requête a expiré avant la réponse complète.</q> Augmentez le
-        <strong>Délai d’attente</strong>, ou le <strong>Délai du handshake</strong> dans Realtime.
+        <strong>Délai d’attente</strong>, ou le <strong>Délai de connexion</strong> dans Realtime.
         Si le message dit que le serveur a peut-être appliqué la modification, vérifiez avant de
         renvoyer.
     </li>
@@ -37,7 +37,10 @@ description: Que vérifier quand une requête échoue, qu’une variable part te
     </li>
     <li>
         WebSocket et GraphQL prennent des adresses <code>ws</code> ou <code>wss</code> ; Socket.IO
-        prend <code>http</code> ou <code>https</code>.
+        et Server-Sent Events prennent <code>http</code> ou <code>https</code>. MQTT prend
+        <code>mqtt</code>, <code>mqtts</code>, <code>ws</code> ou <code>wss</code>. STOMP prend
+        <code>stomp</code>, <code>stomps</code>, <code>ws</code> ou <code>wss</code>. gRPC prend
+        <code>grpc</code> ou <code>grpcs</code>.
     </li>
 </ul>
 

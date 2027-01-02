@@ -1,6 +1,6 @@
 <!--
 title: WebSocket और Socket.IO क्लाइंट: कनेक्शन · Mandor
-description: WebSocket, Socket.IO और WebSocket पर GraphQL से कनेक्ट करें, auth और headers सेट करें, और कनेक्शन को चालू रखें और दोबारा कनेक्ट करें।
+description: WebSocket, Socket.IO, MQTT, STOMP, gRPC, WebSocket पर GraphQL और Server-Sent Events से कनेक्ट करें, auth और headers सेट करें, और कनेक्शन को चालू रखें।
 -->
 <h1>कनेक्शन</h1>
 <p class="lead">
@@ -11,11 +11,13 @@ description: WebSocket, Socket.IO और WebSocket पर GraphQL से कन�
 <ol>
     <li>
         <strong>कनेक्शन</strong> के बगल में <strong>नया कनेक्शन</strong> चुनें: <strong>WebSocket</strong>,
-        <strong>Socket.IO</strong> या <strong>GraphQL</strong>।
+        <strong>Socket.IO</strong>, <strong>GraphQL</strong>, <strong>MQTT</strong>,
+        <strong>STOMP</strong>, <strong>gRPC</strong> या <strong>Server-Sent Events</strong>।
     </li>
     <li>
-        URL लिखें: <code>ws://</code> या <code>wss://</code>; Socket.IO <code>http://</code> या
-        <code>https://</code> लेता है। <code>{{variables}}</code> काम करते हैं।
+        URL लिखें: <code>ws://</code> या <code>wss://</code>; Socket.IO और Server-Sent Events
+        <code>http://</code> या <code>https://</code> लेता है। <code>{{variables}}</code> काम करते हैं।
+        gRPC में <code>grpc://</code> या <code>grpcs://</code>, फिर host और port लिखें।
     </li>
     <li><strong>कनेक्ट करें</strong> पर क्लिक करें।</li>
 </ol>
@@ -62,6 +64,57 @@ description: WebSocket, Socket.IO और WebSocket पर GraphQL से कन�
     न रोकें। <strong>schema लाएं</strong> के लिए चालू कनेक्शन चाहिए। जो query parse नहीं होती वह भेजी नहीं
     जाती, क्योंकि सर्वर socket बंद कर देता।
 </p>
+<h3 id="sse">Server-Sent Events</h3>
+<p>
+    यह कनेक्शन केवल प्राप्त करता है: भेजने को कुछ नहीं होता और activity पूरी चौड़ाई लेती है। जब server किसी event
+    को नाम देता है तो उसकी पंक्ति उसी नाम से शुरू होती है, और विवरण में उसका <code>id</code> भी दिखता है; खोज
+    दोनों से मिलती है। <strong>सेटिंग</strong> में एक event का अधिकतम आकार और certificate की जाँच तय होती है।
+    <code>onMessage</code> scripts को नाम और <code>id</code> मिलते हैं।
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    पते <code>mqtt://</code>, <code>mqtts://</code>, <code>ws://</code> या <code>wss://</code> होते हैं।
+    डिफ़ॉल्ट MQTT 5 है और <strong>सेटिंग</strong> में 3.1.1 चुन सकते हैं। वहीं <strong>सदस्यताएँ</strong> भी हैं
+    (topic filter, QoS, वैकल्पिक रंग): चालू वाली कनेक्ट होते ही माँगी जाती हैं, और गतिविधि के ऊपर किसी filter
+    पर क्लिक करने से सिर्फ़ उसके संदेश दिखते हैं। Client id, clean start, सेशन की समय-सीमा, keepalive, last will
+    और सर्टिफ़िकेट भी वहीं हैं।
+</p>
+<p>
+    भेजे गए संदेश की पंक्ति बताती है कि broker ने क्या पुष्टि की, और <strong>retain संदेश हटाएँ</strong> किसी
+    topic के लिए उसमें रखा संदेश मिटाता है। last will तभी प्रकाशित होता है जब कनेक्शन टूट जाए: डिस्कनेक्ट करना
+    विदा कहता है। अस्वीकृत पासवर्ड, या किसी दूसरे क्लाइंट का ले लिया गया सेशन, दोबारा नहीं आज़माया जाता, और पंक्ति
+    कारण बताती है।
+</p>
+<h3 id="stomp">STOMP</h3>
+<p>
+    पते <code>stomp://</code>, <code>stomps://</code>, <code>ws://</code> या <code>wss://</code> होते
+    हैं। संस्करण पहले से आपसी सहमति से तय होता है, और <strong>सेटिंग</strong> में 1.2, 1.1 या 1.0 चुन सकते हैं। वहीं
+    virtual host, heartbeats, प्रमाणपत्र और <strong>सदस्यताएँ</strong> (destination, ack, headers,
+    वैकल्पिक रंग) भी हैं। उपयोगकर्ता नाम और पासवर्ड <strong>Auth</strong> में जाते हैं। जो token सर्वर
+    <code>CONNECT</code> frame से पढ़ता है, जैसे Spring में JWT, वह <strong>Header</strong> में जाता है।
+    SockJS के पीछे, जैसे Spring में, WebSocket URL <code>/websocket</code> पर खत्म होता है।
+</p>
+<p>
+    भेजे गए संदेश की पंक्ति <q>broker ने पुष्टि की</q> तभी कहती है जब उसका <code>RECEIPT</code> आ जाए। ack
+    <code>client</code> या <code>client-individual</code> के साथ, सदस्यता चालू रहने तक हर मिले संदेश पर
+    <strong>पुष्टि करें</strong> या <strong>अस्वीकार करें</strong> मिलता है। broker का
+    <code>ERROR</code> अपने संदेश और body के साथ दिखता है, और कनेक्शन बंद कर देता है, जैसा STOMP में तय है।
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    <code>grpcs://</code> TLS इस्तेमाल करता है और <code>grpc://</code> उसके बिना चलता है।
+    <strong>कनेक्ट करें</strong> उसे खोलता है, और न खुले तो कारण बताता है। <strong>Metadata</strong> में लिखी
+    बातें हर कॉल के साथ जाती हैं, और <strong>सेटिंग</strong> में authority, डेडलाइन, keepalive, प्रमाणपत्र की
+    जाँच और प्राप्ति की सीमा होती है।
+</p>
+<p>
+    संदेश अपनी मेथड बताता है, जिसे <code>.proto</code> फ़ाइलों की परिभाषा से या सर्वर रिफ्लेक्शन से चुना जाता है,
+    <a href="{{docs}}request/grpc.html#contract">जैसे Request में</a>। <strong>कॉल शुरू करें</strong> उसे नई
+    कॉल में भेजता है; client और bidirectional streaming में हर अगला संदेश उसी कॉल में जाता है,
+    <strong>भेजना समाप्त करें</strong> आपकी ओर से भेजना बंद करता है और <strong>कॉल रद्द करें</strong> कॉल खत्म
+    करता है। गतिविधि में हर जवाब और कॉल का अंत दिखता है: code, नाम, सर्वर ने क्या कहा और इसे किसने तय किया।
+    कनेक्शन टूटने से कटी कॉल खोई हुई मानी जाती है और दोबारा कभी नहीं भेजी जाती।
+</p>
 
 <h2 id="auth">Auth और सेटिंग</h2>
 <p>
@@ -75,7 +128,15 @@ description: WebSocket, Socket.IO और WebSocket पर GraphQL से कन�
     Mandor डिफ़ॉल्ट रूप से दोबारा कनेक्ट करता है, 5 कोशिशों तक, 500 ms रुककर और हर बार दोगुना करते हुए 8 s तक;
     कनेक्शन लौटने पर subscription फिर शुरू हो जाते हैं, पर रास्ते में अटकी query या mutation खोई हुई बताई जाती है
     और दोबारा कभी नहीं भेजी जाती। WebSocket और GraphQL हर 30 s पर ping भेजते हैं और 10 s में pong न मिले तो
-    कनेक्शन तोड़ देते हैं।
+    कनेक्शन तोड़ देते हैं। Server-Sent Events <code>Last-Event-ID</code> भेजकर लौटता है, पंक्ति बताती है कि वह
+    किस event के बाद से जारी है, और server का <code>retry:</code> सबसे कम प्रतीक्षा है। ping की जगह वह हर
+    30 s में line जाँचता है, और शांत stream खुला रहता है।
+</p>
+<p>
+    हर कोशिश पहली बार की तरह खुलती है: variables, auth, proxy और certificates फिर पढ़े जाते हैं, पुराना पड़ा
+    token नया लिया जाता है और <code>onBeforeConnect</code> फिर चलता है, उसी पर जिसके साथ आपने कनेक्ट किया
+    था। कोई कोशिश browser नहीं खोलती: अगर token के लिए साइन इन चाहिए, तो कोशिश विफल होती है और यह बताती
+    है।
 </p>
 
 <h2 id="next">अगला कदम</h2>

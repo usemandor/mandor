@@ -1,4 +1,15 @@
-import { GRAPHQL_REQUEST_ITEM_KIND, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
+import {
+    GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_MESSAGE_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
+    MESSAGE_ITEM_KIND,
+    MQTT_MESSAGE_ITEM_KIND,
+    OPERATION_ITEM_KIND,
+    REQUEST_ITEM_KIND,
+    SOCKETIO_MESSAGE_ITEM_KIND,
+    STOMP_MESSAGE_ITEM_KIND,
+    type ItemKind,
+} from '@mandor/schema';
 
 import type { ImportResource } from './import-resource.js';
 import type { ResourcePlace } from './resource-place.js';
@@ -13,13 +24,22 @@ function nothing(): null {
 }
 
 /**
- * The kinds of item kept where another kind is: a GraphQL request lives where requests do, and a
- * Socket.IO message where messages do.
+ * Where each kind of item is kept: what is sent once lives where requests do, and what goes over
+ * an open connection where messages do. Every kind is named, so a new one cannot be forgotten.
  */
-const ITEM_KEPT_AS: ReadonlyMap<string, StorableKind> = new Map([
-    [GRAPHQL_REQUEST_ITEM_KIND, 'request'],
-    [SOCKETIO_MESSAGE_ITEM_KIND, 'message'],
-]);
+const KEPT_AS: Record<ItemKind, StorableKind> = {
+    [GRAPHQL_REQUEST_ITEM_KIND]: 'request',
+    [GRPC_MESSAGE_ITEM_KIND]: 'message',
+    [GRPC_REQUEST_ITEM_KIND]: 'request',
+    [MESSAGE_ITEM_KIND]: 'message',
+    [MQTT_MESSAGE_ITEM_KIND]: 'message',
+    [OPERATION_ITEM_KIND]: 'message',
+    [REQUEST_ITEM_KIND]: 'request',
+    [SOCKETIO_MESSAGE_ITEM_KIND]: 'message',
+    [STOMP_MESSAGE_ITEM_KIND]: 'message',
+};
+
+const ITEM_KEPT_AS: ReadonlyMap<string, StorableKind> = new Map(Object.entries(KEPT_AS));
 
 /** What each place calls the thing it holds; the structure around the leaves names none. */
 const NAMED_BY_PLACE: Record<ResourcePlace, (itemKind: string | null) => string | null> = {
@@ -30,7 +50,8 @@ const NAMED_BY_PLACE: Record<ResourcePlace, (itemKind: string | null) => string 
     folder: nothing,
     globals: nothing,
     'graphql-schema': nothing,
-    item: (itemKind) => (itemKind === null ? null : (ITEM_KEPT_AS.get(itemKind) ?? itemKind)),
+    'grpc-definition': nothing,
+    item: (itemKind) => (itemKind === null ? null : (ITEM_KEPT_AS.get(itemKind) ?? null)),
     model: nothing,
     response: nothing,
     workspace: nothing,

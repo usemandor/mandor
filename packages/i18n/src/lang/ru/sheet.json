@@ -37,5 +37,11 @@
     "subscription": "subscription",
     "text": "Текст",
     "variables": "Переменные",
-    "view": "Посмотреть карточку"
+    "view": "Посмотреть карточку",
+    "topic": "Topic",
+    "destination": "Destination",
+    "topicOf": "topic {{address}}",
+    "destinationOf": "destination {{address}}",
+    "method": "Метод",
+    "methodOf": "метод {{address}}"
 }

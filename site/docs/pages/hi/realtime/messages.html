@@ -12,10 +12,22 @@ description: अपने भेजे संदेश सेव करें, S
 <ol>
     <li>
         कलेक्शन या फ़ोल्डर पर <strong>जोड़ें</strong> (<strong>+</strong>), फिर
-        <strong>WebSocket संदेश</strong>, <strong>Socket.IO संदेश</strong> या
-        <strong>GraphQL ऑपरेशन</strong>।
+        <strong>WebSocket संदेश</strong>, <strong>MQTT संदेश</strong>, <strong>STOMP संदेश</strong>,
+        <strong>gRPC संदेश</strong>, <strong>Socket.IO संदेश</strong> या <strong>GraphQL ऑपरेशन</strong>।
     </li>
     <li>Socket.IO के लिए <strong>इवेंट</strong> लिखें; खाली छोड़ने पर संदेश का नाम ही इवेंट होता है।</li>
+    <li>
+        MQTT के लिए <strong>Topic</strong> लिखें, चाहें तो <code>{{variables}}</code> के साथ;
+        <strong>QoS</strong> और <strong>Retain</strong> एडिटर की पट्टी में हैं।
+    </li>
+    <li>
+        STOMP के लिए <strong>Destination</strong> लिखें, चाहें तो <code>{{variables}}</code> के साथ;
+        <strong>receipt माँगें</strong> एडिटर की पट्टी में है और पहले से चालू रहता है।
+    </li>
+    <li>
+        gRPC के लिए <strong>मेथड चुनें</strong> और संदेश JSON में लिखें; <strong>टाइप से उदाहरण</strong> पहला
+        संदेश लिख देता है।
+    </li>
     <li>
         उसे किसी जुड़े हुए टैब से खोलें और <kbd>Ctrl</kbd>+<kbd>Enter</kbd> दबाएं (macOS पर
         <kbd>Cmd</kbd>+<kbd>Enter</kbd>)।

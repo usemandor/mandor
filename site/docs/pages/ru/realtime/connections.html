@@ -1,6 +1,6 @@
 <!--
 title: Клиент WebSocket и Socket.IO: подключения · Mandor
-description: Подключайтесь к WebSocket, Socket.IO и GraphQL поверх WebSocket, задавайте auth и headers, поддерживайте подключение живым и переподключайтесь.
+description: Подключайтесь к WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL и Server-Sent Events, задавайте auth и headers, поддерживайте подключение живым.
 -->
 <h1>Подключения</h1>
 <p class="lead">
@@ -12,11 +12,15 @@ description: Подключайтесь к WebSocket, Socket.IO и GraphQL по�
 <ol>
     <li>
         Рядом с разделом <strong>Подключения</strong> выберите <strong>Новое подключение</strong>:
-        <strong>WebSocket</strong>, <strong>Socket.IO</strong> или <strong>GraphQL</strong>.
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
+        <strong>MQTT</strong>, <strong>STOMP</strong>, <strong>gRPC</strong> или
+        <strong>Server-Sent Events</strong>.
     </li>
     <li>
-        Напишите URL: <code>ws://</code> или <code>wss://</code>; Socket.IO принимает
-        <code>http://</code> или <code>https://</code>. <code>{{variables}}</code> работают.
+        Напишите URL: <code>ws://</code> или <code>wss://</code>; Socket.IO и Server-Sent Events
+        принимают <code>http://</code> или <code>https://</code>.
+        <code>{{variables}}</code> работают. gRPC принимает <code>grpc://</code> или
+        <code>grpcs://</code>, затем хост и порт.
     </li>
     <li>Нажмите <strong>Подключиться</strong>.</li>
 </ol>
@@ -68,6 +72,64 @@ description: Подключайтесь к WebSocket, Socket.IO и GraphQL по�
     <strong>Получить schema</strong> требует активного подключения. Query, который не разбирается,
     не отправляется, потому что сервер закрыл бы сокет.
 </p>
+<h3 id="sse">Server-Sent Events</h3>
+<p>
+    Такое подключение только принимает: отправлять нечего, и активность занимает всю ширину. Строка
+    события начинается с его имени, если сервер дал имя, а в деталях есть и его <code>id</code>;
+    поиск находит по обоим. В <strong>Настройки</strong> задаются максимальный размер события и
+    проверка сертификата. Скрипты <code>onMessage</code> получают имя и <code>id</code>.
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    Адреса: <code>mqtt://</code>, <code>mqtts://</code>, <code>ws://</code> или <code>wss://</code>.
+    По умолчанию используется MQTT 5, а в разделе <strong>Настройки</strong> можно переключиться на
+    3.1.1. Там же находятся <strong>Подписки</strong> (фильтр topic, QoS, цвет по желанию):
+    включенные запрашиваются при подключении, а щелчок по фильтру над активностью оставляет только
+    его сообщения. Там же задаются client id, clean start, срок сессии, keepalive, last will и
+    сертификаты.
+</p>
+<p>
+    Строка отправленного сообщения показывает, что подтвердил broker, а
+    <strong>Удалить retain</strong> удаляет то, что он хранит для topic. Last will публикуется,
+    только если соединение обрывается: при отключении клиент прощается. Отклоненный пароль или
+    сессия, перехваченная другим клиентом, не повторяются, и строка говорит почему.
+</p>
+<h3 id="stomp">STOMP</h3>
+<p>
+    Адреса: <code>stomp://</code>, <code>stomps://</code>, <code>ws://</code> или
+    <code>wss://</code>. Версия по умолчанию согласуется, а в разделе
+    <strong>Настройки</strong> можно задать 1.2, 1.1 или 1.0. Там же находятся virtual host,
+    heartbeats, сертификаты и <strong>Подписки</strong> (destination, ack, headers, цвет по
+    желанию). Имя пользователя и пароль указываются в <strong>Auth</strong>. Токен, который сервер
+    читает из фрейма <code>CONNECT</code>, как Spring в случае с JWT, указывается в разделе
+    <strong>Headers</strong>. За SockJS, как в Spring, URL WebSocket заканчивается на
+    <code>/websocket</code>.
+</p>
+<p>
+    Строка отправленного сообщения говорит <q>Подтверждено broker</q> только после того, как придёт
+    его <code>RECEIPT</code>. При ack <code>client</code> или <code>client-individual</code> каждое
+    полученное сообщение предлагает <strong>Подтвердить</strong> или <strong>Отклонить</strong>,
+    пока подписка активна. <code>ERROR</code> от broker показывается с сообщением и телом и
+    закрывает подключение, как требует STOMP.
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    <code>grpcs://</code> использует TLS, а <code>grpc://</code> обходится без него.
+    <strong>Подключиться</strong> открывает его и, если не может, объясняет почему. То, что указано
+    в разделе <strong>Метаданные</strong>, уходит с каждым вызовом, а в разделе
+    <strong>Настройки</strong> находятся authority, дедлайн, keepalive, проверка сертификата и
+    предел приёма.
+</p>
+<p>
+    Сообщение называет свой метод: его выбирают из определения из файлов <code>.proto</code> или
+    через рефлексию сервера, <a href="{{docs}}request/grpc.html#contract">как в Request</a>.
+    <strong>Начать вызов</strong> отправляет его в новом вызове; при клиентском и двунаправленном
+    стриминге каждая следующая отправка идёт в тот же вызов,
+    <strong>Завершить отправку</strong> закрывает вашу сторону, а
+    <strong>Отменить вызов</strong> заканчивает его. В активности видно каждый ответ и чем кончился
+    вызов: код, имя, что сказал сервер и кто это задал. Вызов, оборванный разрывом подключения,
+    считается потерянным и повторно не отправляется.
+</p>
 
 <h2 id="auth">Auth и настройки</h2>
 <p>
@@ -82,7 +144,16 @@ description: Подключайтесь к WebSocket, Socket.IO и GraphQL по�
     По умолчанию Mandor переподключается, до 5 попыток, с паузой 500 мс, удваивая ее до 8 с; когда
     связь восстановлена, подписки запускаются снова, а query или mutation, бывшие в процессе,
     отмечаются как потерянные и никогда не отправляются дважды. WebSocket и GraphQL отправляют ping
-    каждые 30 с и разрывают соединение, если за 10 с не пришел pong.
+    каждые 30 с и разрывают соединение, если за 10 с не пришел pong. Server-Sent Events
+    возвращается, отправляя <code>Last-Event-ID</code>, строка говорит, после какого события он
+    продолжает, а <code>retry:</code> сервера задаёт наименьшую паузу. Вместо ping он каждые 30 с
+    проверяет линию, и молчащий stream остаётся открытым.
+</p>
+<p>
+    Каждая попытка открывает соединение как в первый раз: переменные, auth, прокси и сертификаты
+    читаются заново, просроченный токен обновляется, а <code>onBeforeConnect</code> запускается
+    снова, поверх того, с чем вы подключались. Ни одна попытка не открывает браузер: если для токена
+    нужен вход, она завершается ошибкой и сообщает об этом.
 </p>
 
 <h2 id="next">Следующий шаг</h2>

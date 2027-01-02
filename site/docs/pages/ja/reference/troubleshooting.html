@@ -22,7 +22,7 @@ description: リクエストが失敗する、変数が書いたまま送られ�
     <li>
         <q>レスポンスを受け取りきる前にタイムアウトしました。</q
         ><strong>タイムアウト</strong
-        >（Realtimeでは<strong>handshakeのタイムアウト</strong>）を引き上げます。サーバーが変更を適用した可能性があるとメッセージに示された場合は、再送する前に確認してください。
+        >（Realtimeでは<strong>接続のタイムアウト</strong>）を引き上げます。サーバーが変更を適用した可能性があるとメッセージに示された場合は、再送する前に確認してください。
     </li>
     <li>
         <q>レスポンスがこのリクエストの上限を超えています。</q
@@ -33,7 +33,10 @@ description: リクエストが失敗する、変数が書いたまま送られ�
         ><a href="{{docs}}request/network.html#redirects">リダイレクト</a>を参照してください。
     </li>
     <li>
-        WebSocketとGraphQLのアドレスは<code>ws</code>か<code>wss</code>、Socket.IOは<code>http</code>か<code>https</code>です。
+        WebSocketとGraphQLのアドレスは<code>ws</code>か<code>wss</code>、Socket.IOとServer-Sent
+        Eventsは<code>http</code>か<code>https</code>です。
+        MQTTは<code>mqtt</code>、<code>mqtts</code>、<code>ws</code>、<code>wss</code>を使います。STOMPは<code>stomp</code>、<code>stomps</code>、<code>ws</code>、<code>wss</code>を使います。
+        gRPCは<code>grpc</code>か<code>grpcs</code>を使います。
     </li>
 </ul>
 

@@ -26,6 +26,11 @@ export type WsClientOptions = {
     tls?: ClientTls | undefined;
     /** The proxy the socket tunnels through. Absent goes direct. */
     proxy?: ClientProxy | undefined;
+    /**
+     * Every frame arrives as the bytes it carried, a text one unchecked: for a protocol that
+     * reads bytes, whose servers may send them as text whatever they are.
+     */
+    bytesOnly?: boolean | undefined;
 };
 
 /**
@@ -33,7 +38,7 @@ export type WsClientOptions = {
  * asked to close: a server on a dead link answers no closing frame, and one that sent it may
  * never hang up. `ws` waits half a minute, with the window showing the line as it was.
  */
-const CLOSE_ANSWER_MS = 2_000;
+export const CLOSE_ANSWER_MS = 2_000;
 
 /**
  * `ws` hands its options to the request of Node; its types leave the header cap out, and the
@@ -60,5 +65,6 @@ export function dialOptionsOf(options: WsClientOptions, signal?: AbortSignal): D
             ? {}
             : { maxPayload: options.maximumPayloadBytes }),
         ...(options.verifyCertificate === false ? { rejectUnauthorized: false } : {}),
+        ...(options.bytesOnly === true ? { skipUTF8Validation: true } : {}),
     };
 }

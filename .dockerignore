@@ -28,6 +28,7 @@ CLAUDE.md
 **/*.key
 # The self-signed pair of the transports' tests is fixture material, not a secret: it signs
 # nothing and only answers on 127.0.0.1 inside the test run.
+!packages/grpc/tests/support/tls/*.pem
 !packages/transport-sync/tests/support/tls/*.pem
 !packages/transport-async/tests/support/tls/*.pem
 !apps/cli/tests/unit-node/support/tls/*.pem

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { SyncHeadSizes } from '../../src/response/sync-head-sizes.js';
 import { headSizesOf } from '../../src/send/head-sizes.js';
 import type { SyncRequest } from '../../src/request/sync-request.js';
 
@@ -22,7 +23,7 @@ describe('headSizesOf', () => {
 
     it('counts the request line, the host line and the request headers', () => {
         // "GET /one?two=3 HTTP/1.1\r\n" + "host: a.test\r\n" + "accept: */*\r\n" + "\r\n"
-        const sizes = headSizesOf(request(), head);
+        const sizes: SyncHeadSizes = headSizesOf(request(), head);
 
         expect(sizes.requestHeaderBytes).toBe(25 + 14 + 13 + 2);
         expect(sizes.requestBodyBytes).toBe(0);

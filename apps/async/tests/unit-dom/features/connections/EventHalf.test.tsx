@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
     composerEventsStore,
+    mqttComposerStore,
+    stompComposerStore,
     socketIoComposerStore,
 } from '../../../../src/renderer/events/composer-events-store.js';
 import { connectionsStore } from '../../../../src/renderer/features/connections/index.js';
@@ -68,6 +70,25 @@ describe('the half of a connection', () => {
         expect(screen.getByRole('button', { name: 'Write an operation' })).toBeVisible();
     });
 
+    it.each([
+        ['mqtt', mqttComposerStore, 'Topic'],
+        ['stomp', stompComposerStore, 'Destination'],
+    ] as const)('opens a blank message to write by hand on %s', (transport, store, field) => {
+        mountConnectionPanel(transport);
+        fireEvent.click(screen.getByRole('button', { name: 'Write a message' }));
+
+        expect(screen.getByRole('textbox', { name: field })).toHaveTextContent('');
+
+        cleanup();
+        store.getState().reset();
+    });
+
+    it('offers none to write where messages are only taken from the side', () => {
+        mountConnectionPanel('websocket');
+
+        expect(screen.queryByRole('button', { name: 'Write a message' })).toBeNull();
+    });
+
     it('lets a message that is mounted take the half of a WebSocket connection', () => {
         openComposerEvent('alpha');
         mountConnectionPanel('websocket');
@@ -117,6 +138,18 @@ describe('the event name in the trail of the half of an event', () => {
             dirty: true,
             event: 'chat:bye',
         });
+    });
+
+    it('writes the topic of an MQTT connection, which the name never stands for', () => {
+        openComposerEvent('alpha', 'mqtt');
+        mountConnectionPanel('mqtt');
+        const field = screen.getByRole('textbox', { name: 'Topic' });
+
+        expect(field).toHaveAttribute('placeholder', 'Topic');
+
+        fireEvent.change(field, { target: { value: 'sensors/1' } });
+
+        expect(mqttComposerStore.getState().byConnection['alpha']?.event).toBe('sensors/1');
     });
 
     it.each(['websocket', 'graphql'] as const)('draws no field on a %s connection', (transport) => {

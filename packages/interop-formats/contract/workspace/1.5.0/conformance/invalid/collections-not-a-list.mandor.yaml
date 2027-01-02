@@ -1,0 +1,7 @@
+mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+    name: Collections that are one
+collections:
+    name: Pets

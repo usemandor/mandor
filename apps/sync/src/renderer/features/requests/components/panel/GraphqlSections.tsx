@@ -18,6 +18,7 @@ import { useGraphqlItemSchema } from '../../hooks/useGraphqlItemSchema.js';
 import { useScriptsBroke } from '../../hooks/useScriptsBroke.js';
 import { requestPartsOf } from '../../lib/request-parts.js';
 import { openSectionOf, sectionsOf } from '../../lib/request-section.js';
+import { RequestSettingsForm } from '../settings/RequestSettingsForm.js';
 import { RequestMetaPanels } from './RequestMetaPanels.js';
 import { RequestSectionBody } from './RequestSectionBody.js';
 import { verdictOf } from '../../lib/section-marks.js';
@@ -116,7 +117,14 @@ export function GraphqlSections({
                     />
                 </RequestSectionBody>
             </TabsPanel>
-            <RequestMetaPanels onChange={onChange} request={request} resource={resource} />
+            <RequestMetaPanels onChange={onChange} request={request} resource={resource}>
+                <RequestSettingsForm
+                    onSettings={(settings) => {
+                        onChange({ settings });
+                    }}
+                    settings={request.settings}
+                />
+            </RequestMetaPanels>
         </Tabs>
     );
 }

@@ -66,6 +66,7 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     row('levels[].settings.description', { note: 'docInDescription' }),
     row('environments', { note: 'environmentAsServer' }),
     row('items[]', { note: 'routeNotWritten' }, wentWith('kind', 'request')),
+    row('items[]', { note: 'noGrpc' }, wentWith('kind', 'grpc')),
     row('items[].at', { note: 'collectionNameAsFolder' }),
     row('levels[+]', { note: 'collectionNameAsFolder' }),
     row('levels[].settings.auth', { note: 'authInEachOperation' }),

@@ -25,6 +25,7 @@ const BUILDERS = new Map<string, Builder>([
     ['multipart-form', form],
     ['file', (body) => binaryBodyOf(body.file)],
     ['graphql', graphql],
+    ['grpc', grpc],
 ]);
 
 /**
@@ -94,4 +95,11 @@ function graphql(body: BrunoBody): BodyMapping {
         body: { type: 'graphql', query: body.text, variables: body.variables },
         degradations: [],
     };
+}
+
+/** Bruno names a method from the root; Mandor names it without. */
+function grpc(body: BrunoBody): BodyMapping {
+    const method = body.method.replace(/^\//u, '');
+
+    return { body: { type: 'grpc', method, message: body.text }, degradations: [] };
 }

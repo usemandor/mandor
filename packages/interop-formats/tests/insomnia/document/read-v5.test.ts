@@ -24,6 +24,7 @@ describe('readV5', () => {
             'Mascotas',
             'Salud',
             'Feed en vivo',
+            'Catálogo',
         ]);
         expect(document?.children[0]).toMatchObject({
             kind: 'folder',
@@ -45,10 +46,10 @@ describe('readV5', () => {
         });
     });
 
-    it('names an item that is none of them, such as a gRPC request, and leaves it out', () => {
+    it('leaves nothing of the collection out', () => {
         const [document] = readV5(fixtureRoot());
 
-        expect(document?.skipped).toEqual([{ kind: 'item', name: 'Catálogo' }]);
+        expect(document?.skipped).toEqual([]);
     });
 
     it('reads the environments: the base one and the sub ones', () => {
