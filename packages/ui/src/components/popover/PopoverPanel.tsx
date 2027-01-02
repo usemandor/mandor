@@ -3,6 +3,7 @@ import type { PropsWithChildren } from 'react';
 
 import { cn } from '../../lib/cn.js';
 import { HeaderActionsContext } from '../collapsible/CollapsibleHeader.js';
+import { RowNameProvider } from '../row/row-name.js';
 
 /** Air a panel keeps to the edges of the window: a control gap. */
 const WINDOW_MARGIN = 8;
@@ -88,7 +89,9 @@ export function PopoverPanel({
                 {...(side === undefined ? {} : { side })}
                 sideOffset={SHAPES[shape].offset}
             >
-                <HeaderActionsContext value={false}>{children}</HeaderActionsContext>
+                <HeaderActionsContext value={false}>
+                    <RowNameProvider value={undefined}>{children}</RowNameProvider>
+                </HeaderActionsContext>
             </PopoverPrimitive.Content>
         </PopoverPrimitive.Portal>
     );

@@ -8,6 +8,7 @@ import { hasEditToRestore, leaveEscapeToLine } from '../../lib/held-text.js';
 import { ViewMemoryContext } from '../../lib/view-memory-context.js';
 import { IconButton } from '../button/IconButton.js';
 import { HeaderActionsContext } from '../collapsible/CollapsibleHeader.js';
+import { RowNameProvider } from '../row/row-name.js';
 import { DIALOG_SCRIM, DIALOG_SURFACE, DIALOG_TITLE } from './dialog-frame.js';
 import { DialogHeader } from './DialogHeader.js';
 import { startOnFirstFocus } from './first-focus.js';
@@ -36,7 +37,8 @@ type DialogProps = PropsWithChildren<{
  *
  * No trigger opens it, so it remembers who had the focus and gives it back when it leaves.
  *
- * It asks anew every time it opens: nothing it holds goes into the memory of the tab under it.
+ * It asks anew every time it opens: nothing it holds goes into the memory of the tab under it, and
+ * nothing it holds is part of the row whose menu opened it.
  */
 export function Dialog({
     children,
@@ -78,20 +80,22 @@ export function Dialog({
                     >
                         <ViewMemoryContext value={null}>
                             <HeaderActionsContext value={false}>
-                                <DialogHeader>
-                                    <DialogPrimitive.Title className={DIALOG_TITLE}>
-                                        {title}
-                                    </DialogPrimitive.Title>
-                                </DialogHeader>
-                                {children}
-                                <DialogPrimitive.Close asChild>
-                                    <IconButton
-                                        data-part="dialog-close"
-                                        icon="close"
-                                        label={closeLabel}
-                                        size="md"
-                                    />
-                                </DialogPrimitive.Close>
+                                <RowNameProvider value={undefined}>
+                                    <DialogHeader>
+                                        <DialogPrimitive.Title className={DIALOG_TITLE}>
+                                            {title}
+                                        </DialogPrimitive.Title>
+                                    </DialogHeader>
+                                    {children}
+                                    <DialogPrimitive.Close asChild>
+                                        <IconButton
+                                            data-part="dialog-close"
+                                            icon="close"
+                                            label={closeLabel}
+                                            size="md"
+                                        />
+                                    </DialogPrimitive.Close>
+                                </RowNameProvider>
                             </HeaderActionsContext>
                         </ViewMemoryContext>
                     </DialogPrimitive.Content>
