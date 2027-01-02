@@ -17,6 +17,7 @@ import { entrySortOf, type EntrySort } from '../../lib/entry-sort.js';
 import { ActivityHint } from './ActivityHint.js';
 
 const MARK_OF_SORT: Record<EntrySort, { Glyph: IconComponent; tone: ActivityTone }> = {
+    'broker-left': { Glyph: DisconnectIcon, tone: 'quiet' },
     broker: { Glyph: ConnectIcon, tone: 'quiet' },
     call: { Glyph: TransportGrpcIcon, tone: 'quiet' },
     'call-failed': { Glyph: ErrorIcon, tone: 'failed' },
@@ -27,6 +28,7 @@ const MARK_OF_SORT: Record<EntrySort, { Glyph: IconComponent; tone: ActivityTone
     fault: { Glyph: ErrorIcon, tone: 'failed' },
     'lost-reply': { Glyph: DisconnectIcon, tone: 'quiet' },
     received: { Glyph: ArrowInboundIcon, tone: 'inbound' },
+    refused: { Glyph: ErrorIcon, tone: 'failed' },
     reply: { Glyph: CheckAllIcon, tone: 'outbound' },
     script: { Glyph: CodeIcon, tone: 'quiet' },
     sent: { Glyph: ArrowOutboundIcon, tone: 'outbound' },

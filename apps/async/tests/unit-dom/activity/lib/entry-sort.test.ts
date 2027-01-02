@@ -31,6 +31,30 @@ describe('what an entry of the activity is', () => {
         expect(messageSortOf(lost.detail)).toBe('ended');
     });
 
+    it.each([
+        ['a publish', { confirmation: 'refused', direction: 'out', qos: 1 }],
+        ['a subscription', { subscription: 'refused' }],
+        ['the end of a subscription', { subscription: 'unsubscribe-refused' }],
+        ['whatever an ERROR of STOMP answers', { event: 'ERROR', refused: true }],
+    ] as const)('reads %s the broker turned down as refused', (_what, record) => {
+        expect(entrySortOf(messageEntryOf(record))).toBe('refused');
+    });
+
+    it('reads what the broker took as it was', () => {
+        const taken = messageEntryOf({ confirmation: 'confirmed', direction: 'out', qos: 1 });
+
+        expect(entrySortOf(taken)).toBe('sent');
+        expect(entrySortOf(messageEntryOf({ subscription: 'subscribed' }))).toBe('subscription');
+    });
+
+    it('reads a broker that lets the connection go apart from one that took it', () => {
+        const took = { kind: 'connected', keepaliveSeconds: 30, sessionPresent: false } as const;
+        const left = { kind: 'disconnected', reason: 'Server busy', reasonCode: 137 } as const;
+
+        expect(entrySortOf(messageEntryOf({ broker: took }))).toBe('broker');
+        expect(entrySortOf(messageEntryOf({ broker: left }))).toBe('broker-left');
+    });
+
     it('reads what happened to the connection and what its scripts said', () => {
         expect(entrySortOf(statusEntryOf('connected'))).toBe('connected');
         expect(entrySortOf(statusEntryOf('disconnected'))).toBe('disconnected');

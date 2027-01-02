@@ -1,6 +1,11 @@
 import { localEndOf, type ActivityRecord } from '@mandor/ipc';
 
-import { pickByKind, type ActivityEntry, type ByEntryKind } from '../activity-entry.js';
+import {
+    pickByKind,
+    type ActivityEntry,
+    type ByEntryKind,
+    type ConnectionMessage,
+} from '../activity-entry.js';
 import { isCallFailed, isCallNote } from './call-words.js';
 
 /** What a message of the activity is, read from its record. */
@@ -17,9 +22,16 @@ export type MessageSort =
     | 'unanswered'
     | 'unsent';
 
-/** What an entry of the activity is, which decides its mark and its words. */
+/** What an entry of the activity is, which decides its mark. */
 export type EntrySort =
-    MessageSort | 'connected' | 'disconnected' | 'fault' | 'script' | 'broken-script';
+    | MessageSort
+    | 'broker-left'
+    | 'refused'
+    | 'connected'
+    | 'disconnected'
+    | 'fault'
+    | 'script'
+    | 'broken-script';
 
 /** What the app says instead of a frame, by the mark main puts on it. */
 const CUTS = [
@@ -65,8 +77,33 @@ export function messageSortOf(record: ActivityRecord): MessageSort {
     return SORT_OF_DIRECTION[record.direction];
 }
 
+/** What a broker says of the connection: that it took it, or that it is letting it go. */
+const SORT_OF_NOTICE = { connected: 'broker', disconnected: 'broker-left' } as const;
+
+/** The answers to a subscription that turned down what was asked. */
+const TURNED_DOWN: ReadonlySet<ConnectionMessage['subscription']> = new Set([
+    'refused',
+    'unsubscribe-refused',
+] as const);
+
+/** Whether a broker turned down a publish, a subscription, or whatever its ERROR answers. */
+function isRefused({ confirmation, refused, subscription }: ConnectionMessage): boolean {
+    return refused === true || confirmation === 'refused' || TURNED_DOWN.has(subscription);
+}
+
+/** What a message is, and what the broker made of it: that tells more than the way it went. */
+function outcomeSortOf(record: ConnectionMessage): EntrySort {
+    if (isRefused(record)) {
+        return 'refused';
+    }
+
+    const { broker } = record;
+
+    return broker === undefined ? messageSortOf(record) : SORT_OF_NOTICE[broker.kind];
+}
+
 const SORT_OF_KIND: ByEntryKind<EntrySort> = {
-    'connection-message': (entry) => messageSortOf(entry.detail),
+    'connection-message': (entry) => outcomeSortOf(entry.detail),
     'connection-fault': () => 'fault',
     'connection-status': (entry) => entry.detail.status,
     'connection-script': (entry) => (entry.detail.error === undefined ? 'script' : 'broken-script'),
