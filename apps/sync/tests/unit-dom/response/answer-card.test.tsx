@@ -173,6 +173,18 @@ describe('the end of a gRPC call among its messages', () => {
         expect(detail().querySelector('[data-part="event-reader"]')).toBeNull();
     });
 
+    it('is found by the search, and is still no message of the ones it counts', () => {
+        drawCall(REFUSED);
+
+        const field = screen.getByRole('searchbox', { name: 'Search' });
+
+        field.textContent = 'not_found';
+        fireEvent.input(field);
+
+        expect(screen.getAllByRole('option')).toHaveLength(1);
+        expect(document.querySelector('[data-part="events-count"]')).toHaveTextContent(/^0 \/ 1$/u);
+    });
+
     it('lays out what the server added to its status', async () => {
         drawCall({ ...REFUSED, details: [{ reason: 'QUOTA' }], message: '' });
         press('Call ended · NOT_FOUND (5)');

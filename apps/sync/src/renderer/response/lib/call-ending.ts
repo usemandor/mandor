@@ -37,6 +37,14 @@ export function callEndingOf(event: HeardEvent, source: EventSource): CallEnding
     return callEndingSchema.safeParse(parsed(event.data)).data;
 }
 
+/** How many of a list the server sent: the end of a call is a line of it, and no message. */
+export function messagesIn(events: readonly HeardEvent[], source: EventSource): number {
+    const last = events.at(-1);
+    const ended = last !== undefined && callEndingOf(last, source) !== undefined;
+
+    return events.length - Number(ended);
+}
+
 /** The status as it is said everywhere a call is: its name and then its number. */
 export function statusNameOf({ code, status }: CallEnding): string {
     return `${status} (${String(code)})`;

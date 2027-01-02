@@ -5,7 +5,7 @@ import { use, useMemo } from 'react';
 import { EventsHead } from './EventsHead.js';
 import { EventsList } from './EventsList.js';
 import { useListedEvents } from './hooks/useListedEvents.js';
-import { callEndingOf } from './lib/call-ending.js';
+import { messagesIn } from './lib/call-ending.js';
 import { eventMatcherOf } from './lib/event-search.js';
 import { EventSourceContext } from './lib/event-source.js';
 import type { Heard, HeardEnding } from './lib/heard-context.js';
@@ -56,10 +56,7 @@ function FoundEvents({ listed }: EventsViewProps) {
         () => (searching ? listed.events.filter(matches) : listed.events),
         [listed.events, matches, searching],
     );
-    const last = listed.events.at(-1);
-    // The end of a call is a line of its list, and no message of it.
-    const ended = last !== undefined && callEndingOf(last, source) !== undefined;
-    const total = listed.dropped + listed.events.length - Number(ended);
+    const total = listed.dropped + messagesIn(listed.events, source);
 
     useListedEvents();
 
@@ -71,7 +68,7 @@ function FoundEvents({ listed }: EventsViewProps) {
     return (
         <>
             <EventsHead
-                found={searching ? found.length : undefined}
+                found={searching ? messagesIn(found, source) : undefined}
                 onQueryChange={setQuery}
                 query={query}
                 total={total}
