@@ -184,7 +184,7 @@ describe('an open stream', () => {
 
         await waitFor(() => {
             expect(server.gone()).toBe(1);
-            expect(watched.closes).toEqual([1006]);
+            expect(watched.closes).toEqual([1009]);
         });
         expect(watched.errors[0]).toBeInstanceOf(EventTooLargeError);
         expect(socketFailureReasonOf(watched.errors[0])).toBe('too-large');

@@ -5,6 +5,7 @@ import { isFatalStompClose } from '../stomp/stomp-fatal-close.js';
 import type { SocketClosure } from './connection-manager-events.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
 import { isFatalMqttClose } from '../mqtt/mqtt-fatal-close.js';
+import { TOO_LARGE_CLOSE } from '../sse/too-large-close.js';
 
 /** Whether a close ends the tries, by what the protocol of the transport says: the rest has no such code. */
 const FATAL_CLOSE: Record<SocketTransport, (code: number) => boolean> = {
@@ -12,7 +13,8 @@ const FATAL_CLOSE: Record<SocketTransport, (code: number) => boolean> = {
     grpc: neverFatal,
     mqtt: isFatalMqttClose,
     socketio: neverFatal,
-    sse: neverFatal,
+    // The event past the limit comes again on a stream that goes on from the last id.
+    sse: (code) => code === TOO_LARGE_CLOSE,
     stomp: isFatalStompClose,
     websocket: neverFatal,
 };

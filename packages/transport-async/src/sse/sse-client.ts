@@ -1,4 +1,4 @@
-import { EventStreamParser, type Resumption } from '@mandor/event-stream';
+import { EventStreamParser, EventTooLargeError, type Resumption } from '@mandor/event-stream';
 import type { Readable, Transform } from 'node:stream';
 
 import type { Dispatcher } from 'undici';
@@ -15,6 +15,7 @@ import { dialSse, type SseDial } from './sse-dial.js';
 import { sseEndErrorOf } from './sse-line-error.js';
 import type { SseRefusedError } from './sse-refused-error.js';
 import { SseSendError } from './sse-send-error.js';
+import { TOO_LARGE_CLOSE } from './too-large-close.js';
 
 /** The cap of one event when the connection names none: the one a websocket puts on a frame. */
 const MAXIMUM_EVENT_BYTES = 100 * 1024 * 1024;
@@ -30,7 +31,9 @@ type Timer = ReturnType<typeof setTimeout>;
 /**
  * One stream of server-sent events. It is open once the server answered with a stream, and
  * closed once the socket is down; the code of its close is the status the server answered, zero
- * when none did, unless the stream was open and something broke it. It never dials again by itself: that is the manager's, fed by `resumption`.
+ * when none did, unless the stream was open and something broke it: an event past the limit closes
+ * with its own code, which ends the tries. It never dials again by itself: that is the manager's,
+ * fed by `resumption`.
  */
 export class SseClient implements AsyncClient {
     private current: WsClientState = 'idle';
@@ -185,17 +188,18 @@ export class SseClient implements AsyncClient {
         try {
             this.parser.push(chunk);
         } catch (error) {
-            this.fail(error as Error);
+            // Asked for after the same id, an event past the limit would only come again.
+            const code = error instanceof EventTooLargeError ? TOO_LARGE_CLOSE : undefined;
+
+            this.fail(error as Error, code);
         }
     }
 
     /** Why the attempt or the stream ended, told once; a socket that never opened is in error. */
-    private fail(error: Error): void {
+    private fail(error: Error, code = this.failureCode()): void {
         if (this.ended) {
             return;
         }
-
-        const code = this.failureCode();
 
         if (this.current === 'connecting') {
             this.setState('error');

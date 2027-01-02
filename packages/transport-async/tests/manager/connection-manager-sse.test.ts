@@ -196,6 +196,37 @@ describe('server-sent events through the manager', () => {
         );
     });
 
+    /** Asked for again after the same id, the server would send the same event once more. */
+    it('ends the tries on an event larger than the connection admits, and says why', async () => {
+        server = await startSseServer((response) => {
+            openStream(response);
+            response.write(`id: 1\ndata: ${'a'.repeat(9)}\n\n`);
+        });
+        watched = watchManager({ reconnect: RECONNECT });
+        await watched.manager.open({
+            connectionId: 'feed',
+            transport: 'sse',
+            url: server.url,
+            maximumMessageSizeBytes: 8,
+        });
+
+        await waitFor(() => {
+            expect(watched?.states.at(-1)?.state).toBe('error');
+        });
+        // timing-policy: an attempt that must not happen has no condition to wait on.
+        await new Promise((resolve) => setTimeout(resolve, 100));
+
+        expect(server.requests).toHaveLength(1);
+        expect(watched.states.map((push) => push.state)).toEqual([
+            'connecting',
+            'open',
+            'closed',
+            'error',
+        ]);
+        expect(watched.states.at(-1)).toMatchObject({ reason: 'too-large' });
+        expect(watched.states.every((push) => !('exhausted' in push))).toBe(true);
+    });
+
     it('cuts the socket when the person closes the connection', async () => {
         const { server, watched } = await connected();
 

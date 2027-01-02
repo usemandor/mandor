@@ -19,6 +19,12 @@ describe('which closes end the tries to come back (isFatalClosure)', () => {
         expect(isFatalClosure('graphql', closing(1006))).toBe(false);
     });
 
+    it('ends them on an event stream only for an event past the limit', () => {
+        expect(isFatalClosure('sse', closing(1009))).toBe(true);
+        expect(isFatalClosure('sse', closing(1006))).toBe(false);
+        expect(isFatalClosure('sse', closing(503))).toBe(false);
+    });
+
     it('lets a WebSocket and a Socket.IO connection try again whatever the code was', () => {
         expect(isFatalClosure('websocket', closing(CloseCode.Unauthorized))).toBe(false);
         expect(isFatalClosure('socketio', closing(CloseCode.BadRequest))).toBe(false);

@@ -329,7 +329,9 @@ mensaje de Socket.IO de ese evento, como en la app; el que no lo tiene, contra l
 manda el servidor. Pedirle que envíe se rechaza antes de marcar. Comprimido o no, lo que llegó se
 enseña antes de decir el corte, también los eventos que venían junto con él. Un stream que no viene
 en la compresión que nombra, o que nombra una que Mandor no deshace, dice que la respuesta no se
-puede leer; uno cortado antes del final de su compresión es un corte como otro.
+puede leer; uno cortado antes del final de su compresión es un corte como otro. Un evento mayor
+que el límite termina la conexión sin reintento y dice por qué: pedido otra vez desde el mismo
+`id`, volvería a llegar.
 
 Una conexión MQTT (`mqtt`, direcciones `mqtt`/`mqtts`/`ws`/`wss`) habla MQTT 5, o 3.1.1 si se elige.
 El mensaje es un item `mqtt`: el topic se escribe donde Socket.IO escribe el evento y admite
