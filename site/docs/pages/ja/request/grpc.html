@@ -27,7 +27,7 @@ description: .proto ファイルまたはサーバーリフレクションから
 <pre><code class="language-bash">grpcurl -plaintext localhost:50051 list</code></pre>
 <pre><code class="language-json">{ "name": "{{user}}" }</code></pre>
 <p>
-    ヘッダーは<strong>メタデータ</strong>に書きます。<strong>設定</strong>には証明書の検証、authority、deadline、接続の待ち時間、受信上限、既定値、keepalive
+    ヘッダーは<strong>メタデータ</strong>に書きます。<strong>設定</strong>には証明書の検証、TLSのバージョンと暗号スイート、authority、deadline、接続の待ち時間、受信上限、既定値、keepalive
     があります。クライアントストリーミングと双方向ストリーミングのメソッドは一覧に表示され、<a
         href="{{docs}}realtime/connections.html"
         >Mandor Realtime</a

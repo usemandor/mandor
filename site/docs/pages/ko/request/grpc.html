@@ -27,9 +27,9 @@ description: .proto 파일이나 서버 리플렉션으로 gRPC 호출을 보내
 <pre><code class="language-bash">grpcurl -plaintext localhost:50051 list</code></pre>
 <pre><code class="language-json">{ "name": "{{user}}" }</code></pre>
 <p>
-    헤더는 <strong>메타데이터</strong>에 씁니다. <strong>설정</strong>에는 인증서 확인, authority,
-    deadline, 연결 대기, 수신 한도, 기본값, keepalive가 있습니다. 클라이언트 스트리밍과 양방향
-    스트리밍 메서드는 목록에 표시되며 Mandor Realtime에서 열립니다.
+    헤더는 <strong>메타데이터</strong>에 씁니다. <strong>설정</strong>에는 인증서 확인, TLS 버전과
+    cipher suite, authority, deadline, 연결 대기, 수신 한도, 기본값, keepalive가 있습니다.
+    클라이언트 스트리밍과 양방향 스트리밍 메서드는 목록에 표시되며 Mandor Realtime에서 열립니다.
 </p>
 
 <h2 id="contract">계약은 어디에서 오나</h2>

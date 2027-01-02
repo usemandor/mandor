@@ -22,8 +22,8 @@ description: 通过 .proto 文件或服务器反射发送 gRPC 调用，查看�
 <pre><code class="language-bash">grpcurl -plaintext localhost:50051 list</code></pre>
 <pre><code class="language-json">{ "name": "{{user}}" }</code></pre>
 <p>
-    Header
-    写在<strong>元数据</strong>中。<strong>设置</strong>里有证书校验、authority、deadline、连接等待、接收上限、默认值和
+    Header 写在<strong>元数据</strong>中。<strong>设置</strong>里有证书校验、TLS
+    版本和密码套件、authority、deadline、连接等待、接收上限、默认值和
     keepalive。客户端流和双向流方法会列出，并在 Mandor Realtime 中打开。
 </p>
 
