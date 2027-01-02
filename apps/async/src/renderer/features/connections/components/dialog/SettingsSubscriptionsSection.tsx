@@ -1,17 +1,10 @@
 import { useMessages } from '@mandor/i18n';
 import type { Connection, ConnectionTransport } from '@mandor/schema';
-import {
-    IconButton,
-    Table,
-    TableHead,
-    TableHeaderCell,
-    TableTools,
-    type TableColumn,
-} from '@mandor/ui';
+import { Table, TableHead, TableHeaderCell, type TableColumn } from '@mandor/ui';
 
 import { useSubscriptionLines } from '../../hooks/useSubscriptionLines.js';
 import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
-import { repeatedFilters } from '../../lib/subscription-lines.js';
+import { isBlankLine, repeatedFilters } from '../../lib/subscription-lines.js';
 import { SubscriptionRow } from './SubscriptionRow.js';
 
 type SettingsSubscriptionsSectionProps = {
@@ -20,10 +13,12 @@ type SettingsSubscriptionsSectionProps = {
 };
 
 const COLUMNS: readonly TableColumn[] = [
+    // The room the handle takes in every table of pairs: the boxes of all of them line up.
+    { id: 'edge', kind: 'fixed', size: 'handle' },
     { id: 'check', kind: 'fixed', size: 'check' },
     { id: 'filter', kind: 'fluid', min: 'md', weight: 2 },
-    { id: 'delivery', kind: 'fluid', min: 'sm', weight: 1.4 },
-    { id: 'color', kind: 'fluid', min: 'sm', weight: 1.4 },
+    { id: 'delivery', kind: 'fluid', min: 'md', weight: 1.8 },
+    { id: 'color', kind: 'fluid', min: 'sm', weight: 1.2 },
 ];
 
 /** What each broker calls the address of a subscription and the way it is delivered. */
@@ -59,6 +54,7 @@ export function SettingsSubscriptionsSection({
             <p className="py-1 text-xs text-text-secondary">{messages('subscriptionsHelp')}</p>
             <Table columns={COLUMNS} label={messages('sectionSubscriptions')} rowHover={false}>
                 <TableHead>
+                    <TableHeaderCell column="edge" />
                     <TableHeaderCell column="check">
                         <span className="sr-only">{messages('subscriptionOn')}</span>
                     </TableHeaderCell>
@@ -67,18 +63,11 @@ export function SettingsSubscriptionsSection({
                     <TableHeaderCell column="color">
                         {messages('subscriptionColor')}
                     </TableHeaderCell>
-                    <TableTools label={messages('subscriptionActions')}>
-                        <IconButton
-                            icon="add"
-                            label={messages('addSubscription')}
-                            onClick={table.add}
-                            size="sm"
-                        />
-                    </TableTools>
                 </TableHead>
                 <tbody>
                     {table.lines.map(({ id, entry }) => (
                         <SubscriptionRow
+                            blank={isBlankLine({ entry, id })}
                             entry={entry}
                             key={id}
                             onEdit={(part) => {

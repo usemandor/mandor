@@ -40,7 +40,7 @@ async function subscribe(page: Page): Promise<void> {
     await page.getByRole('button', { name: 'Add subscription' }).click();
 
     const dialog = page.getByRole('dialog');
-    const filter = dialog.getByRole('textbox', { name: 'Topic filter' });
+    const filter = dialog.getByRole('textbox', { name: 'Topic filter' }).first();
 
     await filter.fill(FILTER);
     await filter.press('Enter');
@@ -52,7 +52,7 @@ async function subscribe(page: Page): Promise<void> {
 async function compose(page: Page): Promise<void> {
     await createEvent(page, ITEM, 'MQTT message');
     await page.getByRole('treeitem', { name: ITEM }).click();
-    await page.getByRole('textbox', { exact: true, name: 'topic' }).fill(TOPIC);
+    await page.getByRole('textbox', { exact: true, name: 'Topic' }).fill(TOPIC);
     await editorLines(
         page.getByRole('group', { name: 'Message composer' }),
         'schema-pane-editor',

@@ -3,17 +3,27 @@ import type { SubscriptionEntry } from '@mandor/schema';
 /** One line of the table of subscriptions: an entry and the name its row is drawn under. */
 export type SubscriptionLine = { id: string; entry: SubscriptionEntry };
 
-export function blankSubscriptionLine(): SubscriptionLine {
+function blankSubscriptionLine(): SubscriptionLine {
     return { id: crypto.randomUUID(), entry: { destination: '', enabled: true } };
 }
 
-/** The lines of what is saved; with nothing saved, one line waiting to be written. */
-export function linesOfSubscriptions(saved: readonly SubscriptionEntry[]): SubscriptionLine[] {
-    if (saved.length === 0) {
-        return [blankSubscriptionLine()];
-    }
+/** Whether a line waits to be written: it has no filter, so there is nothing of it to keep. */
+export function isBlankLine({ entry }: SubscriptionLine): boolean {
+    return entry.destination.trim() === '';
+}
 
-    return saved.map((entry) => ({ id: crypto.randomUUID(), entry }));
+/** The lines with one waiting at the end: writing in it is what adds a subscription. */
+export function withBlankLast(lines: readonly SubscriptionLine[]): SubscriptionLine[] {
+    const last = lines.at(-1);
+
+    return last !== undefined && isBlankLine(last)
+        ? [...lines]
+        : [...lines, blankSubscriptionLine()];
+}
+
+/** The lines of what is saved, and the one waiting to be written. */
+export function linesOfSubscriptions(saved: readonly SubscriptionEntry[]): SubscriptionLine[] {
+    return withBlankLast(saved.map((entry) => ({ id: crypto.randomUUID(), entry })));
 }
 
 /** The saved lines, each under a key of its own: two of them may write one filter. */

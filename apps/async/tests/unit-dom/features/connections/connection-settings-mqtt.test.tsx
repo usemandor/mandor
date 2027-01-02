@@ -72,10 +72,10 @@ describe('the settings of a broker connection (MqttSettingsRows)', () => {
     it('offers the sections a broker has a use for', () => {
         expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
             'Conexión',
-            'Auth del handshake',
+            'Auth',
             'Suscripciones',
-            'Params',
-            'Headers',
+            'User properties',
+            'Last will',
             'Reintento',
             'Scripts',
         ]);
@@ -128,21 +128,55 @@ describe('the settings of a broker connection (MqttSettingsRows)', () => {
         expect(alpnOf('   ')).toBeUndefined();
     });
 
-    it('keeps a last will only while it names a topic or a payload (MqttWillRows)', () => {
-        type('Topic del last will', 'plant/down');
+    it('keeps a last will only while it names a topic or a payload (MqttWillSection)', () => {
+        fireEvent.click(screen.getByRole('option', { name: 'Last will' }));
+        type('Topic', 'plant/down');
 
         expect(stored().mqtt?.will).toEqual({ payload: '', topic: 'plant/down' });
 
-        type('Topic del last will', '');
+        type('Topic', '');
 
         expect(stored().mqtt?.will).toBeUndefined();
         expect(writtenWill(undefined, { qos: 1 })).toBeUndefined();
     });
 
-    it('says in headers and params that only a WebSocket line carries them (TransportNote)', () => {
+    it('writes the user properties of the CONNECT in a section of their own', () => {
+        fireEvent.click(screen.getByRole('option', { name: 'User properties' }));
+        type('Clave', 'tenant');
+
+        expect(byPart('connection-pairs')).toBeVisible();
+        expect(stored().mqtt?.userProperties).toEqual([
+            { enabled: true, key: 'tenant', value: '' },
+        ]);
+    });
+
+    it('offers what only a WebSocket carries on a WebSocket address (opensOverHttp)', () => {
+        const encodes = () => screen.queryByRole('switch', { name: 'Codificar la URL al enviar' });
+
+        expect(screen.queryByRole('option', { name: 'Params' })).toBeNull();
+        expect(encodes()).toBeNull();
+
+        act(() => {
+            connectionsStore
+                .getState()
+                .upsertConnection({ ...stored(), url: 'wss://127.0.0.1:8083/mqtt' });
+        });
+
+        expect(screen.getByRole('option', { name: 'Params' })).toBeVisible();
+        expect(encodes()).toBeVisible();
+    });
+
+    it('keeps in sight the headers written for an address that no longer sends them', () => {
+        act(() => {
+            connectionsStore.getState().upsertConnection({
+                ...stored(),
+                headers: [{ enabled: true, key: 'x-plant', value: 'one' }],
+            });
+        });
+
         expect(allByPart('transport-note')).toHaveLength(0);
 
-        fireEvent.click(screen.getByRole('option', { name: 'Headers' }));
+        fireEvent.click(screen.getByRole('option', { name: 'Headers de WebSocket' }));
 
         expect(byPart('transport-note').textContent).toBe('Solo se envían por ws y wss.');
     });

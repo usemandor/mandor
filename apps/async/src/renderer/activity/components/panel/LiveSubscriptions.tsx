@@ -49,7 +49,7 @@ export function LiveSubscriptions({ connectionId, resource }: LiveSubscriptionsP
             <NoSubscriptions count={subscriptions.length} />
             <ul
                 aria-label={messages('sectionSubscriptions')}
-                className="flex min-w-0 items-center gap-gap-control overflow-x-auto"
+                className="flex min-w-0 items-center gap-gap-group overflow-x-auto"
                 data-part="live-subscription-list"
             >
                 {keyedSubscriptions(subscriptions).map(({ entry, key }) => (

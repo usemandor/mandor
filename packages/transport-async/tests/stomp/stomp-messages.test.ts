@@ -58,7 +58,7 @@ describe('a message', () => {
             dup: true,
             properties: { contentType: 'text/plain', subscriptionIds: [Number(id)] },
         });
-        expect(watched.messages[0]?.properties?.userProperties).toContainEqual(['k', 'a:b\nc']);
+        expect(watched.messages[0]?.properties?.headers).toContainEqual(['k', 'a:b\nc']);
     });
 
     it('says what its subscription asked for, whatever destination the message names', async () => {
@@ -96,7 +96,7 @@ describe('a message', () => {
             kind: 'binary',
             data: new Uint8Array([255, 0, 254]),
             event: undefined,
-            properties: { userProperties: [['content-length', '3']] },
+            properties: { headers: [['content-length', '3']] },
         });
     });
 

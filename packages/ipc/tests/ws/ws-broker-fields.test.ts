@@ -17,7 +17,11 @@ describe('what a broker says of a frame', () => {
             subscription: 'refused',
             resumed: true,
             broker: { kind: 'disconnected', reasonCode: 142, reason: 'Session taken over' },
-            properties: { contentType: 'application/json', userProperties: [['k', 'v']] },
+            properties: {
+                contentType: 'application/json',
+                userProperties: [['k', 'v']],
+                headers: [['k', 'v']],
+            },
             receipt: true,
             ackDue: { mode: 'client', refusable: false },
         };

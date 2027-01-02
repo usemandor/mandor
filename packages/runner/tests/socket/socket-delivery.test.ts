@@ -40,6 +40,18 @@ describe('how a broker is to deliver a message', () => {
         });
     });
 
+    it('sends the headers of a STOMP message that are on, their templates resolved', () => {
+        const headers = [
+            { enabled: true, key: 'id', value: '{{id}}' },
+            { enabled: false, key: 'off', value: 'x' },
+        ];
+
+        expect(socketDeliveryOf({ headers, receipt: true }, resolve)).toEqual({
+            properties: { headers: [['id', '7']] },
+            stomp: { receipt: true },
+        });
+    });
+
     it('sends no property for a field nobody filled', () => {
         const delivery = socketDeliveryOf(
             { properties: { contentType: '', responseTopic: '', userProperties: [] } },

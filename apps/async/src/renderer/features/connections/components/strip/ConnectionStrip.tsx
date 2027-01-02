@@ -12,7 +12,7 @@ import type { TemplateIssue } from '@mandor/validate';
 import { Tabs, TabsList, TabsPanel, TabsStrip, TabsTab } from '@mandor/ui';
 
 import { useEventBreaks } from '../../hooks/useEventBreaks.js';
-import { shownSectionOf, OWN_SECTIONS } from '../../lib/open-section.js';
+import { BESIDE_LABELS, shownSectionOf } from '../../lib/open-section.js';
 import type { ComposerEvent, ComposerPublish } from '../../../../events/composer-events-store.js';
 import { itemPathOfResource } from '../../../../events/item-path-of-resource.js';
 
@@ -109,7 +109,7 @@ export function ConnectionStrip({
                             label={messages('payload')}
                             value="payload"
                         />
-                        <SettingsTab label={messages('publishSettings')} transport={transport} />
+                        <SettingsTab transport={transport} />
                     </TabsList>
                 </TabsStrip>
                 <TabsPanel value="description">
@@ -167,12 +167,15 @@ export function ConnectionStrip({
 }
 
 /** Only a message a broker carries has settings of its own. */
-function SettingsTab({ label, transport }: { label: string; transport: ConnectionTransport }) {
-    if (OWN_SECTIONS[transport] === undefined) {
+function SettingsTab({ transport }: { transport: ConnectionTransport }) {
+    const messages = useMessages('connections');
+    const label = BESIDE_LABELS[transport];
+
+    if (label === undefined) {
         return null;
     }
 
-    return <TabsTab label={label} value="settings" />;
+    return <TabsTab label={messages(label)} value="settings" />;
 }
 
 type SchemaTabProps = {

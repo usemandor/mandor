@@ -123,9 +123,9 @@ describe('the event name in the trail of the half of an event', () => {
     it('writes the topic of an MQTT connection, which the name never stands for', () => {
         openComposerEvent('alpha', 'mqtt');
         mountConnectionPanel('mqtt');
-        const field = screen.getByRole('textbox', { name: 'topic' });
+        const field = screen.getByRole('textbox', { name: 'Topic' });
 
-        expect(field).toHaveAttribute('placeholder', 'topic');
+        expect(field).toHaveAttribute('placeholder', 'Topic');
 
         fireEvent.change(field, { target: { value: 'sensors/1' } });
 

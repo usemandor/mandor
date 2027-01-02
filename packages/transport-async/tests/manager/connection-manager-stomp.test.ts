@@ -154,7 +154,7 @@ describe('a managed STOMP send', () => {
             event: '/queue/a',
             delivery: {
                 stomp: { receipt: true },
-                properties: { userProperties: [['k', 'v']] },
+                properties: { headers: [['k', 'v']] },
             },
         });
 
@@ -163,7 +163,7 @@ describe('a managed STOMP send', () => {
 
             expect(out).toMatchObject({
                 direction: 'out',
-                properties: { userProperties: [['k', 'v']] },
+                properties: { headers: [['k', 'v']] },
             });
             expect(reply).toMatchObject({ direction: 'in', replyTo: out?.id });
         });

@@ -33,7 +33,7 @@ export function messageOf(frame: StompFrame, { ackDue, subscribedTo }: Known = {
         ...(ackDue === undefined ? {} : { ackDue }),
         ...(subscribedTo === undefined ? {} : { subscribedTo }),
         properties: {
-            userProperties: frame.headers,
+            headers: frame.headers,
             ...(contentType === undefined ? {} : { contentType }),
             ...(OWN_ID.test(subscription) ? { subscriptionIds: [Number(subscription)] } : {}),
         },

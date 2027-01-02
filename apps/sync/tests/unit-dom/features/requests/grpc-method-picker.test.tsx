@@ -57,10 +57,10 @@ describe('the method of a gRPC request (GrpcMethod)', () => {
         await openMenu();
 
         expect(screen.getByRole('menuitem', { name: /^Talk/ })).toHaveTextContent(
-            'Opens in Mandor Realtime',
+            'In Mandor Realtime',
         );
         expect(screen.getByRole('menuitem', { name: /^Watch/ })).not.toHaveTextContent(
-            'Opens in Mandor Realtime',
+            'In Mandor Realtime',
         );
 
         await act(async () => {

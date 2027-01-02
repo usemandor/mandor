@@ -6,7 +6,7 @@ import {
     type SubscriptionEntry,
 } from '@mandor/schema';
 import { Checkbox, IconButton, Select, TableLeadCell, TableRowActions } from '@mandor/ui';
-import type { ComponentType } from 'react';
+import type { ComponentType, PropsWithChildren } from 'react';
 
 import { qosChoiceOf, QOS_CHOICES } from '../../lib/qos-choices.js';
 import { SUBSCRIPTION_COLOR_NAMES } from '../../lib/subscription-tones.js';
@@ -35,6 +35,8 @@ const DELIVERIES: Partial<Record<ConnectionTransport, Delivery>> = {
 };
 
 type SubscriptionRowProps = DeliveryProps & {
+    /** No filter names it yet: there is nothing to switch, deliver or remove. */
+    blank: boolean;
     onRemove: () => void;
     repeated: boolean;
     transport: ConnectionTransport;
@@ -45,6 +47,7 @@ const NO_COLOR = 'none';
 
 /** One subscription: whether it is asked for, its address, how it is delivered and its color. */
 export function SubscriptionRow({
+    blank,
     entry,
     onEdit,
     onRemove,
@@ -52,18 +55,17 @@ export function SubscriptionRow({
     transport,
 }: SubscriptionRowProps) {
     const messages = useMessages('connections');
-    const { Choice, Options, address } = DELIVERIES[transport] ?? MQTT;
+    const { Options, address } = DELIVERIES[transport] ?? MQTT;
 
     return (
-        <tr data-disabled={entry.enabled ? undefined : true} data-part="subscription-row">
+        <tr
+            data-disabled={entry.enabled ? undefined : true}
+            data-ghost={blank ? true : undefined}
+            data-part="subscription-row"
+        >
+            <TableLeadCell />
             <TableLeadCell>
-                <Checkbox
-                    checked={entry.enabled}
-                    label={messages('subscriptionOn')}
-                    onCheckedChange={(enabled) => {
-                        onEdit({ enabled });
-                    }}
-                />
+                <EnabledBox blank={blank} entry={entry} onEdit={onEdit} />
             </TableLeadCell>
             <td>
                 <SubscriptionFilterField
@@ -75,6 +77,59 @@ export function SubscriptionRow({
                     repeated={repeated}
                 />
             </td>
+            <WrittenCells blank={blank} entry={entry} onEdit={onEdit} transport={transport}>
+                <Options entry={entry} onEdit={onEdit} />
+                <IconButton
+                    icon="delete"
+                    label={messages('removeSubscription')}
+                    onClick={onRemove}
+                    size="sm"
+                />
+            </WrittenCells>
+        </tr>
+    );
+}
+
+type BlankableProps = DeliveryProps & Pick<SubscriptionRowProps, 'blank'>;
+
+function EnabledBox({ blank, entry, onEdit }: BlankableProps) {
+    const messages = useMessages('connections');
+
+    if (blank) {
+        return null;
+    }
+
+    return (
+        <Checkbox
+            checked={entry.enabled}
+            label={messages('subscriptionOn')}
+            onCheckedChange={(enabled) => {
+                onEdit({ enabled });
+            }}
+        />
+    );
+}
+
+type WrittenCellsProps = PropsWithChildren<
+    BlankableProps & Pick<SubscriptionRowProps, 'transport'>
+>;
+
+/** How a line is delivered and painted, and its ways out: empty until a filter names it. */
+function WrittenCells({ blank, children, entry, onEdit, transport }: WrittenCellsProps) {
+    const messages = useMessages('connections');
+    const { Choice } = DELIVERIES[transport] ?? MQTT;
+
+    if (blank) {
+        return (
+            <>
+                <td />
+                <td />
+            </>
+        );
+    }
+
+    return (
+        <>
             <td>
                 <Choice entry={entry} onEdit={onEdit} />
             </td>
@@ -96,16 +151,8 @@ export function SubscriptionRow({
                     value={entry.color ?? NO_COLOR}
                 />
             </td>
-            <TableRowActions>
-                <Options entry={entry} onEdit={onEdit} />
-                <IconButton
-                    icon="delete"
-                    label={messages('removeSubscription')}
-                    onClick={onRemove}
-                    size="sm"
-                />
-            </TableRowActions>
-        </tr>
+            <TableRowActions>{children}</TableRowActions>
+        </>
     );
 }
 

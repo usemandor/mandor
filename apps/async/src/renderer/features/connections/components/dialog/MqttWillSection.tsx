@@ -1,32 +1,36 @@
 import { useMessages } from '@mandor/i18n';
-import { CONNECTION_MAXIMA, type MqttLastWill, type MqttOptions } from '@mandor/schema';
+import { CONNECTION_MAXIMA, type Connection, type MqttLastWill } from '@mandor/schema';
 import { Input, NumberInput, Select, SettingRow, Switch } from '@mandor/ui';
 
+import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
 import { qosChoiceOf, QOS_CHOICES } from '../../lib/qos-choices.js';
+import { shownWill } from '../../lib/shown-will.js';
 import { writtenWill } from '../../lib/written-will.js';
 
-type MqttWillRowsProps = {
-    onWrite: (part: Partial<MqttOptions>) => void;
-    will: MqttLastWill | undefined;
+type MqttWillSectionProps = {
+    connection: Connection;
+    onConnectionChange: (changes: ConnectionWrite) => void;
 };
 
 /** What the broker publishes for a client that went without saying goodbye. */
-export function MqttWillRows({ onWrite, will }: MqttWillRowsProps) {
+export function MqttWillSection({ connection, onConnectionChange }: MqttWillSectionProps) {
     const messages = useMessages('connections');
+    const will = connection.mqtt?.will;
+    const shown = shownWill(will);
 
     function write(part: Partial<MqttLastWill>): void {
-        onWrite({ will: writtenWill(will, part) });
+        onConnectionChange({ mqtt: { ...connection.mqtt, will: writtenWill(will, part) } });
     }
 
     return (
-        <>
+        <div className="flex min-w-0 flex-col gap-gap-group" data-part="last-will-settings">
             <SettingRow help={messages('willTopicHelp')} label={messages('willTopic')}>
                 <Input
                     label={messages('willTopic')}
                     onValueChange={(topic) => {
                         write({ topic });
                     }}
-                    value={will?.topic ?? ''}
+                    value={shown.topic}
                 />
             </SettingRow>
             <SettingRow label={messages('willPayload')}>
@@ -35,7 +39,7 @@ export function MqttWillRows({ onWrite, will }: MqttWillRowsProps) {
                     onValueChange={(payload) => {
                         write({ payload });
                     }}
-                    value={will?.payload ?? ''}
+                    value={shown.payload}
                 />
             </SettingRow>
             <SettingRow label={messages('willQos')}>
@@ -48,12 +52,12 @@ export function MqttWillRows({ onWrite, will }: MqttWillRowsProps) {
                         label: messages(label),
                         value,
                     }))}
-                    value={String(will?.qos ?? 0)}
+                    value={shown.qos}
                 />
             </SettingRow>
             <SettingRow label={messages('willRetain')}>
                 <Switch
-                    checked={will?.retain === true}
+                    checked={shown.retain}
                     label={messages('willRetain')}
                     onCheckedChange={(retain) => {
                         write({ retain });
@@ -68,9 +72,9 @@ export function MqttWillRows({ onWrite, will }: MqttWillRowsProps) {
                         write({ delaySeconds });
                     }}
                     unit={messages('unitSeconds')}
-                    value={will?.delaySeconds ?? 0}
+                    value={shown.delaySeconds}
                 />
             </SettingRow>
-        </>
+        </div>
     );
 }

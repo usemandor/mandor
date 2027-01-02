@@ -20,7 +20,7 @@ describe('a MESSAGE as the timeline takes it (messageOf)', () => {
         expect(message(headers)).toMatchObject({
             event: '/queue/first',
             eventId: '1',
-            properties: { userProperties: headers },
+            properties: { headers },
         });
     });
 

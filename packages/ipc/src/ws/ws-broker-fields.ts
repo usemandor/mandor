@@ -1,12 +1,14 @@
 import { z } from 'zod';
 
-/** What a broker carries beside a payload of MQTT 5, the correlation data as base64. */
+/** What a broker carries beside a payload, the correlation data as base64. */
 export type RecordedMessageProperties = {
     contentType?: string | undefined;
     responseTopic?: string | undefined;
     correlationData?: string | undefined;
     /** Names and values in the order they travel: a name may repeat. */
     userProperties?: readonly (readonly [string, string])[] | undefined;
+    /** The headers of a STOMP frame. */
+    headers?: readonly (readonly [string, string])[] | undefined;
     messageExpirySeconds?: number | undefined;
     /** The sender says the payload is UTF-8 text. */
     utf8?: boolean | undefined;
@@ -82,6 +84,7 @@ const recordedPropertiesSchema = z.object({
     responseTopic: z.string().optional(),
     correlationData: z.string().optional(),
     userProperties: z.array(z.tuple([z.string(), z.string()])).optional(),
+    headers: z.array(z.tuple([z.string(), z.string()])).optional(),
     messageExpirySeconds: z.number().int().nonnegative().optional(),
     utf8: z.boolean().optional(),
     subscriptionIds: z.array(z.number().int().nonnegative()).optional(),

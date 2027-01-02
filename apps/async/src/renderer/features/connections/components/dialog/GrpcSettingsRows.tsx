@@ -31,7 +31,7 @@ export function GrpcSettingsRows({ connection, onConnectionChange }: GrpcSetting
 
     return (
         <>
-            <SettingRow help={labels('authorityHelp')} label={labels('authority')} stacked>
+            <SettingRow help={labels('authorityHelp')} label={labels('authority')}>
                 <Input
                     label={labels('authority')}
                     onValueChange={(authority) => {

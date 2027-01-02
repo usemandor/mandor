@@ -88,7 +88,7 @@ describe('the subscriptions of a broker connection over its timeline (LiveSubscr
     it('switches one off and saves it (switchSubscription)', () => {
         plant({ subscriptions: [{ destination: 'a/#', enabled: true }] });
         draw();
-        fireEvent.click(screen.getByRole('switch', { name: 'Subscribe to a/#' }));
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Subscribe to a/#' }));
 
         expect(connectionsStore.getState().connections[0]?.subscriptions).toEqual([
             { destination: 'a/#', enabled: false },
@@ -101,7 +101,9 @@ describe('the subscriptions of a broker connection over its timeline (LiveSubscr
         plant({ subscriptions: [twice, { ...twice }] });
         draw();
 
-        for (const second of screen.getAllByRole('switch', { name: 'Subscribe to a/#' }).slice(1)) {
+        for (const second of screen
+            .getAllByRole('checkbox', { name: 'Subscribe to a/#' })
+            .slice(1)) {
             fireEvent.click(second);
         }
 

@@ -1,5 +1,6 @@
 import { useItem, useItemName } from '@mandor/collections';
 import { useMessages } from '@mandor/i18n';
+import type { ConnectionTransport } from '@mandor/schema';
 import { useRecalledSection } from '@mandor/shell';
 import { TabsList, TabsPanel, TabsTab, type CodeEditorHandle } from '@mandor/ui';
 import { schemaFields } from '@mandor/validate';
@@ -19,6 +20,7 @@ import { useSheetMode } from '../../../../sheet/hooks/useSheetMode.js';
 import { linesOf } from '../../../../sheet/lib/lines-of.js';
 import { splitDescription } from '../../../../sheet/lib/split-description.js';
 import { SHEET_KINDS } from '../../../../sheet/sheet-kinds.js';
+import { BESIDE_LABELS } from '../../../connections/lib/open-section.js';
 import { useMessage } from '../../hooks/useMessage.js';
 import { useMessageEdit } from '../../hooks/useMessageEdit.js';
 import { useMessageRetype } from '../../hooks/useMessageRetype.js';
@@ -58,8 +60,8 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
     const described = writing || rest !== '';
     const typed = writing || schema.trim() !== '';
     // Only a message a broker carries has settings, and they are fields to write.
-    const publishable =
-        writing && TRANSPORT_SETTINGS[SHEET_KINDS[message.kind].transport] !== undefined;
+    const { transport } = SHEET_KINDS[message.kind];
+    const publishable = writing && TRANSPORT_SETTINGS[transport] !== undefined;
     const shown: Readonly<Record<string, boolean>> = {
         description: described,
         payload: true,
@@ -92,6 +94,7 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
                             described={described}
                             filled={schema.trim() !== ''}
                             publishable={publishable}
+                            transport={transport}
                             typed={typed}
                         />
                         <MessageStripEnd
@@ -163,10 +166,11 @@ type SectionsProps = {
     /** A schema is written. */
     filled: boolean;
     publishable: boolean;
+    transport: ConnectionTransport;
     typed: boolean;
 };
 
-function Sections({ broken, described, filled, publishable, typed }: SectionsProps) {
+function Sections({ broken, described, filled, publishable, transport, typed }: SectionsProps) {
     const sheet = useMessages('sheet');
 
     return (
@@ -174,7 +178,7 @@ function Sections({ broken, described, filled, publishable, typed }: SectionsPro
             <DescriptionTab shown={described} />
             <SchemaTab broken={broken} filled={filled} shown={typed} />
             <TabsTab label={sheet('message')} value="payload" />
-            <SettingsTab shown={publishable} />
+            <SettingsTab shown={publishable} transport={transport} />
         </TabsList>
     );
 }
@@ -192,12 +196,13 @@ function SchemaTab({ broken, filled, shown }: SchemaTabProps) {
     return <TabsTab broken={broken} filled={filled} label={sheet('schema')} value="schema" />;
 }
 
-function SettingsTab({ shown }: { shown: boolean }) {
+function SettingsTab({ shown, transport }: { shown: boolean; transport: ConnectionTransport }) {
     const connections = useMessages('connections');
+    const label = BESIDE_LABELS[transport];
 
-    if (!shown) {
+    if (!shown || label === undefined) {
         return null;
     }
 
-    return <TabsTab label={connections('publishSettings')} value="settings" />;
+    return <TabsTab label={connections(label)} value="settings" />;
 }

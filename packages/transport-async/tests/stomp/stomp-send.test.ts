@@ -36,7 +36,7 @@ describe('sending', () => {
                 delivery: {
                     properties: {
                         contentType: 'application/json',
-                        userProperties: [
+                        headers: [
                             ['k', 'one'],
                             ['k', 'two'],
                         ],

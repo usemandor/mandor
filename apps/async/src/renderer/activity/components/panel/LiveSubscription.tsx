@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import type { Connection, ResourceUri, SubscriptionEntry } from '@mandor/schema';
-import { Button, Switch } from '@mandor/ui';
+import { Button, Checkbox } from '@mandor/ui';
 import { useStore } from 'zustand';
 
 import { SubscriptionSwatch } from '../../../features/connections/components/dialog/SubscriptionSwatch.js';
@@ -19,7 +19,7 @@ type LiveSubscriptionProps = {
     resource: ResourceUri;
 };
 
-/** One filter of the line: its color, its name, what it stands at and its switch. */
+/** One filter of the line: whether it is asked for, its color, its name and what it stands at. */
 export function LiveSubscription({ connection, entry, resource }: LiveSubscriptionProps) {
     const messages = useMessages('connections');
     const narrowing = useActivityStore(selectNarrowingFor(resource));
@@ -39,6 +39,13 @@ export function LiveSubscription({ connection, entry, resource }: LiveSubscripti
 
     return (
         <li className="flex shrink-0 items-center gap-gap-tight" data-part="live-subscription">
+            <Checkbox
+                checked={entry.enabled}
+                label={messages('subscriptionSwitch', { filter: entry.destination })}
+                onCheckedChange={(enabled) => {
+                    switchSubscription(connection, entry, enabled);
+                }}
+            />
             <SubscriptionSwatch color={entry.color} />
             <Button
                 aria-pressed={held}
@@ -55,13 +62,6 @@ export function LiveSubscription({ connection, entry, resource }: LiveSubscripti
                 <span className="min-w-0 truncate">{entry.destination}</span>
             </Button>
             <span className="shrink-0">{words}</span>
-            <Switch
-                checked={entry.enabled}
-                label={messages('subscriptionSwitch', { filter: entry.destination })}
-                onCheckedChange={(enabled) => {
-                    switchSubscription(connection, entry, enabled);
-                }}
-            />
         </li>
     );
 }

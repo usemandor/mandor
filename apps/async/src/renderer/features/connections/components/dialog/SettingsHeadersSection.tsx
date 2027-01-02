@@ -6,7 +6,7 @@ import {
     type KeyValueColumns,
 } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
-import type { Connection, Environment, Variable } from '@mandor/schema';
+import type { Connection, ConnectionTransport, Environment, Variable } from '@mandor/schema';
 import { originName } from '@mandor/shell';
 import { useState } from 'react';
 
@@ -23,6 +23,14 @@ type SettingsHeadersSectionProps = {
 
 /** The columns the headers table opens with: what each one carries, without its description. */
 const OPENING_COLUMNS: KeyValueColumns = { description: false, value: true };
+
+/** What the table is called where the headers are not those of the request that opens the line. */
+const TITLES: Partial<Record<ConnectionTransport, 'sectionMetadata' | 'sectionWebSocketHeaders'>> =
+    {
+        grpc: 'sectionMetadata',
+        mqtt: 'sectionWebSocketHeaders',
+        stomp: 'sectionWebSocketHeaders',
+    };
 
 /**
  * The headers the handshake carries, as one table: each line on or off, with the type its value
@@ -62,7 +70,7 @@ export function SettingsHeadersSection({
                     onConnectionChange({ headers: requestLinesOf(lines, headers) });
                 }}
                 onVariablesChange={onVariablesChange}
-                title={messages('headers')}
+                title={messages(TITLES[connection.transport] ?? 'headers')}
                 typed
             />
         </div>

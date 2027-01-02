@@ -49,7 +49,7 @@ export function GrpcSettings({ onChange, request }: GrpcSettingsProps) {
     return (
         <div className="flex min-h-0 min-w-0 flex-col gap-gap-section" data-part="grpc-settings">
             <SettingsGroup title={labels('call')}>
-                <SettingRow help={labels('authorityHelp')} label={labels('authority')} stacked>
+                <SettingRow help={labels('authorityHelp')} label={labels('authority')}>
                     <Input
                         label={labels('authority')}
                         onValueChange={(authority) => {

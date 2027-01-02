@@ -77,13 +77,22 @@ describe('the settings of a STOMP connection (StompSettingsRows, SubscriptionHea
         });
     });
 
-    it('takes the headers a person adds to the CONNECT', () => {
+    it('takes the headers a person adds to the CONNECT (StompHeadersSection)', () => {
+        fireEvent.click(screen.getByRole('option', { name: 'Headers' }));
         type('Clave', 'Authorization');
 
         expect(screen.getByText('Headers de CONNECT')).toBeVisible();
         expect(stored()?.stomp).toEqual({
             connectHeaders: [{ enabled: true, key: 'Authorization', value: '' }],
         });
+    });
+
+    it('says its user and password go in the CONNECT, not in a header', async () => {
+        fireEvent.click(screen.getByRole('option', { name: 'Auth' }));
+        await screen.findByRole('combobox', { name: 'Tipo' });
+        choose('Tipo', 'Basic');
+
+        expect(screen.getByText('Envía el usuario y la contraseña en el CONNECT.')).toBeVisible();
     });
 
     it('says the certificate check reaches both of its TLS schemes', () => {
@@ -93,7 +102,9 @@ describe('the settings of a STOMP connection (StompSettingsRows, SubscriptionHea
     it('says how each destination is answered for, and what it is asked with', () => {
         fireEvent.click(screen.getByRole('option', { name: 'Suscripciones' }));
 
-        expect(screen.getByRole('textbox', { name: 'Destination' })).toHaveTextContent('/queue/a');
+        expect(screen.getAllByRole('textbox', { name: 'Destination' })[0]).toHaveTextContent(
+            '/queue/a',
+        );
 
         choose('Ack', 'client-individual');
         fireEvent.click(screen.getByRole('button', { name: 'Headers' }));

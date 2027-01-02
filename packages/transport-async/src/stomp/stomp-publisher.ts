@@ -13,13 +13,13 @@ function frameOf(
     data: string | Uint8Array,
     { delivery }: AsyncClientSend,
 ): OutgoingStompFrame {
-    const { contentType, userProperties = [] } = delivery?.properties ?? {};
+    const { contentType, headers = [] } = delivery?.properties ?? {};
     const type: StompHeader[] = contentType === undefined ? [] : [['content-type', contentType]];
     const inside = transactionHeader(delivery?.stomp?.transaction);
 
     return {
         command: 'SEND',
-        headers: [['destination', destination], ...type, ...inside, ...userProperties],
+        headers: [['destination', destination], ...type, ...inside, ...headers],
         body: typeof data === 'string' ? Buffer.from(data) : data,
         binary: typeof data !== 'string',
     };

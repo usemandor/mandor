@@ -4,10 +4,15 @@ import { DEFAULT_CONNECTION_SECTION } from './connection-section.js';
 
 const SECTIONS = ['description', 'payload', 'schema'];
 
-/** The section a transport has beside the ones every message has. */
-export const OWN_SECTIONS: Partial<Record<ConnectionTransport, string>> = {
-    mqtt: 'settings',
-    stomp: 'settings',
+/** The section of what travels beside the payload. */
+const BESIDE_SECTION = 'settings';
+
+/** What the transports whose messages carry something beside the payload call it; the rest have none. */
+export const BESIDE_LABELS: Partial<
+    Record<ConnectionTransport, 'publishSettings' | 'sectionHeaders'>
+> = {
+    mqtt: 'publishSettings',
+    stomp: 'sectionHeaders',
 };
 
 /**
@@ -15,7 +20,8 @@ export const OWN_SECTIONS: Partial<Record<ConnectionTransport, string>> = {
  * one it is for.
  */
 export function shownSectionOf(section: string, transport: ConnectionTransport): string {
-    const known = SECTIONS.includes(section) || OWN_SECTIONS[transport] === section;
+    const beside = section === BESIDE_SECTION && BESIDE_LABELS[transport] !== undefined;
+    const known = SECTIONS.includes(section) || beside;
 
     return known ? section : DEFAULT_CONNECTION_SECTION;
 }

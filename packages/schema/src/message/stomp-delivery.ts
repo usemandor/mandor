@@ -26,9 +26,7 @@ export function stompDeliveryOf({ payloadType, headers = [], receipt }: Sent) {
 
     return {
         receipt: receipt !== false,
-        properties: {
-            ...(named ? {} : { contentType: CONTENT_TYPES[payloadType] }),
-            ...(headers.length === 0 ? {} : { userProperties: [...headers] }),
-        },
+        properties: named ? {} : { contentType: CONTENT_TYPES[payloadType] },
+        ...(headers.length === 0 ? {} : { headers: [...headers] }),
     };
 }

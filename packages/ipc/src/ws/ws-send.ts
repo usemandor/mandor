@@ -6,6 +6,7 @@ import {
     mqttMessageItemSchema,
     mqttMessagePropertiesSchema,
     slugSchema,
+    stompMessageItemSchema,
 } from '@mandor/schema';
 import { z } from 'zod';
 
@@ -64,6 +65,8 @@ export const wsSendRequestSchema = z
                 qos: mqttMessageItemSchema.shape.qos,
                 retain: mqttMessageItemSchema.shape.retain,
                 properties: mqttMessagePropertiesSchema.optional(),
+                /** What a STOMP frame carries beside its destination. */
+                headers: stompMessageItemSchema.shape.headers,
                 /** Whether a STOMP server is asked to answer that it took the message. */
                 receipt: z.boolean().optional(),
             })

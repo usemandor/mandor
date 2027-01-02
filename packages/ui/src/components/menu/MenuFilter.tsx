@@ -28,6 +28,7 @@ export function MenuFilter({ label, onValueChange, value }: MenuFilterProps) {
     return (
         <div className="flex items-center p-1" data-part="menu-filter">
             <SearchInput
+                className="flex-1"
                 editableRef={field}
                 label={label}
                 onKeyDown={keepTyped}

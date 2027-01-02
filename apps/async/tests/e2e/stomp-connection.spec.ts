@@ -53,7 +53,7 @@ async function subscribe(page: Page): Promise<void> {
     await page.getByRole('button', { name: 'Add subscription' }).click();
 
     const dialog = page.getByRole('dialog');
-    const destination = dialog.getByRole('textbox', { name: 'Destination' });
+    const destination = dialog.getByRole('textbox', { name: 'Destination' }).first();
 
     await destination.fill(DESTINATION);
     await destination.press('Enter');

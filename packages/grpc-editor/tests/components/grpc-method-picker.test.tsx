@@ -100,7 +100,7 @@ describe('the method of a call (GrpcMethodPicker)', () => {
         expect(screen.getByText('shop.Orders')).toBeVisible();
         expect(screen.getByRole('menuitem', { name: /^Get/ })).toHaveTextContent('Unary');
         expect(screen.getByRole('menuitem', { name: /^Talk/ })).toHaveTextContent(
-            'Opens in Mandor Realtime',
+            'In Mandor Realtime',
         );
     });
 

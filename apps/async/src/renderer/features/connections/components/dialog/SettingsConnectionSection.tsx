@@ -2,6 +2,7 @@ import type { Connection, ConnectionTransport, Environment, Variable } from '@ma
 import type { ComponentProps, ComponentType } from 'react';
 
 import { useConnectionOverrides } from '../../hooks/useConnectionOverrides.js';
+import { opensOverHttp } from '../../lib/opens-over-http.js';
 import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
 import { EncodeUrlRow } from './EncodeUrlRow.js';
 import { GraphqlSettingsRows } from './GraphqlSettingsRows.js';
@@ -22,7 +23,7 @@ type SettingsConnectionSectionProps = {
 
 type TransportSettingsRowsProps = SettingsConnectionSectionProps;
 
-type EncodedUrlProps = ComponentProps<typeof EncodeUrlRow> & { transport: ConnectionTransport };
+type EncodedUrlProps = ComponentProps<typeof EncodeUrlRow> & { connection: Connection };
 
 /**
  * The rows each transport dials with, keyed by the transport that owns them. A transport that
@@ -39,20 +40,14 @@ const TRANSPORT_SETTINGS: Record<ConnectionTransport, ComponentType<TransportSet
     websocket: WebsocketSettingsRows,
 };
 
-/** Whether the url a transport dials has a path and a query to encode; a channel has neither. */
-const ENCODES_URL: Readonly<Record<ConnectionTransport, boolean>> = {
-    graphql: true,
-    grpc: false,
-    mqtt: true,
-    socketio: true,
-    sse: true,
-    stomp: true,
-    websocket: true,
-};
+/**
+ * The row over how the url is written, for a connection whose address has a path and a query: a
+ * gRPC channel and a broker on its own line have neither. One that already decides it keeps it.
+ */
+function EncodedUrl({ connection, ...props }: EncodedUrlProps) {
+    const written = connection.handshake?.encodeUrl !== undefined;
 
-/** The row over how the url is written, only for a transport that has one to encode. */
-function EncodedUrl({ transport, ...props }: EncodedUrlProps) {
-    if (!ENCODES_URL[transport]) {
+    if (!written && !opensOverHttp(connection)) {
         return null;
     }
 
@@ -84,7 +79,7 @@ export function SettingsConnectionSection({
                 onVariablesChange={onVariablesChange}
             />
             <HandshakeTimeoutRow editing={handshake} />
-            <EncodedUrl editing={handshake} transport={connection.transport} />
+            <EncodedUrl connection={connection} editing={handshake} />
         </div>
     );
 }

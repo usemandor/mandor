@@ -19,17 +19,20 @@ describe('what a STOMP broker is handed with a message', () => {
     it('lets a content type the person wrote take the place of its own', () => {
         const headers = [{ key: ' Content-Type ', value: 'application/xml', enabled: true }];
 
-        expect(stompDeliveryOf({ payloadType: 'json', headers }).properties).toEqual({
-            userProperties: headers,
+        expect(stompDeliveryOf({ payloadType: 'json', headers })).toEqual({
+            headers,
+            properties: {},
+            receipt: true,
         });
     });
 
     it('keeps its content type when the written one is off', () => {
         const headers = [{ key: 'content-type', value: 'application/xml', enabled: false }];
 
-        expect(stompDeliveryOf({ payloadType: 'binary', headers }).properties).toEqual({
-            contentType: 'application/octet-stream',
-            userProperties: headers,
+        expect(stompDeliveryOf({ payloadType: 'binary', headers })).toEqual({
+            headers,
+            properties: { contentType: 'application/octet-stream' },
+            receipt: true,
         });
     });
 });

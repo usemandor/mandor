@@ -68,6 +68,7 @@ export type SocketDelivery = {
               correlationData?: Uint8Array | undefined;
               messageExpirySeconds?: number | undefined;
               userProperties?: [string, string][] | undefined;
+              headers?: [string, string][] | undefined;
           }
         | undefined;
     /** Whether a STOMP server is asked to answer that it took the message. */

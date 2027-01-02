@@ -59,7 +59,13 @@ function saved(): SubscriptionEntry[] | undefined {
 }
 
 function filterField(): HTMLElement {
-    return screen.getByRole('textbox', { name: 'Filtro de topic' });
+    const field = screen.getAllByRole('textbox', { name: 'Filtro de topic' }).at(-1);
+
+    if (field === undefined) {
+        throw new Error('the table draws no line');
+    }
+
+    return field;
 }
 
 function write(text: string): void {
@@ -82,6 +88,7 @@ describe('the table of subscriptions (SettingsSubscriptionsSection, useSubscript
         fireEvent.blur(filterField());
 
         expect(saved()).toEqual([{ destination: 'plant/#', enabled: true }]);
+        expect(filterField().textContent).toBe('');
     });
 
     it('switches one off and takes it off the table (SubscriptionRow)', () => {
@@ -103,11 +110,12 @@ describe('the table of subscriptions (SettingsSubscriptionsSection, useSubscript
         expect(saved()?.[0]?.mqtt).toEqual({ retainAsPublished: true });
     });
 
-    it('adds a line that is saved only once it names a filter', () => {
+    it('keeps one empty line at the end, with nothing to switch or remove (withBlankLast)', () => {
         draw([{ destination: 'a', enabled: true }]);
-        fireEvent.click(screen.getByRole('button', { name: 'Agregar suscripción' }));
 
         expect(allByPart('subscription-row')).toHaveLength(2);
+        expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+        expect(screen.getAllByRole('button', { name: 'Quitar suscripción' })).toHaveLength(1);
         expect(saved()).toHaveLength(1);
     });
 

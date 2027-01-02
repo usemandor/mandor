@@ -3,13 +3,15 @@ import type { StompDelivery } from '../stomp/stomp-options.js';
 /** How hard a broker tries to deliver: at most once, at least once, exactly once. */
 export type MessageQos = 0 | 1 | 2;
 
-/** What a broker carries beside the payload: the properties of MQTT 5, the headers of others. */
+/** What a broker carries beside the payload: the properties of MQTT 5, the headers of STOMP. */
 export type MessageProperties = {
     contentType?: string | undefined;
     responseTopic?: string | undefined;
     correlationData?: Uint8Array | undefined;
     /** Names and values in the order they travel: a name may repeat. */
     userProperties?: readonly (readonly [string, string])[] | undefined;
+    /** The headers of a STOMP frame, as they travel; its own among those of a received one. */
+    headers?: readonly (readonly [string, string])[] | undefined;
     messageExpirySeconds?: number | undefined;
     /** The sender says the payload is UTF-8 text. */
     utf8?: boolean | undefined;

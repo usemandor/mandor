@@ -33,7 +33,7 @@ describe('the settings of a STOMP message with no connection (TransportSettings)
         await editorAt(0);
 
         fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
-        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Settings' }), { button: 0 });
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Headers' }), { button: 0 });
 
         expect(byPart('stomp-headers')).toBeVisible();
     });

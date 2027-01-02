@@ -17,17 +17,28 @@ const PROPERTIES = {
 describe('what travelled beside a payload (shownPropertiesOf)', () => {
     it('lists each property once, the correlation data as its text', () => {
         expect(shownPropertiesOf(PROPERTIES)).toEqual([
-            { name: 'contentType', value: 'application/json' },
-            { name: 'responseTopic', value: 'reply/here' },
-            { name: 'correlationData', value: 'order-7' },
-            { name: 'messageExpiry', value: '30 s' },
-            { name: 'userProperties', value: 'tenant: one' },
+            { name: 'contentType', values: ['application/json'] },
+            { name: 'responseTopic', values: ['reply/here'] },
+            { name: 'correlationData', values: ['order-7'] },
+            { name: 'messageExpiry', values: ['30 s'] },
+            { name: 'userProperties', values: ['tenant: one'] },
         ]);
     });
 
     it('keeps in base64 the correlation data that spells no text', () => {
         expect(shownPropertiesOf({ correlationData: '/w==' })).toEqual([
-            { name: 'correlationData', value: '/w==' },
+            { name: 'correlationData', values: ['/w=='] },
+        ]);
+    });
+
+    it('says the headers of a STOMP frame as headers, its content type only among them', () => {
+        const headers = [
+            ['content-type', 'application/json'],
+            ['priority', '4'],
+        ] as [string, string][];
+
+        expect(shownPropertiesOf({ contentType: 'application/json', headers })).toEqual([
+            { name: 'sectionHeaders', values: ['content-type: application/json', 'priority: 4'] },
         ]);
     });
 

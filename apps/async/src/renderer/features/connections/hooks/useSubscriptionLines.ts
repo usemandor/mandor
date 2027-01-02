@@ -2,9 +2,9 @@ import type { SubscriptionEntry } from '@mandor/schema';
 import { useState } from 'react';
 
 import {
-    blankSubscriptionLine,
     linesOfSubscriptions,
     sameSubscriptions,
+    withBlankLast,
     writtenSubscriptions,
     type SubscriptionLine,
 } from '../lib/subscription-lines.js';
@@ -12,7 +12,7 @@ import {
 const NONE: readonly SubscriptionEntry[] = [];
 
 /**
- * The lines of the table of subscriptions. A line with no filter yet lives only here, so while
+ * The lines of the table of subscriptions, with an empty one always at the end. A line with no filter yet lives only here, so while
  * the table is on screen the lines are the truth and what is saved trails them.
  */
 export function useSubscriptionLines(
@@ -29,7 +29,8 @@ export function useSubscriptionLines(
         setEditing({ lines: linesOfSubscriptions(saved), sent: saved });
     }
 
-    function change(lines: SubscriptionLine[]): void {
+    function change(edited: SubscriptionLine[]): void {
+        const lines = withBlankLast(edited);
         const written = writtenSubscriptions(lines);
 
         setEditing({ lines, sent: written });
@@ -40,9 +41,6 @@ export function useSubscriptionLines(
     }
 
     return {
-        add: () => {
-            change([...editing.lines, blankSubscriptionLine()]);
-        },
         edit: (id: string, part: Partial<SubscriptionEntry>) => {
             change(
                 editing.lines.map((line) =>

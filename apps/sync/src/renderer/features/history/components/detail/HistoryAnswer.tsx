@@ -3,6 +3,8 @@ import type { HttpResponse } from '@mandor/schema';
 import { Tabs, TabsList, TabsPanel, TabsStrip, TabsTab, useRemembered } from '@mandor/ui';
 
 import { GraphqlErrorList } from '../../../../response/GraphqlErrorList.js';
+import { CookiesTab } from '../../../../response/CookiesTab.js';
+import { carriesCookies } from '../../../../response/lib/carries-cookies.js';
 import { ResponseBody } from '../../../../response/ResponseBody.js';
 import { ResponseCookies } from '../../../../response/ResponseCookies.js';
 import { ResponseHeaders } from '../../../../response/ResponseHeaders.js';
@@ -17,11 +19,13 @@ type HistoryAnswerProps = {
 export function HistoryAnswer({ resource, response }: HistoryAnswerProps) {
     const labels = useMessages('history');
     const requests = useMessages('requests');
-    const [section, setSection] = useRemembered('history-answer-section', 'body');
+    const [chosen, setSection] = useRemembered('history-answer-section', 'body');
 
     if (response === undefined) {
         return null;
     }
+
+    const section = chosen === 'cookies' && !carriesCookies(response) ? 'body' : chosen;
 
     return (
         <div className="min-h-0 flex-1" data-part="history-answer">
@@ -34,11 +38,7 @@ export function HistoryAnswer({ resource, response }: HistoryAnswerProps) {
                             label={requests('body')}
                             value="body"
                         />
-                        <TabsTab
-                            filled={response.cookies.length > 0}
-                            label={requests('cookies')}
-                            value="cookies"
-                        />
+                        <CookiesTab response={response} />
                         <TabsTab
                             filled={response.headers.length > 0}
                             label={requests('headers')}

@@ -19,16 +19,29 @@ export function BrokerProperties({ properties }: BrokerPropertiesProps) {
             className="flex max-h-24 shrink-0 flex-col overflow-y-auto border-b border-border-subtle px-pad-panel py-1 text-xs"
             data-part="broker-properties"
         >
-            {shown.map(({ name, value }) => (
+            {shown.map(({ name, values }) => (
                 <div
                     className="flex min-w-0 items-baseline gap-gap-control"
                     data-part="broker-property"
-                    key={`${name} ${value}`}
+                    key={name}
                 >
                     <dt className="shrink-0 text-text-secondary">{messages(name)}</dt>
-                    <dd className="min-w-0 truncate text-text-primary">{value}</dd>
+                    <PropertyValues values={values} />
                 </div>
             ))}
         </dl>
+    );
+}
+
+/** The values under one name, each on its line: a header or a user property may repeat. */
+function PropertyValues({ values }: { values: readonly string[] }) {
+    return (
+        <dd className="flex min-w-0 flex-col text-text-primary">
+            {[...values.entries()].map(([at, value]) => (
+                <span className="min-w-0 truncate" key={at}>
+                    {value}
+                </span>
+            ))}
+        </dd>
     );
 }

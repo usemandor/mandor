@@ -30,12 +30,13 @@ export function ConnectionAuthSection({
     const connections = useMessages('connections');
     const { auth } = useWorkspaceAuth(workspaceId);
     const environmentId = useConnectionEnvironmentId(connection);
-    const { help, schemes } = HANDSHAKE_AUTH[connection.transport];
+    const { descriptions, help, schemes } = HANDSHAKE_AUTH[connection.transport];
 
     return (
         <div className="flex min-w-0 flex-col gap-gap-control" data-part="connection-auth">
             <p className="py-1 text-xs text-text-secondary">{connections(help)}</p>
             <AuthEditor
+                descriptions={descriptions}
                 environment={environment}
                 environmentId={environmentId}
                 inheritable
