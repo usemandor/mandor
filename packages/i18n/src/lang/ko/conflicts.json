@@ -46,6 +46,7 @@
         "socketio": "Socket.IO",
         "sse": "Server-Sent Events",
         "grpc": "gRPC",
+        "grpc-message": "gRPC",
         "stomp": "STOMP",
         "sync": "Request",
         "websocket": "WebSocket"
@@ -84,6 +85,7 @@
         "examples": "예시",
         "expectAck": "ack 대기",
         "file": "파일 전체",
+        "files": "파일",
         "formatVersion": "형식 버전",
         "graphql": "GraphQL",
         "handshake": "Handshake",

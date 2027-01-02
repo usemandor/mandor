@@ -52,6 +52,7 @@
         "socketio": "Socket.IO",
         "sse": "Server-Sent Events",
         "grpc": "gRPC",
+        "grpc-message": "gRPC",
         "stomp": "STOMP",
         "sync": "Request",
         "websocket": "WebSocket"
@@ -93,6 +94,7 @@
         "examples": "Примеры",
         "expectAck": "Ждать ack",
         "file": "Весь файл",
+        "files": "Файлы",
         "formatVersion": "Версия формата",
         "graphql": "GraphQL",
         "handshake": "Handshake",
