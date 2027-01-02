@@ -15,6 +15,12 @@ describe('the url a request is sent to', () => {
         ).toEqual({ ok: true, value: 'http://api.test/pets/a%20b?q=x%3By' });
     });
 
+    it('takes the address of a gRPC call without scheme as grpc', () => {
+        expect(
+            sentUrlOf({ url: 'orders:50051', path: [], query: NOTHING, scheme: 'grpc' }),
+        ).toEqual({ ok: true, value: 'grpc://orders:50051' });
+    });
+
     it('writes path and query as typed with encoding off', () => {
         expect(
             sentUrlOf({

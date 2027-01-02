@@ -3,6 +3,7 @@ import type { Agent } from 'node:http';
 import { connect as connectPlain, isIP, type Socket } from 'node:net';
 import { addAbortSignal } from 'node:stream';
 import { connect as connectSecure } from 'node:tls';
+import { domainToASCII } from 'node:url';
 
 import { decodedUrlPart } from '../url/decoded-url-part.js';
 import { tlsOptionsOf } from './client-network.js';
@@ -20,9 +21,14 @@ export type TcpScheme = {
     alpn?: readonly string[] | undefined;
 };
 
-/** The host as the network takes it: without the brackets of an IPv6 address. */
+/**
+ * The host as the network takes it: without the brackets of an IPv6 address, and a name past
+ * ASCII as DNS and a certificate spell it, which a URL does only for the schemes of the web.
+ */
 export function hostOf(url: URL): string {
-    return decodedUrlPart(url.hostname).replace(/^\[|\]$/gu, '');
+    const host = decodedUrlPart(url.hostname).replace(/^\[|\]$/gu, '');
+
+    return isIP(host) === 0 ? domainToASCII(host) || host : host;
 }
 
 /** What a handshake says of itself: the name asked for and the protocols offered. */

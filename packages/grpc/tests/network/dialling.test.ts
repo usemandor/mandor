@@ -18,6 +18,10 @@ import { type Connector, WrappedCredentials } from '../../src/network/wrapped-cr
 describe('parseGrpcUrl', () => {
     it.each([
         ['grpc://a.test', { host: 'a.test', port: 80, secure: false, prefix: '' }],
+        [
+            'GRPC://Bücher.test:5',
+            { host: 'xn--bcher-kva.test', port: 5, secure: false, prefix: '' },
+        ],
         ['http://a.test:8080/', { host: 'a.test', port: 8080, secure: false, prefix: '' }],
         [' grpcs://[::1]/x/y/ ', { host: '[::1]', port: 443, secure: true, prefix: '/x/y' }],
         ['https://a.test/api', { host: 'a.test', port: 443, secure: true, prefix: '/api' }],

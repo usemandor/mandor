@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { dialTcp } from '../../src/client/tcp-dial.js';
+import { dialTcp, hostOf } from '../../src/client/tcp-dial.js';
 import { startSilentServer, type Closable } from '../support/network-servers.js';
 import { startStompServer } from '../support/stomp-server.js';
 
@@ -9,6 +9,19 @@ const servers: Closable[] = [];
 
 afterEach(async () => {
     await Promise.all(servers.splice(0).map((server) => server.close()));
+});
+
+describe('the host of an address (hostOf)', () => {
+    it.each([
+        ['mqtt://Plant.Example', 'plant.example'],
+        ['mqtt://bücher.example', 'xn--bcher-kva.example'],
+        ['stomp://[::1]:61613', '::1'],
+        ['stomp://10.0.0.7', '10.0.0.7'],
+        ['stomp://my_broker', 'my_broker'],
+        ['stomp://a%25b', 'a%b'],
+    ])('%s is dialed as %s', (url, host) => {
+        expect(hostOf(new URL(url))).toBe(host);
+    });
 });
 
 describe('opening the bare socket of an address', () => {

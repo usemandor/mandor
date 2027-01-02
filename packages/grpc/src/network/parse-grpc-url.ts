@@ -10,14 +10,17 @@ export type GrpcAddress = {
 };
 
 const SCHEMES: Readonly<Record<string, { secure: boolean; port: number }>> = {
-    'grpc:': { secure: false, port: 80 },
     'http:': { secure: false, port: 80 },
-    'grpcs:': { secure: true, port: 443 },
     'https:': { secure: true, port: 443 },
 };
 
+/** The scheme as HTTP spells it: only under that one does a URL turn a name to what DNS takes. */
+function overHttp(url: string): string {
+    return url.trim().replace(/^grpc(s?):/iu, 'http$1:');
+}
+
 export function parseGrpcUrl(url: string): GrpcAddress {
-    const parsed = URL.parse(url.trim());
+    const parsed = URL.parse(overHttp(url));
     const scheme = parsed === null ? undefined : SCHEMES[parsed.protocol];
 
     if (parsed === null || scheme === undefined || parsed.hostname === '') {
