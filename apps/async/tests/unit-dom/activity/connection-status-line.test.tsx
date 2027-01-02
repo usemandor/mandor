@@ -63,7 +63,7 @@ describe('the line of the socket coming up or going down', () => {
         expect(byPart('activity-detail').textContent).toBe('Desconectada');
     });
 
-    it('says it was the server who disconnected the socket, in the row and in the dock', () => {
+    it('says it was the server who disconnected the socket, and in the dock why none retries', () => {
         const entry = statusEntryOf('disconnected');
         const kicked = { ...entry, detail: { ...entry.detail, byServer: true } };
 
@@ -76,6 +76,6 @@ describe('the line of the socket coming up or going down', () => {
         );
 
         expect(byPart('activity-status-row')).toHaveTextContent('Desconectada por el servidor');
-        expect(byPart('activity-detail').textContent).toBe('Desconectada por el servidor');
+        expect(byPart('activity-detail')).toHaveTextContent('así que no se reintenta');
     });
 });

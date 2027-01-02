@@ -1,3 +1,4 @@
+import { useMessages } from '@mandor/i18n';
 import type { Connection, Environment, Variable } from '@mandor/schema';
 
 import { UserProperties } from '../../../../editor/UserProperties.js';
@@ -17,8 +18,13 @@ export function MqttPropertiesSection({
     onConnectionChange,
     onVariablesChange,
 }: MqttPropertiesSectionProps) {
+    const messages = useMessages('connections');
+
     return (
-        <div className="flex min-w-0 flex-col" data-part="connection-pairs">
+        <div className="flex min-w-0 flex-col gap-gap-control" data-part="connection-pairs">
+            <p className="py-1 text-xs text-text-secondary">
+                {messages('headersHelp', { variables: '{{variables}}' })}
+            </p>
             <UserProperties
                 environment={environment}
                 onChange={(userProperties) => {

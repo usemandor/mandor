@@ -10,10 +10,12 @@ type ConnectionStatusDetailProps = {
 
 /**
  * The socket coming up or going down, read in the same dock as any other line. Its moment is the
- * band's to say, as for a frame; the dock says only what happened.
+ * band's to say, as for a frame; the dock says only what happened, and why nothing tries again
+ * where its server was who disconnected it.
  */
 export function ConnectionStatusDetail({ entry }: ConnectionStatusDetailProps) {
     const messages = useMessages('connections');
+    const { byServer } = entry.detail;
 
     return (
         <>
@@ -24,7 +26,11 @@ export function ConnectionStatusDetail({ entry }: ConnectionStatusDetailProps) {
                 data-part="activity-detail"
             >
                 <p className="text-sm text-text-secondary">
-                    {messages(statusLabelOf(entry.detail))}
+                    {messages(
+                        byServer === true
+                            ? 'stateDisconnectedByServerHelp'
+                            : statusLabelOf(entry.detail),
+                    )}
                 </p>
             </div>
         </>

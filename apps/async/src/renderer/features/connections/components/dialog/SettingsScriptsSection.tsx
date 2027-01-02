@@ -1,6 +1,11 @@
 import { ScriptsByEvent } from '@mandor/collections';
 import { useMessages } from '@mandor/i18n';
-import { CONNECTION_SCRIPT_EVENTS, type Connection, type Environment } from '@mandor/schema';
+import {
+    CONNECTION_SCRIPT_EVENTS,
+    type Connection,
+    type ConnectionTransport,
+    type Environment,
+} from '@mandor/schema';
 import { originName } from '@mandor/shell';
 
 import { useConnectionScriptContext } from '../../hooks/useConnectionScriptContext.js';
@@ -13,6 +18,9 @@ type SettingsScriptsSectionProps = {
     workspaceId: string;
     onConnectionChange: (changes: ConnectionWrite) => void;
 };
+
+/** What the scripts never write, where that is more than the auth: only a WebSocket asks for subprotocols. */
+const HELP: Partial<Record<ConnectionTransport, 'scriptsHelp'>> = { websocket: 'scriptsHelp' };
 
 /**
  * The scripts of the connection, by the moment of the connection they run at: the moments in a
@@ -34,7 +42,9 @@ export function SettingsScriptsSection({
             className="flex h-full min-h-0 min-w-0 flex-col gap-gap-control"
             data-part="scripts-settings"
         >
-            <p className="py-1 text-xs text-text-secondary">{labels('scriptsHelp')}</p>
+            <p className="py-1 text-xs text-text-secondary">
+                {labels(HELP[connection.transport] ?? 'scriptsHelpAuth')}
+            </p>
             <ScriptsByEvent
                 context={context}
                 events={CONNECTION_SCRIPT_EVENTS}

@@ -21,7 +21,10 @@ export function StompHeadersSection({
     const messages = useMessages('connections');
 
     return (
-        <div className="flex min-w-0 flex-col" data-part="connection-pairs">
+        <div className="flex min-w-0 flex-col gap-gap-control" data-part="connection-pairs">
+            <p className="py-1 text-xs text-text-secondary">
+                {messages('headersHelp', { variables: '{{variables}}' })}
+            </p>
             <UserProperties
                 environment={environment}
                 onChange={(connectHeaders) => {
