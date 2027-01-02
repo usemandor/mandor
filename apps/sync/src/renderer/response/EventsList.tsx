@@ -4,6 +4,7 @@ import { use, useLayoutEffect, useRef } from 'react';
 
 import { EventRow } from './EventRow.js';
 import { EventChoiceContext } from './lib/event-choice.js';
+import { EventSourceContext } from './lib/event-source.js';
 import type { HeardEvent } from './lib/heard-events.js';
 
 type EventsListProps = {
@@ -21,6 +22,7 @@ export function EventsList({ arriving, events }: EventsListProps) {
     const labels = useMessages('requests');
     const viewport = useRef<HTMLDivElement>(null);
     const { chosen, choose, setListed } = use(EventChoiceContext);
+    const source = use(EventSourceContext);
     const view = useRowWindow({
         count: events.length,
         followsEnd: arriving,
@@ -29,12 +31,12 @@ export function EventsList({ arriving, events }: EventsListProps) {
     });
 
     useLayoutEffect(() => {
-        setListed(true);
+        setListed(source);
 
         return () => {
-            setListed(false);
+            setListed(null);
         };
-    }, [setListed]);
+    }, [setListed, source]);
 
     return (
         <div

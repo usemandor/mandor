@@ -2,6 +2,7 @@ import { useRemembered } from '@mandor/ui';
 import { useCallback, useMemo, useState } from 'react';
 
 import type { EventChoice } from '../lib/event-choice.js';
+import type { EventSource } from '../lib/event-source.js';
 import type { HeardEvent } from '../lib/heard-events.js';
 
 type Opened = { answer: string | undefined; event: HeardEvent };
@@ -9,8 +10,8 @@ type Opened = { answer: string | undefined; event: HeardEvent };
 type OpenedEvent = {
     choice: EventChoice;
     close: () => void;
-    /** The event to draw: the one opened of this answer, while its list is on screen. */
-    opened: HeardEvent | undefined;
+    /** What to draw: the event opened of this answer and whose it is, while its list is on screen. */
+    opened: { event: HeardEvent; source: EventSource } | undefined;
 };
 
 /**
@@ -20,7 +21,7 @@ type OpenedEvent = {
  */
 export function useEventChoice(answer: string | undefined): OpenedEvent {
     const [held, setHeld] = useRemembered<Opened | null>('event-open', null);
-    const [listed, setListed] = useState(false);
+    const [listed, setListed] = useState<EventSource | null>(null);
     const chosen = held?.answer === answer ? held?.event : undefined;
     const choose = useCallback(
         (event: HeardEvent) => {
@@ -35,6 +36,7 @@ export function useEventChoice(answer: string | undefined): OpenedEvent {
         close: () => {
             setHeld(null);
         },
-        opened: listed ? chosen : undefined,
+        opened:
+            listed === null || chosen === undefined ? undefined : { event: chosen, source: listed },
     };
 }

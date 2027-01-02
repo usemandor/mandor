@@ -12,6 +12,8 @@ import { useSaveBody } from './hooks/useSaveBody.js';
 import { textSampleOf } from './lib/body-bytes.js';
 import { bodyContentOf } from './lib/body-content.js';
 import { bodyKindOf, contentTypeOf } from './lib/body-views.js';
+import { answeredOverHttp } from './lib/answered-over-http.js';
+import { EventSourceContext } from './lib/event-source.js';
 import { HeardContext } from './lib/heard-context.js';
 import { ResponseBodyNote } from './ResponseBodyNote.js';
 import { ResponseBodyRail } from './ResponseBodyRail.js';
@@ -30,6 +32,14 @@ type ResponseBodyProps = {
  * Events still arriving have no body yet: their list stands in its place.
  */
 export function ResponseBody({ resource, response }: ResponseBodyProps) {
+    return (
+        <EventSourceContext value={answeredOverHttp(response) ? 'stream' : 'call'}>
+            <ShownBody resource={resource} response={response} />
+        </EventSourceContext>
+    );
+}
+
+function ShownBody({ resource, response }: ResponseBodyProps) {
     const heard = use(HeardContext);
 
     if (heard?.arriving === true) {

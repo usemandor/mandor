@@ -5,6 +5,8 @@ import { LIVE_BYTES_KEPT, LIVE_EVENT_BYTES, LIVE_EVENTS_KEPT } from '@mandor/ipc
 export type HeardEvent = StreamEvent & {
     /** When it arrived, in milliseconds of the epoch; a body read back does not say. */
     at?: number | undefined;
+    /** How long after the one before it, when both moments are known and none went between. */
+    sinceMs?: number | undefined;
     /** Its place in the stream, which stays its own when older ones are let go. */
     seq: number;
 };

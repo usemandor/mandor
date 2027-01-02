@@ -6,7 +6,6 @@ import type { PropsWithChildren } from 'react';
 import { EventDetail } from './EventDetail.js';
 import { useEventChoice } from './hooks/useEventChoice.js';
 import { EventChoiceContext } from './lib/event-choice.js';
-import type { HeardEvent } from './lib/heard-events.js';
 
 /** The list keeps the larger part, as the activity of a connection does over its detail. */
 const LIST_SHARE = 60;
@@ -46,24 +45,27 @@ export function AnswerCard({ answer, children, label }: AnswerCardProps) {
                     <EventChoiceContext value={choice}>{children}</EventChoiceContext>
                 </Card>
             </SplitHalf>
-            <EventHalf event={opened} onClose={close} />
+            <EventHalf onClose={close} opened={opened} />
         </SplitPane>
     );
 }
 
-type EventHalfProps = { event: HeardEvent | undefined; onClose: () => void };
+type EventHalfProps = {
+    onClose: () => void;
+    opened: ReturnType<typeof useEventChoice>['opened'];
+};
 
-function EventHalf({ event, onClose }: EventHalfProps) {
+function EventHalf({ onClose, opened }: EventHalfProps) {
     const labels = useMessages('requests');
 
-    if (event === undefined) {
+    if (opened === undefined) {
         return null;
     }
 
     return (
         <SplitHalf>
             <Card aria-label={labels('eventDetail')}>
-                <EventDetail event={event} onClose={onClose} />
+                <EventDetail event={opened.event} onClose={onClose} source={opened.source} />
             </Card>
         </SplitHalf>
     );

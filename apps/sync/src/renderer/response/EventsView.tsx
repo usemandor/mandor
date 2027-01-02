@@ -1,6 +1,12 @@
 import { useMessages } from '@mandor/i18n';
+import { useRemembered } from '@mandor/ui';
+import { use, useMemo } from 'react';
 
+import { EventsHead } from './EventsHead.js';
 import { EventsList } from './EventsList.js';
+import { eventMatcherOf } from './lib/event-search.js';
+import { EventSourceContext } from './lib/event-source.js';
+import { callEndingOf } from './lib/call-ending.js';
 import type { Heard, HeardEnding } from './lib/heard-context.js';
 
 /** What the closing line says of each way an answer stops arriving. */
@@ -12,13 +18,12 @@ const ENDING_WORD = {
 
 type EventsViewProps = { listed: Heard };
 
-/** The events of an answer and, under them, what was left out and how it ended. */
+/** The events of an answer under how many came and what finds one, and below them
+ * what was left out and how it ended. */
 export function EventsView({ listed }: EventsViewProps) {
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="response-events">
-            <div className="min-h-0 flex-1">
-                <EventsBody listed={listed} />
-            </div>
+            <EventsBody listed={listed} />
             <EventsFoot listed={listed} />
         </div>
     );
@@ -29,13 +34,56 @@ function EventsBody({ listed }: EventsViewProps) {
 
     if (listed.events.length === 0) {
         return (
-            <span className="block p-pad-panel text-xs text-text-secondary">
+            <span className="block flex-1 p-pad-panel text-xs text-text-secondary">
                 {labels(listed.arriving ? 'eventsWaiting' : 'eventsNone')}
             </span>
         );
     }
 
-    return <EventsList arriving={listed.arriving} events={listed.events} />;
+    return <FoundEvents listed={listed} />;
+}
+
+/** The events the search leaves, all of them while nothing is searched for. */
+function FoundEvents({ listed }: EventsViewProps) {
+    const source = use(EventSourceContext);
+    const [query, setQuery] = useRemembered('events-query', '');
+    const matches = useMemo(() => eventMatcherOf(query), [query]);
+    const searching = query.trim() !== '';
+    const found = useMemo(
+        () => (searching ? listed.events.filter(matches) : listed.events),
+        [listed.events, matches, searching],
+    );
+    const last = listed.events.at(-1);
+    // The end of a call is a line of its list, and no message of it.
+    const ended = last !== undefined && callEndingOf(last, source) !== undefined;
+
+    return (
+        <>
+            <EventsHead
+                found={searching ? found.length : undefined}
+                onQueryChange={setQuery}
+                query={query}
+                total={listed.dropped + listed.events.length - Number(ended)}
+            />
+            <div className="min-h-0 flex-1">
+                <ShownEvents arriving={listed.arriving} events={found} />
+            </div>
+        </>
+    );
+}
+
+function ShownEvents({ arriving, events }: Pick<Heard, 'arriving' | 'events'>) {
+    const labels = useMessages('requests');
+
+    if (events.length === 0) {
+        return (
+            <span className="block p-pad-panel text-xs text-text-secondary">
+                {labels('eventsNoMatch')}
+            </span>
+        );
+    }
+
+    return <EventsList arriving={arriving} events={events} />;
 }
 
 /** One gray line, drawn only when there is something to say: stopping is no fault. */

@@ -56,8 +56,21 @@ function newRun(): LiveRun {
 /** The run with one more batch: the list is a copy, so a reader sees that it changed. */
 function withBatch(run: LiveRun, batch: Batch): LiveRun {
     const leftBehind = run.leftBehind + batch.dropped;
+    const before = leftBehind + run.received + 1;
+    // What main left behind came between the two batches: nothing says how long before this one.
+    const last = batch.dropped === 0 ? run.latest.events.at(-1)?.at : undefined;
 
-    run.latest.add(batch.events.map((event, at) => ({ ...event, seq: run.received + at + 1 })));
+    run.latest.add(
+        batch.events.map((event, index) => {
+            const previous = index === 0 ? last : batch.events[index - 1]?.at;
+
+            return {
+                ...event,
+                seq: before + index,
+                sinceMs: previous === undefined ? undefined : Math.max(0, event.at - previous),
+            };
+        }),
+    );
 
     return {
         ...run,
