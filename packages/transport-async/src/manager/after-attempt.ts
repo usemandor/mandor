@@ -1,7 +1,7 @@
-import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
 import { clientStatePush } from './client-state-push.js';
 import { closedBecause } from './closed-because.js';
 import type { ConnectionStatePush, SocketClosure } from './connection-manager-events.js';
+import { endReasonOf } from './end-reason.js';
 import { redial, type LiveConnection, type LiveConnectionHandlers } from './live-connection.js';
 import { retryStatePush } from './reconnect-policy.js';
 import { attemptDial } from './renewal.js';
@@ -30,7 +30,7 @@ export function afterAttempt(
     connection: LiveConnection,
     { dropped, closure }: { dropped: boolean; closure?: SocketClosure },
 ): void {
-    const reason = socketFailureReasonOf(connection.lastError);
+    const reason = endReasonOf(connection.lastError, closure ?? NO_CLOSURE);
     const { outcome, gaveUp, farewell } = retryAfter(connection, closure ?? NO_CLOSURE, () => {
         dialAgain(ports, connection);
     });

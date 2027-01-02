@@ -28,6 +28,8 @@ export type ClosingWsScript = {
     closeAfter?: number | undefined;
     /** The code it goes with, 1012 by default. */
     code?: number | undefined;
+    /** Whether it hangs up behind the closing frame it opens with, as a server that is done does. */
+    hangsUp?: boolean | undefined;
 };
 
 /**
@@ -53,6 +55,10 @@ export async function startClosingWsServer(
 
         if (told) {
             socket.write(closing);
+        }
+
+        if (told && script.hangsUp === true) {
+            socket.end();
         }
 
         socket.on('data', () => {

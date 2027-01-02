@@ -43,6 +43,22 @@ describe('a test whose server hangs up', () => {
         });
     });
 
+    /** How many servers refuse bad credentials: everybody is let in, and then turned away. */
+    it('does not pass when it lets the connection in and turns it away at once', async () => {
+        server = await startClosingWsServer({ closeAfter: 0, code: 1008, hangsUp: true });
+        await fixture.connection('closing', { url: server.url });
+
+        const report = await fixture.test({ id: 'chat/closing' }, 0);
+
+        expect(report).toMatchObject({
+            opened: true,
+            ended: 'closed',
+            closure: { code: 1008 },
+            passed: false,
+            failure: 'closed',
+        });
+    });
+
     it('passes with one that closes because it is done', async () => {
         await closingWith(1000);
 

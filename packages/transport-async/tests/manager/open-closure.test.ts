@@ -33,6 +33,7 @@ describe('the close that ended a socket before it opened', () => {
 
             await expect(opened).rejects.toBeInstanceOf(SocketOpenError);
             await expect(opened).rejects.toMatchObject({
+                reason: 'rejected',
                 closure: { code: 4403, reason: expect.any(String) as string },
             });
         } finally {

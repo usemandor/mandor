@@ -1,6 +1,5 @@
 import type { WsClientState } from '../client/ws-client-state.js';
 import { WsClientError } from '../client/ws-client-error.js';
-import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
 import { checkConnection } from './check-connection.js';
 import { clientStatePush } from './client-state-push.js';
 import { ConnectionManagerError } from './connection-manager-error.js';
@@ -28,6 +27,7 @@ import {
     type LiveConnectionHandlers,
     type LiveConnectionSizing,
 } from './live-connection.js';
+import { endReasonOf } from './end-reason.js';
 import { recordIncoming, recordNotice, recordSent } from './frame-records.js';
 import { afterAttempt, dialAgain, type AttemptPorts } from './after-attempt.js';
 import { resendOperations, startOperation, stopOperation } from './operations.js';
@@ -266,7 +266,7 @@ export class ConnectionManager {
         const dropped = endOpen(connection, performance.now());
 
         loseUnanswered(connection);
-        refusePendingOpen(connection, socketFailureReasonOf(connection.lastError), closure);
+        refusePendingOpen(connection, endReasonOf(connection.lastError, closure), closure);
         connection.batcher.flush();
         afterAttempt(this.attempts, connection, { dropped, closure });
     }

@@ -23,7 +23,7 @@ const DESCRIPTION = [
     '(the server hung up on an error and no test ran).',
     'Also `opened`, each frame in order with its direction and `ms` (an ack carries `replyTo`, a GraphQL',
     'result `message` and `operationId`, a gRPC one `grpc`), and in `ended` why it stopped: `settled`',
-    '(the first answer to what was sent, or each call ending; with nothing sent, on opening; 2 s of',
+    '(the first answer to what was sent, or each call ending; with nothing sent, 0.5 s open; 2 s of',
     'silence on calls or with an onMessage script), `condition` ("waitFor" met), `closed`',
     '(see `closure`), `timeout`, `cancelled`,',
     `\`max-messages\` (${String(MOST_MESSAGES)} in, or ${String(MOST_OTHER_LINES)} other lines) or \`max-bytes\``,

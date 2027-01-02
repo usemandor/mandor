@@ -7,6 +7,12 @@ import type { WatchedSocket } from './watched-socket.js';
 /** How long a server is quiet before a test with nothing to send takes it has had its say. */
 const QUIET_MS = 2_000;
 
+/**
+ * How long a connection with nothing to send is held: a server that lets anybody in and then turns
+ * them away, as many do with bad credentials, closes right behind the opening.
+ */
+const HELD_MS = 500;
+
 /** The transports answered call by call: each call says its own end, and a stream may not. */
 const BY_CALLS: ReadonlySet<ConnectionTransport> = new Set(['grpc']);
 
@@ -83,9 +89,17 @@ export async function wentQuiet(
     return quiet.signal.aborted || over();
 }
 
+/** Whether the connection is still there a moment after it opened. */
+async function stands(socket: WatchedSocket, signal: AbortSignal): Promise<boolean> {
+    await socket.until(() => false, AbortSignal.any([signal, AbortSignal.timeout(HELD_MS)]));
+
+    return !socket.closed();
+}
+
 /**
  * Whether the server has had its say, asked once everything was sent. It is waited for when a
- * script judges what arrives and nothing was sent, and on calls with no `waitFor`.
+ * script judges what arrives and nothing was sent, and on calls with no `waitFor`. With nothing
+ * to send nor to wait for, what is asked is whether the connection stands.
  */
 export async function heardOut(
     { input, target, allowed, socket, signal }: Session,
@@ -97,7 +111,7 @@ export async function heardOut(
     const alone = judges && sent === 0 && !named;
 
     if (!alone && !byCalls) {
-        return true;
+        return sent > 0 || named || stands(socket, signal);
     }
 
     return wentQuiet(socket, signal, () => byCalls && callsEnded(socket.frames));
