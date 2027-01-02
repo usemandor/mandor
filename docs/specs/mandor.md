@@ -514,7 +514,10 @@ workspaces/<id>/
 ```
 
 - **Ids opacos**: `newId()` de `@mandor/schema`, 12 caracteres, acuñado solo por main y por una
-  importación. Renombrar reescribe `name` o `title`; el archivo no se mueve. La interfaz nunca
+  importación. Renombrar reescribe `name` o `title`; el archivo no se mueve. Una carpeta se
+  ordena entre sus hermanas y entra en otra, como un item; en el primer nivel pasa a colección. Lo
+  que se mueve, aquí o fuera (un agente, la CLI, otro equipo), se lleva su pestaña, su respuesta y lo
+  que no se ha guardado. La interfaz nunca
   pinta ruta, segmento ni id.
 - **Documentos**: carpetas anidadas y orden a mano en cada nivel, guardado y fusionado como el de las
   colecciones. Sin orden guardado se leen por título; con orden, lo nuevo va al final. Un workspace

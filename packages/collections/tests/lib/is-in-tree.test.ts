@@ -42,4 +42,10 @@ describe('whether an item left the tree', () => {
         expect(isItemGone(ITEM)).toBe(false);
         expect(isItemGone('mandor://local/events/doc/9k2m4x7q1c3d')).toBe(false);
     });
+
+    it('does not say it of one that stands in another place by now', () => {
+        collectionStore.getState().setNodes(TWO_FOLDERS, 'events');
+
+        expect(isItemGone(itemResource('local', 'events', 'envios/pedido-pagado'))).toBe(false);
+    });
 });
