@@ -9,6 +9,8 @@ type GrpcOpenReason =
     | 'proxy-auth'
     | 'tls-authority'
     | 'tls-client-cert'
+    | 'tls-client-required'
+    | 'tls-mismatch'
     | 'tls-plain'
     | 'tls-cut'
     | 'foreign'
@@ -24,6 +26,8 @@ const REASON_OF_FAILURE: Record<ConnectFailure, GrpcOpenReason> = {
     'proxy-auth': 'proxy-auth',
     'untrusted-certificate': 'tls-authority',
     'client-certificate': 'tls-client-cert',
+    'client-certificate-required': 'tls-client-required',
+    'tls-mismatch': 'tls-mismatch',
     'server-without-tls': 'tls-plain',
     'tls-cut': 'tls-cut',
     'no-http2': 'foreign',

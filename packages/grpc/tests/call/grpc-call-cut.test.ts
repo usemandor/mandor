@@ -137,3 +137,28 @@ describe('a call the server cuts off without a status', () => {
         });
     });
 });
+
+describe('a server that says the deadline passed', () => {
+    /** It keeps the deadline this side sent: which clock rings first cannot change the verdict. */
+    it.each([
+        ['at the deadline of the call, as the time of this side running out', 5, 'client'],
+        ['long before it, as an answer of its own', DEADLINE_MS / 2, 'server'],
+    ])('is told %s', async (_name, early, source) => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+
+        const { url } = await started(
+            startRawServer((stream: ServerHttp2Stream) => {
+                vi.setSystemTime(Date.now() + DEADLINE_MS - early);
+                stream.respond(
+                    { ':status': 200, 'content-type': 'application/grpc', 'grpc-status': '4' },
+                    { endStream: true },
+                );
+            }),
+        );
+        const run = runCall('Unary', { url, deadlineMs: DEADLINE_MS });
+
+        run.call.send('{}');
+
+        expect(await run.end).toMatchObject({ code: 4, name: 'DEADLINE_EXCEEDED', source });
+    });
+});

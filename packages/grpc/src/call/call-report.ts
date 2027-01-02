@@ -9,7 +9,12 @@ export type ConnectFailure =
     /** The proxy answered 407: it wants to know who is asking. */
     | 'proxy-auth'
     | 'untrusted-certificate'
+    /** The server turned down the certificate of this end. */
     | 'client-certificate'
+    /** The server wants a certificate of this end, and got none. */
+    | 'client-certificate-required'
+    /** No version or cipher of TLS in common, or a server of TLS 1.2 that wants a certificate. */
+    | 'tls-mismatch'
     | 'server-without-tls'
     /** The line was cut in the middle of the TLS handshake. */
     | 'tls-cut'

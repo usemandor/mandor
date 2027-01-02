@@ -65,6 +65,12 @@ const REASON_OF_CODE: ReadonlyMap<string, SyncSendReason> = new Map<string, Sync
     ['ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE', 'tls-mismatch'],
     ['ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE', 'tls-mismatch'],
     ['ERR_SSL_UNSUPPORTED_PROTOCOL', 'tls-mismatch'],
+    // What a server says of a certificate is about the one this end showed.
+    ['ERR_SSL_TLSV1_ALERT_UNKNOWN_CA', 'tls-client-cert'],
+    ['ERR_SSL_SSL/TLS_ALERT_BAD_CERTIFICATE', 'tls-client-cert'],
+    ['ERR_SSL_SSLV3_ALERT_BAD_CERTIFICATE', 'tls-client-cert'],
+    ['ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN', 'tls-client-cert'],
+    ['ERR_SSL_SSLV3_ALERT_CERTIFICATE_UNKNOWN', 'tls-client-cert'],
     ['UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'tls-authority'],
     ['SELF_SIGNED_CERT_IN_CHAIN', 'tls-authority'],
     ['DEPTH_ZERO_SELF_SIGNED_CERT', 'tls-authority'],

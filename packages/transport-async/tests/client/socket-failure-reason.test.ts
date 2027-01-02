@@ -71,6 +71,13 @@ describe('why a socket could not open', () => {
         ['tls-client-required', systemError('alert', 'ERR_SSL_TLSV1_ALERT_CERTIFICATE_REQUIRED')],
         ['tls-versions', systemError('versions', 'ERR_SSL_NO_SUPPORTED_VERSIONS_ENABLED')],
         ['tls', systemError('write EPROTO', 'EPROTO')],
+        ['tls-mismatch', systemError('write EPROTO: tlsv1 alert protocol version', 'EPROTO')],
+        ['tls-mismatch', systemError('write EPROTO: SSLV3_ALERT_HANDSHAKE_FAILURE', 'EPROTO')],
+        ['tls-client-required', systemError('tlsv13 alert certificate required', 'EPROTO')],
+        [
+            'tls-client-cert',
+            systemError('tlsv1 alert unknown ca', 'ERR_SSL_TLSV1_ALERT_UNKNOWN_CA'),
+        ],
         ['refused', systemError('connect ENETUNREACH 10.0.0.1:443', 'ENETUNREACH')],
         ['refused', systemError('connect EHOSTUNREACH 10.0.0.1:443', 'EHOSTUNREACH')],
     ])('reads %s from the code of a websocket error', (reason, error) => {

@@ -232,9 +232,13 @@ function reasonOfParser(value: unknown): SocketFailureReason | undefined {
 
 /** Words that say more than the code they come with: they are asked first. */
 const TELLING_WORDS: readonly (readonly [RegExp, SocketFailureReason])[] = [
-    // A plain answer to a TLS handshake reaches the write as `EPROTO`, with the words of OpenSSL
-    // or, in Electron, with the constants of BoringSSL.
+    // A handshake that fails while the request waits to be written reaches the write as `EPROTO`,
+    // with the words of OpenSSL or, in Electron, with the constants of BoringSSL.
     [/wrong.version.number|(?:packet|data|encrypted).length.too.long/iu, 'tls-plain'],
+    [/alert.certificate.required/iu, 'tls-client-required'],
+    [/alert.(?:handshake.failure|protocol.version)|unsupported.protocol/iu, 'tls-mismatch'],
+    // What a server says of a certificate is about the one this end showed.
+    [/alert.(?:bad.certificate|certificate.unknown|unknown.ca)/iu, 'tls-client-cert'],
     // Node's `ECONNRESET` of a line cut before TLS was up.
     [
         /^Client network socket disconnected before secure TLS connection was established$/u,

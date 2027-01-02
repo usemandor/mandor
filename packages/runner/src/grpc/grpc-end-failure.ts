@@ -10,6 +10,8 @@ const CODE_OF_CONNECT: Record<ConnectFailure, ErrorCode> = {
     'proxy-auth': 'network-proxy-auth',
     'untrusted-certificate': 'network-tls-authority',
     'client-certificate': 'network-tls-client-cert',
+    'client-certificate-required': 'network-tls-client-required',
+    'tls-mismatch': 'network-tls-mismatch',
     'server-without-tls': 'network-tls-plain',
     'tls-cut': 'network-tls-cut',
     'no-http2': 'request-not-grpc',

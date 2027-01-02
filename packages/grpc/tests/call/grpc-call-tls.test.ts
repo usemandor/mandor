@@ -69,7 +69,7 @@ describe('a call over TLS', () => {
         });
         expect(await endOf(server.url, { tls: { ca } })).toMatchObject({
             source: 'client',
-            failure: 'client-certificate',
+            failure: 'client-certificate-required',
         });
     });
 

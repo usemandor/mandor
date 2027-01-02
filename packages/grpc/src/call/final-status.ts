@@ -50,6 +50,6 @@ function isCutOff({ status, record, cancelled }: Ending): boolean {
     return status.code === Status.CANCELLED && !cancelled && record.serverStatus() === undefined;
 }
 
-function isPastDeadline({ deadline, endedAt }: Ending): boolean {
+export function isPastDeadline({ deadline, endedAt }: Ending): boolean {
     return deadline !== undefined && endedAt >= deadline - DEADLINE_SLACK_MS;
 }

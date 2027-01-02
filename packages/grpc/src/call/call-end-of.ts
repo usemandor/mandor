@@ -6,7 +6,7 @@ import type { WireRecord } from '../wire/wire-record.js';
 import type { CallEnd, ConnectFailure } from './call-report.js';
 import type { Ending } from './ending.js';
 import { proxyWordsOf } from './proxy-words.js';
-import { finalStatusOf } from './final-status.js';
+import { finalStatusOf, isPastDeadline } from './final-status.js';
 import { detailsOf } from './details-of.js';
 import { connectFailureOf } from './connect-failure-of.js';
 
@@ -57,12 +57,14 @@ export function clientEndOf(code: number, message: string, failure?: ConnectFail
 
 /**
  * The server said it only if its own `grpc-status` is the one the call ended with. A cancel that
- * came once that status was in changes nothing.
+ * came once that status was in changes nothing. Both sides keep the deadline this one set: past
+ * it, whichever clock rang first, it is the time of this call that ran out.
  */
 function sourceOf(ending: Ending, code: number): CallEnd['source'] {
     const { status, record, cancelled, timedOutAfter } = ending;
     const cancelledIt = cancelled && status.code === Status.CANCELLED;
-    const own = cancelledIt || timedOutAfter !== undefined;
+    const ranOut = status.code === Status.DEADLINE_EXCEEDED && isPastDeadline(ending);
+    const own = cancelledIt || ranOut || timedOutAfter !== undefined;
 
     return !own && record.serverStatus() === code ? 'server' : 'client';
 }

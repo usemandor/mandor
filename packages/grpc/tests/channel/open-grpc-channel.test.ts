@@ -91,7 +91,7 @@ const ROUTES: [string, string, Route][] = [
     ],
     [
         'a server that asks for a certificate',
-        'client-certificate',
+        'client-certificate-required',
         async () => ({ url: await secureUrl(true), tls: { ca } }),
     ],
     [
