@@ -37,6 +37,7 @@ describe('the places a plan changes', () => {
     it.each([
         ['connection', 'live', ['connections', 'live.yaml']],
         ['environment', 'prod', ['environments', 'prod.yaml']],
+        ['grpc-definition', 'echo', ['grpc-definitions', 'echo.yaml']],
         ['workspace', 'ws', ['workspace.yaml']],
     ] as const)('takes the file of a %s', (place, route, file) => {
         expect(paths([entry(place, route)])).toEqual([join('workspaces', 'ws', ...file)]);

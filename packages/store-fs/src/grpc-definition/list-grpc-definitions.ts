@@ -21,17 +21,15 @@ export type ListedGrpcDefinitions = {
     warnings: LoadWarning[];
 };
 
-/** The definitions of a workspace, sorted by name; a file whose name is no id is not one. */
-export async function listGrpcDefinitions(
-    root: string,
-    workspaceId: string,
-): Promise<ListedGrpcDefinitions> {
+/** Every file of a workspace that is named as a definition, as it reads. */
+async function definitionReads(root: string, workspaceId: string) {
     const names = await namesOrNone(grpcDefinitionsDir(root, workspaceId));
     const ids = names
         .filter((name) => name.endsWith(YAML))
         .map((name) => name.slice(0, -YAML.length))
         .filter((id) => SEGMENT.test(id));
-    const reads = await Promise.all(
+
+    return Promise.all(
         ids.map(async (id) => ({
             id,
             read: await readDocument(grpcDefinitionFile(root, workspaceId, id), (input) =>
@@ -39,6 +37,29 @@ export async function listGrpcDefinitions(
             ),
         })),
     );
+}
+
+/**
+ * Every definition that reads, with the texts of its files, sorted by name; one that does not
+ * read is told by the list.
+ */
+export async function readGrpcDefinitions(
+    root: string,
+    workspaceId: string,
+): Promise<GrpcDefinition[]> {
+    const reads = await definitionReads(root, workspaceId);
+
+    return reads
+        .flatMap(({ id, read }) => (read.ok ? [{ id, ...read.value }] : []))
+        .toSorted(byName);
+}
+
+/** The definitions of a workspace, sorted by name; a file whose name is no id is not one. */
+export async function listGrpcDefinitions(
+    root: string,
+    workspaceId: string,
+): Promise<ListedGrpcDefinitions> {
+    const reads = await definitionReads(root, workspaceId);
 
     return {
         definitions: reads

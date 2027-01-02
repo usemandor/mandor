@@ -64,6 +64,30 @@ describe('the summary of a contract', () => {
         });
     });
 
+    it('offers no other spelling for a message whose names are written one way', async () => {
+        const plain = await loadProtoContract([
+            {
+                path: 'plain.proto',
+                text: 'syntax = "proto3"; message Plain { string name = 1; }',
+            },
+        ]);
+        const defs = grpcMessageSchemas(plain, ['Plain']);
+
+        expect(defs['Plain']).not.toHaveProperty('patternProperties');
+    });
+
+    it('asks for the fields a message requires', async () => {
+        const strict = await loadProtoContract([
+            {
+                path: 'strict.proto',
+                text: 'syntax = "proto2"; message Strict { required string id = 1; optional string note = 2; }',
+            },
+        ]);
+        const defs = grpcMessageSchemas(strict, ['Strict']);
+
+        expect(defs['Strict']).toMatchObject({ required: ['id'] });
+    });
+
     it('takes an enum by name or number, and a wide integer as text too', async () => {
         const defs = grpcMessageSchemas(await contract(), ['shop.Line']);
 

@@ -87,6 +87,18 @@ describe('historySummaryOf', () => {
         expect(historySummarySchema.parse(summary)).toEqual(summary);
     });
 
+    it('says the method a send of gRPC called', () => {
+        const entry = historyEntrySchema.parse({
+            ...base,
+            request: { ...base.request, grpc: { method: 'shop.Orders/Get' } },
+            outcome: { kind: 'response', response },
+        });
+        const summary = historySummaryOf(entry);
+
+        expect(summary.grpc).toEqual({ method: 'shop.Orders/Get' });
+        expect(historySummarySchema.parse(summary)).toEqual(summary);
+    });
+
     it('leaves the block out of the row of a send that was not GraphQL', () => {
         const entry = historyEntrySchema.parse({
             ...base,

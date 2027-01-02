@@ -50,6 +50,12 @@ describe('reading the contract of a gRPC request', () => {
         ).rejects.toMatchObject({ code: 'grpc-no-reflection' });
     });
 
+    it('says why a request that cannot be resolved asks no server', async () => {
+        const found = await readGrpcContract(contextOf(fixture), asked(''), SIGNAL);
+
+        expect(found).toMatchObject({ ok: false, error: { code: 'request-no-url' } });
+    });
+
     it('has nothing to read for a request of another kind', async () => {
         const found = await readGrpcContract(contextOf(fixture), inputOf({}), SIGNAL);
 

@@ -18,8 +18,7 @@ import { readDocTree } from '../doc/read-doc-tree.js';
 import { listEnvironments } from '../environment/list-environments.js';
 import { readModelContents } from '../named-model/read-model.js';
 import { readResponseContents } from '../named-response/read-response.js';
-import { listGrpcDefinitions } from '../grpc-definition/list-grpc-definitions.js';
-import { readGrpcDefinition } from '../grpc-definition/read-grpc-definition.js';
+import { readGrpcDefinitions } from '../grpc-definition/list-grpc-definitions.js';
 import { listSavedGraphqlSchemas } from '../saved-graphql-schema/list-saved-graphql-schemas.js';
 import { readSavedGraphqlSchema } from '../saved-graphql-schema/read-saved-graphql-schema.js';
 import { readWorkspace } from '../workspace/read-workspace.js';
@@ -214,34 +213,15 @@ async function sdlFingerprint(
     }
 }
 
-/** Every gRPC definition with the import that wrote it, read only for one an import wrote. */
+/** Every gRPC definition with the import that wrote it, and what it says when one did. */
 async function grpcDefinitionsOf(root: string, workspaceId: string): Promise<ExistingResource[]> {
-    const { definitions } = await listGrpcDefinitions(root, workspaceId);
+    const definitions = await readGrpcDefinitions(root, workspaceId);
 
-    return Promise.all(
-        definitions.map(async ({ id, name, origin }) => ({
-            place: 'grpc-definition' as const,
-            route: id,
-            name,
-            origin,
-            fingerprint:
-                origin === undefined
-                    ? undefined
-                    : await definitionFingerprint(root, workspaceId, id),
-        })),
-    );
-}
-
-async function definitionFingerprint(
-    root: string,
-    workspaceId: string,
-    id: string,
-): Promise<string | undefined> {
-    try {
-        const { name, files } = await readGrpcDefinition(root, workspaceId, id);
-
-        return fingerprintOf({ name, files });
-    } catch {
-        return undefined;
-    }
+    return definitions.map(({ id, name, origin, files }) => ({
+        place: 'grpc-definition',
+        route: id,
+        name,
+        origin,
+        fingerprint: origin === undefined ? undefined : fingerprintOf({ name, files }),
+    }));
 }

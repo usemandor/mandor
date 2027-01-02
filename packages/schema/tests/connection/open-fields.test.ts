@@ -73,6 +73,20 @@ describe('openFieldsOf', () => {
         expect(fields.verifyCertificate).toBe(true);
     });
 
+    it('carries what a broker is told and listens to', () => {
+        const mqtt = { version: '5' as const, clientId: 'desk' };
+        const subscriptions = [{ destination: 'orders/#', enabled: true }];
+        const fields = openFieldsOf(
+            connectionOf({ mqtt, subscriptions, transport: 'mqtt', url: 'mqtt://localhost:1883' }),
+        );
+        const stomp = { host: '/shop' };
+        const framed = openFieldsOf(connectionOf({ stomp, transport: 'stomp' }));
+
+        expect(fields.mqtt).toEqual(mqtt);
+        expect(fields.subscriptions).toEqual(subscriptions);
+        expect(framed.stomp).toEqual(stomp);
+    });
+
     it('carries the group of gRPC with what it was dialed with', () => {
         const grpc = { definition: 'echo', deadlineMs: 5_000 };
         const fields = openFieldsOf(

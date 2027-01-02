@@ -25,7 +25,7 @@ message Msg { string text = 1; int32 times = 2; int64 big = 3; }
 type Msg = { text: string; times: number; big: string };
 
 /** What the server was told, as it heard it. */
-type Heard = { message: Msg; metadata: Record<string, string> }[];
+type Heard = { message: Msg; metadata: Record<string, string>; host: string }[];
 
 export type EchoServer = { url: string; heard: Heard; stop: () => void };
 
@@ -61,7 +61,7 @@ function unaryOf(heard: Heard): handleUnaryCall<Msg, Msg> {
             Object.entries(call.metadata.getMap()).map(([key, value]) => [key, String(value)]),
         );
 
-        heard.push({ message: call.request, metadata });
+        heard.push({ message: call.request, metadata, host: call.getHost() });
         call.sendMetadata(LEAD);
 
         if (call.request.text === 'silent') {

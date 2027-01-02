@@ -6,8 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { GRAPHQL_RESPONSE_ACCEPT } from '@mandor/schema';
 
 import type { SendBody } from '@mandor/transport-sync';
-import { requestBodyBytes } from '../../src/request/request-body-bytes.js';
-import type { ResolvedBody } from '../../src/request/request-templates.js';
+import { type HttpBody, requestBodyBytes } from '../../src/request/request-body-bytes.js';
 import { heldOf } from './support/streamed.js';
 
 const ASKING = { workspaceId: 'w1', itemPath: 'shop/upload' };
@@ -27,7 +26,7 @@ afterEach(async () => {
     await rm(base, { recursive: true, maxRetries: 10, force: true });
 });
 
-function send(body: ResolvedBody, headers: [string, string][] = []) {
+function send(body: HttpBody, headers: [string, string][] = []) {
     return requestBodyBytes({ root, ...ASKING }, body, headers);
 }
 

@@ -14,7 +14,7 @@ import type {
 } from './dispatch-context.js';
 import type { GuardedRequest } from './guarded-resolution.js';
 import { livePortOf } from './live-answer.js';
-import { requestBodyBytes } from './request-body-bytes.js';
+import { type HttpBody, requestBodyBytes } from './request-body-bytes.js';
 import type { WireRequest } from './resolve-request.js';
 import { tightest } from './tightest.js';
 
@@ -61,11 +61,14 @@ function dialerOf(
     };
 }
 
+/** A resolved request whose body is one HTTP carries. */
+type HttpWire = Omit<WireRequest, 'body'> & { body: HttpBody };
+
 /** Sends a resolved request of HTTP: its body as bytes, its cookies, every hop of it. */
 export async function dispatchHttp(
     context: DispatchContext,
     input: DispatchInput,
-    wire: WireRequest,
+    wire: HttpWire,
     { overrides, signal }: { overrides: DispatchOverrides; signal: AbortSignal },
 ): Promise<Result<Dispatched>> {
     const { body, cookieJar, headers, signing, guarded, ...rest } = wire;

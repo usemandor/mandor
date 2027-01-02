@@ -1,9 +1,16 @@
 import { writeGrpcDefinition } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { grpcRequestItemSchema, type GrpcRequestItem, type HttpResponse } from '@mandor/schema';
+import {
+    grpcRequestItemSchema,
+    httpSendOf,
+    type GrpcRequestItem,
+    type HttpResponse,
+} from '@mandor/schema';
 
 import { SPILL_BYTES } from '../../src/request/body-limits.js';
+import { dispatchItem } from '../../src/request/dispatch-item.js';
+import { contextOf, inputOf, SIGNAL } from '../request/support/dispatch-fixture.js';
 import { startSendFixture, type SendFixture } from '../request/support/send-fixture.js';
 import { type EchoServer, PROTO, startEchoServer } from './support/grpc-server.js';
 import { startWebServer } from './support/web-server.js';
@@ -122,6 +129,41 @@ describe('sending a unary gRPC request', () => {
     });
 });
 
+describe('what a gRPC request leaves to its caller', () => {
+    it('sends an empty message for a request with none written', async () => {
+        await answerOf({ message: '  ' });
+
+        expect(server.heard[0]?.message.text).toBe('');
+    });
+
+    it('names the authority it was given, variables resolved', async () => {
+        await answerOf({ authority: '{{who}}.test' });
+
+        expect(server.heard[0]?.host).toBe('Ada.test');
+    });
+
+    it('takes a size limit of zero as none', async () => {
+        const result = await send({}, { settings: { maxResponseSizeMiB: 0 } });
+
+        expect(result).toMatchObject({ ok: true, value: { status: 0 } });
+    });
+
+    it('holds on disk an answer past the threshold its caller sets', async () => {
+        const request = httpSendOf(itemOf({}));
+        const sent = await dispatchItem(
+            contextOf(fixture),
+            inputOf(request),
+            { spillThresholdBytes: 4 },
+            SIGNAL,
+        );
+
+        expect(sent).toMatchObject({
+            ok: true,
+            value: { response: { body: { kind: 'spilled' } } },
+        });
+    });
+});
+
 describe('sending a server-streaming gRPC request', () => {
     const SPLIT = { method: 't.Echo/Split' };
 
@@ -193,6 +235,13 @@ describe('refusing what cannot be sent', () => {
         expect(await codeOf({ definition: 'gone' })).toBe('grpc-definition-missing');
     });
 
+    it('does not sign a call as it would an HTTP request', async () => {
+        const auth = { type: 'awsv4', accessKeyId: 'AKIA', secretAccessKey: 'key' } as const;
+
+        expect(await codeOf({}, { auth })).toBe('grpc-signing');
+        expect(server.heard).toEqual([]);
+    });
+
     it('says a server without reflection does not describe itself', async () => {
         expect(await codeOf({ definition: undefined })).toBe('grpc-no-reflection');
     });
@@ -201,9 +250,12 @@ describe('refusing what cannot be sent', () => {
         expect(await codeOf({}, { url: '127.0.0.1:1' })).toBe('request-unreachable');
     });
 
-    it('gives the HTTP status of a server that answers something else', async () => {
+    it.each([
+        ['called', {}],
+        ['asked what it offers', { definition: undefined }],
+    ])('gives the HTTP status of a server that answers something else, %s', async (_how, asked) => {
         const web = await startWebServer();
-        const result = await send({}, { url: web.url });
+        const result = await send(asked, { url: web.url });
 
         web.stop();
 
