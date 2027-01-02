@@ -107,6 +107,14 @@ describe('a grpc-status that is not a number', () => {
         );
     });
 
+    it('is not read from a trailer whose value is its name', async () => {
+        const { end } = await answeredBy((stream) => {
+            reply(stream, { trailers: { 'x-note': 'grpc-status', 'grpc-status': '0' } });
+        });
+
+        expect(end).toMatchObject({ code: 0, source: 'server' });
+    });
+
     it('leaves a number outside the table as the server said it', async () => {
         const { end } = await answeredBy((stream) => {
             reply(stream, { trailers: { 'grpc-status': '99' } });

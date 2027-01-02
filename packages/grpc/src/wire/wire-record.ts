@@ -75,7 +75,8 @@ export class WireRecord {
 
     /** The `grpc-status` the server sent, as it wrote it. */
     statusText(): string | undefined {
-        const index = this.trailers.indexOf('grpc-status');
+        // Names stand at the even places: a value may read `grpc-status` too.
+        const index = this.trailers.findIndex((name, at) => at % 2 === 0 && name === 'grpc-status');
 
         return index === -1 ? undefined : this.trailers[index + 1];
     }
