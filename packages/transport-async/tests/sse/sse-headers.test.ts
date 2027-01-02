@@ -17,6 +17,20 @@ describe('the headers of a request for a stream', () => {
         });
     });
 
+    /** A request pasted from another tool brings them: Request leaves them out too. */
+    it('leaves out the lines of the connection and the length of a body there is none of', () => {
+        const pasted = {
+            'Keep-Alive': 'timeout=5',
+            upgrade: 'h2c',
+            Expect: '100-continue',
+            'TRANSFER-ENCODING': 'chunked',
+            'Content-Length': '5',
+            Connection: 'keep-alive',
+        };
+
+        expect(sseHeadersOf(pasted, undefined)).toEqual({ ...OWN, Connection: 'keep-alive' });
+    });
+
     it('keeps the id the person wrote until the stream says one', () => {
         expect(sseHeadersOf({ 'last-event-id': '3' }, undefined)).toEqual({
             ...OWN,

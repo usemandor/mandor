@@ -54,6 +54,28 @@ describe('the request for a stream', () => {
         watched.client.dispose();
     });
 
+    it('opens with headers of a connection it does not write as they came', async () => {
+        const server = await started();
+        const watched = watchSse(server.url, {
+            headers: {
+                'Keep-Alive': 'timeout=5',
+                Upgrade: 'h2c',
+                Expect: '100-continue',
+                'Transfer-Encoding': 'chunked',
+                'Content-Length': '5',
+            },
+        });
+
+        watched.client.open();
+        await waitFor(() => {
+            expect(watched.client.state).toBe('open');
+        });
+
+        expect(server.requests[0]?.headers).not.toHaveProperty('expect');
+        expect(server.requests[0]?.headers).not.toHaveProperty('content-length');
+        watched.client.dispose();
+    });
+
     it('turns the credentials of the address into the header they stand for', async () => {
         const server = await started();
         const dial = dialSse(new URL(server.url.replace('://', '://ana:s3cret@')), {}, undefined);

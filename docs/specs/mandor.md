@@ -331,7 +331,8 @@ enseña antes de decir el corte, también los eventos que venían junto con él.
 en la compresión que nombra, o que nombra una que Mandor no deshace, dice que la respuesta no se
 puede leer; uno cortado antes del final de su compresión es un corte como otro. Un evento mayor
 que el límite termina la conexión sin reintento y dice por qué: pedido otra vez desde el mismo
-`id`, volvería a llegar.
+`id`, volvería a llegar. Los headers de la conexión que Request no envía (`Expect`, `Keep-Alive`,
+`Transfer-Encoding`, `Upgrade`) tampoco salen aquí, ni un `Content-Length`: no hay cuerpo.
 
 Una conexión MQTT (`mqtt`, direcciones `mqtt`/`mqtts`/`ws`/`wss`) habla MQTT 5, o 3.1.1 si se elige.
 El mensaje es un item `mqtt`: el topic se escribe donde Socket.IO escribe el evento y admite

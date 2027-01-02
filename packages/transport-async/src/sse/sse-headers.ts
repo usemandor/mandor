@@ -5,6 +5,13 @@ const RESUME_HEADER = 'Last-Event-ID';
 /** What a request for an event stream says on its own; the person's headers win over it. */
 const OWN_HEADERS = { Accept: 'text/event-stream', 'Cache-Control': 'no-cache' };
 
+/**
+ * What does not travel as written: the lines of the connection, which `undici` writes on its own
+ * and refuses, and the length of a body a GET does not have. They come along when a request is
+ * pasted from another tool, and Request leaves them out too.
+ */
+const LEFT_OUT = ['content-length', 'expect', 'keep-alive', 'transfer-encoding', 'upgrade'];
+
 type Named = Map<string, [string, string]>;
 
 function put(named: Named, headers: Record<string, string>): void {
@@ -42,6 +49,10 @@ export function sseHeadersOf(
 
     put(named, OWN_HEADERS);
     put(named, headers ?? {});
+
+    for (const name of LEFT_OUT) {
+        named.delete(name);
+    }
 
     if (lastEventId !== undefined) {
         named.delete(RESUME_HEADER.toLowerCase());
