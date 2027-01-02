@@ -91,6 +91,10 @@ type FrameTextProps = {
     record: ConnectionMessageEntry['detail'];
 };
 
+/** A long topic gives way before it hides the payload; the log is the width it is measured in. */
+const EVENT_NAME =
+    'me-gap-control inline-block max-w-40 truncate align-bottom @lg:max-w-72 @3xl:max-w-none';
+
 /**
  * The payload, after the name the server gave its event where the row says it; a frame that
  * carried nothing reads as its event.
@@ -109,7 +113,7 @@ function FrameText({ name, preview, record }: FrameTextProps) {
     return (
         <>
             <span
-                className={cn('me-gap-control', ink ?? 'text-text-secondary')}
+                className={cn(EVENT_NAME, ink ?? 'text-text-secondary')}
                 data-part="activity-event-name"
             >
                 {record.event}

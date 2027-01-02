@@ -36,7 +36,7 @@ export function ActivityLog({ entries, label, onSelect, selectedId }: ActivityLo
     return (
         <div
             aria-label={label}
-            className="h-full min-h-0 min-w-0 overflow-x-hidden overflow-y-auto pb-gap-control"
+            className="@container h-full min-h-0 min-w-0 overflow-x-hidden overflow-y-auto pb-gap-control"
             data-part="activity-log"
             onPointerLeave={() => {
                 setPointed(null);

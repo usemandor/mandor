@@ -33,12 +33,15 @@ export function BrokerProperties({ properties }: BrokerPropertiesProps) {
     );
 }
 
-/** The values under one name, each on its line: a header or a user property may repeat. */
+/**
+ * The values under one name, a line for each: a header or a user property may repeat. A long one
+ * wraps, since nowhere else says it whole.
+ */
 function PropertyValues({ values }: { values: readonly string[] }) {
     return (
         <dd className="flex min-w-0 flex-col text-text-primary">
             {[...values.entries()].map(([at, value]) => (
-                <span className="min-w-0 truncate" key={at}>
+                <span className="min-w-0 break-all whitespace-pre-wrap" key={at}>
                     {value}
                 </span>
             ))}
