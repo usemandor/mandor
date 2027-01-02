@@ -63,6 +63,26 @@ describe('a message marked as compressed that cannot be opened', () => {
     });
 });
 
+describe('a compression flag gRPC does not have', () => {
+    it('is an internal error, and the message is still shown', async () => {
+        const frames = [textFrame('a'), textFrame('b')];
+
+        frames[0]?.writeUInt8(2, 0);
+        frames[1]?.writeUInt8(3, 0);
+
+        const { end, reports } = await answeredBy((stream) => {
+            reply(stream, { body: Buffer.concat(frames) });
+        });
+
+        expect(end).toMatchObject({
+            code: 13,
+            message: 'A message is marked with compression flag 2, which gRPC does not have',
+            source: 'client',
+        });
+        expect(messagesOf(reports)).toHaveLength(2);
+    });
+});
+
 describe('a grpc-status that is not a number', () => {
     it.each(['abc', '', '1.5'])('is unknown and quotes %o', async (status) => {
         const { end } = await answeredBy((stream) => {

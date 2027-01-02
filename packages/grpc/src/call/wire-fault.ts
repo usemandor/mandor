@@ -7,7 +7,14 @@ import type { Ending, FinalStatus } from './ending.js';
 type Rule = (ending: Ending) => FinalStatus | undefined;
 
 /** First match wins: what the server did say goes before what can be made of the rest. */
-const RULES: readonly Rule[] = [unreadableStatus, notGrpc, unopened, cutShort, wrongCount];
+const RULES: readonly Rule[] = [
+    unreadableStatus,
+    notGrpc,
+    unopened,
+    unknownFlag,
+    cutShort,
+    wrongCount,
+];
 
 /**
  * What arrived and is not gRPC. The library ends such a call with no code, with a code that is not
@@ -57,6 +64,19 @@ function unopened({ status, record }: Ending): FinalStatus | undefined {
     }
 
     const message = `A message could not be opened: ${whyNotOpened(record.encoding)}`;
+
+    return { code: Status.INTERNAL, message };
+}
+
+/** The library takes any flag but 1 for a message sent as it is. */
+function unknownFlag({ status, record }: Ending): FinalStatus | undefined {
+    const flag = record.frames.unknownFlag;
+
+    if (status.code !== Status.OK || flag === undefined) {
+        return undefined;
+    }
+
+    const message = `A message is marked with compression flag ${String(flag)}, which gRPC does not have`;
 
     return { code: Status.INTERNAL, message };
 }

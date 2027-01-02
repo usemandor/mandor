@@ -11,6 +11,7 @@ export class FrameQueue {
     private readonly frames: GrpcFrame[] = [];
     private broken = false;
     private total = 0;
+    private wrongFlag: number | undefined;
 
     constructor(limit: number) {
         this.limit = limit;
@@ -40,6 +41,11 @@ export class FrameQueue {
         return this.total;
     }
 
+    /** The first compression flag that arrived and is neither 0 nor 1. */
+    get unknownFlag(): number | undefined {
+        return this.wrongFlag;
+    }
+
     /** What arrived of a message still not whole, without its prefix. */
     unfinished(): Buffer | undefined {
         return this.held === 0 ? undefined : Buffer.concat(this.chunks).subarray(PREFIX);
@@ -52,8 +58,13 @@ export class FrameQueue {
 
         while (wanted <= PREFIX + this.limit && at + wanted <= buffer.length) {
             const bytes = buffer.subarray(at + PREFIX, at + wanted);
+            const flag = buffer.readUInt8(at);
 
-            this.frames.push({ compressed: buffer[at] === 1, bytes });
+            if (flag > 1) {
+                this.wrongFlag ??= flag;
+            }
+
+            this.frames.push({ compressed: flag === 1, bytes });
             this.total += 1;
             at += wanted;
             wanted = wantedAt(buffer, at);
