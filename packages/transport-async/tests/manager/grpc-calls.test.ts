@@ -4,8 +4,10 @@ import { ConnectionManagerError } from '../../src/manager/connection-manager-err
 import { GrpcCalls } from '../../src/manager/grpc-calls.js';
 import type { LiveConnection } from '../../src/manager/live-connection.js';
 import { OperationError } from '../../src/manager/operation-error.js';
-import { opened } from '../support/live-grpc.js';
+import { opened, useLiveGrpc } from '../support/live-grpc.js';
 import { call, echoing, told } from '../support/managed-grpc.js';
+
+useLiveGrpc();
 
 const NAMED = { connectionId: 'service', callId: 'one' };
 

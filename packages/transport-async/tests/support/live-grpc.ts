@@ -14,12 +14,15 @@ import { waitFor } from './wait-for.js';
 
 const held: LiveConnection[] = [];
 
-afterEach(() => {
-    held.splice(0).forEach(({ batcher, client }) => {
-        batcher.dispose();
-        client.dispose();
+/** Disposes, after each test of the file that calls this, what it held. */
+export function useLiveGrpc(): void {
+    afterEach(() => {
+        held.splice(0).forEach(({ batcher, client }) => {
+            batcher.dispose();
+            client.dispose();
+        });
     });
-});
+}
 
 /** A connection not opened yet; `batchSize` of 1 puts every line on `records` as it happens. */
 export function unopened(how: Partial<OpenConnectionRequest> = {}, batchSize = 1) {

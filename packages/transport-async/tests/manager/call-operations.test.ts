@@ -14,9 +14,11 @@ import {
     startCall,
 } from '../../src/manager/call-operations.js';
 import { OperationError } from '../../src/manager/operation-error.js';
-import { opened, unopened } from '../support/live-grpc.js';
+import { opened, unopened, useLiveGrpc } from '../support/live-grpc.js';
 import { call, echoing, told } from '../support/managed-grpc.js';
 import { waitFor } from '../support/wait-for.js';
+
+useLiveGrpc();
 
 describe('the channel of a connection (grpcChannelOf)', () => {
     it('is refused to a connection that is not gRPC', () => {
