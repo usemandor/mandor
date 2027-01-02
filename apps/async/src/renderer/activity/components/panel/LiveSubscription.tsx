@@ -28,12 +28,7 @@ export function LiveSubscription({ connection, entry, resource }: LiveSubscripti
         liveBrokerStore,
         (kept) => kept.byConnection[connection.id]?.subscriptions[entry.destination],
     );
-    const resolved = useStore(
-        liveBrokerStore,
-        (kept) => kept.byConnection[connection.id]?.filters?.[entry.destination],
-    );
-    const filter = resolved ?? entry.destination;
-    const held = narrowing.topicFilter === filter;
+    const held = narrowing.topicFilter === entry.destination;
     const { transport } = connection;
     const words = subscriptionStateWords({ entry, socket, state, transport }, messages);
 
@@ -52,7 +47,7 @@ export function LiveSubscription({ connection, entry, resource }: LiveSubscripti
                 onClick={() => {
                     activityStore.getState().setNarrowing(resource, {
                         ...narrowing,
-                        topicFilter: held ? undefined : filter,
+                        topicFilter: held ? undefined : entry.destination,
                     });
                 }}
                 size="sm"

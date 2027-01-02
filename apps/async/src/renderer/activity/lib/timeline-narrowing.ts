@@ -28,7 +28,10 @@ export type TimelineNarrowing = {
     operationId: string | null;
     query: string;
     schemaOnly: boolean;
-    /** The subscription the timeline is held to, as its filter: only what came in through it. */
+    /**
+     * The subscription the timeline is held to: only what came in through it. The head keeps the
+     * address its line writes; the timeline is drawn by the filter the broker was given for it.
+     */
     topicFilter?: string | undefined;
     sides: TimelineSides;
 };
@@ -115,26 +118,50 @@ function drawn(entry: ActivityEntry, narrowing: TimelineNarrowing, query: string
     );
 }
 
+/** What the head can hold the timeline to, as it stands now. */
+type Holdable = {
+    /** The operations still running. */
+    alive: readonly { operationId: string }[];
+    entries: readonly ActivityEntry[];
+    /** The lines of the connection that ask its broker for something, on or off. */
+    subscriptions: readonly { destination: string }[];
+};
+
 /**
  * The narrowing that still stands: an operation is held only while the list has a frame of it or
- * it still runs. Past that the menu no longer offers it, and holding it would hide every new frame.
+ * it still runs, and a subscription while the connection has its line. Past that nothing on
+ * screen offers it, and holding it would hide every new frame.
  */
 export function standingNarrowing(
     narrowing: TimelineNarrowing,
-    entries: readonly ActivityEntry[],
-    alive: readonly { operationId: string }[],
+    holdable: Holdable,
 ): TimelineNarrowing {
-    const { operationId } = narrowing;
-    const standing =
-        operationId === null ||
+    const { operationId, topicFilter } = narrowing;
+    const operation = operationId === null || offersOperation(holdable, operationId);
+    const topic =
+        topicFilter === undefined ||
+        holdable.subscriptions.some(({ destination }) => destination === topicFilter);
+
+    if (operation && topic) {
+        return narrowing;
+    }
+
+    return {
+        ...narrowing,
+        operationId: operation ? operationId : null,
+        topicFilter: topic ? topicFilter : undefined,
+    };
+}
+
+function offersOperation({ alive, entries }: Holdable, operationId: string): boolean {
+    return (
         alive.some((each) => each.operationId === operationId) ||
         entries.some((entry) => {
             const frame = frameOf(entry);
 
             return frame !== undefined && operationIdOf(frame) === operationId;
-        });
-
-    return standing ? narrowing : { ...narrowing, operationId: null };
+        })
+    );
 }
 
 function matches(entry: ActivityEntry, query: string): boolean {
