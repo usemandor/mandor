@@ -34,7 +34,7 @@ describe('the subscriptions of a managed connection', () => {
         });
     });
 
-    it('says nobody knows of what the line took unanswered, and does not ask it again', async () => {
+    it('says nobody knows of what the line took unanswered, and asks it on the next one', async () => {
         const managed = await managedBroker(holdingHeld);
         const asked = managed.manager.subscribe({ connectionId: ID, destination: 'held' });
         const failed = expect(asked).rejects.toMatchObject({ reason: 'connection-lost' });
@@ -50,24 +50,8 @@ describe('the subscriptions of a managed connection', () => {
                 { event: 'held', subscription: 'unknown' },
             ]);
         });
-        expect(subscribedBy(managed.server)[1]).toEqual([]);
-    });
-
-    it('says nobody knows when the broker never answers', async () => {
-        const managed = await managedBroker(holdingHeld, { ackTimeoutMs: 100 });
-
-        await expect(
-            managed.manager.subscribe({ connectionId: ID, destination: 'held' }),
-        ).rejects.toMatchObject({ reason: 'timeout' });
-        await expect(
-            managed.manager.unsubscribe({ connectionId: ID, destination: 'held' }),
-        ).rejects.toMatchObject({ reason: 'timeout' });
-
         await waitFor(() => {
-            expect(subscriptionsOf(managed.records)).toEqual([
-                { event: 'held', subscription: 'unknown' },
-                { event: 'held', subscription: 'unknown' },
-            ]);
+            expect(subscribedBy(managed.server)[1]).toEqual(['held']);
         });
     });
 

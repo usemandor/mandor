@@ -28,13 +28,13 @@ const UNSUBSCRIBE_OUTCOMES: Record<SubscriptionFailure, SubscriptionOutcome | un
     refused: 'unsubscribe-refused',
 };
 
-/** Whether the broker still has the subscription after this failure to end it. */
-const STILL_HELD: Record<SubscriptionFailure, boolean> = {
-    refused: true,
-    'connection-lost': false,
-    timeout: false,
-    invalid: true,
-    unsupported: true,
+/** Whether the request may have reached the broker with no answer of it coming back. */
+const UNANSWERED: Record<SubscriptionFailure, boolean> = {
+    refused: false,
+    'connection-lost': true,
+    timeout: true,
+    invalid: false,
+    unsupported: false,
 };
 
 function channelOf({ client }: Subscriber): SubscriptionsChannel {
@@ -101,22 +101,36 @@ export async function subscribe(
 
         return granted;
     } catch (error) {
-        // Whatever was asked for after this one stands; otherwise what stood before comes back.
-        if (held.get(destination) === entry) {
-            restore(held, destination, previous);
-        }
-
+        settleFailed(held, entry, previous, (error as SubscriptionError).reason);
         throw error;
     } finally {
         pending.delete(asked);
     }
 }
 
-function restore(
+/**
+ * What a request that failed leaves held. Whatever was asked for after it stands. One with no
+ * answer is owed to the next line, as it was asked; one turned down gives way to what stood
+ * before.
+ */
+function settleFailed(
     held: Map<string, HeldSubscription>,
-    destination: string,
+    entry: HeldSubscription,
     previous: HeldSubscription | undefined,
+    reason: SubscriptionFailure,
 ): void {
+    const { destination } = entry.subscription;
+
+    if (held.get(destination) !== entry) {
+        return;
+    }
+
+    if (UNANSWERED[reason]) {
+        entry.owed = true;
+
+        return;
+    }
+
     if (previous?.confirmed === true) {
         held.set(destination, previous);
     } else {
@@ -147,7 +161,7 @@ export async function unsubscribe(
         const { reason } = error as SubscriptionError;
 
         // The broker kept it, or never heard of the request: it stays held.
-        if (STILL_HELD[reason] && entry !== undefined && !held.has(destination)) {
+        if (!UNANSWERED[reason] && entry !== undefined && !held.has(destination)) {
             held.set(destination, entry);
         }
 

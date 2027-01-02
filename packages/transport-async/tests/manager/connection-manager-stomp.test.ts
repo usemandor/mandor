@@ -79,6 +79,34 @@ describe('a managed STOMP subscription', () => {
         expect(asked.map((frame) => headerIn(frame, 'ack'))).toEqual(['client', 'client']);
     });
 
+    it('is asked on the next line when this one went before its receipt', async () => {
+        let asked = 0;
+        const confirm = confirming();
+        const { manager, records } = await managed((frame, peer) => {
+            asked += frame.startsWith('SUBSCRIBE\n') ? 1 : 0;
+
+            if (frame.startsWith('SUBSCRIBE\n') && asked === 1) {
+                peer.hangUp();
+
+                return;
+            }
+
+            confirm(frame, peer);
+        });
+
+        await expect(
+            manager.subscribe({ connectionId: ID, destination: '/queue/a' }),
+        ).rejects.toMatchObject({ reason: 'connection-lost' });
+
+        await waitFor(() => {
+            expect(records.at(-1)).toMatchObject({
+                event: '/queue/a',
+                subscription: 'subscribed',
+                resumed: true,
+            });
+        });
+    });
+
     it('leaves the refusal of one with its reason, and the sends in flight unknown', async () => {
         const { manager, records } = await managed((frame, peer) => {
             if (!frame.startsWith('SEND\n')) {
