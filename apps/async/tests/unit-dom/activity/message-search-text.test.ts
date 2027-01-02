@@ -46,4 +46,38 @@ describe('the text a frame carries to the search', () => {
 
         expect(messageSearchText(record)).toBe('order.created');
     });
+
+    it('finds a call by its method and by how it ended', () => {
+        const text = messageSearchText({
+            at: 1,
+            data: '',
+            direction: 'in',
+            grpc: {
+                callId: 'c1',
+                frame: 'end',
+                method: 'shop.Orders/Watch',
+                status: { code: 5, name: 'NOT_FOUND', message: 'no order', source: 'server' },
+            },
+        });
+
+        expect(text).toBe('shop.Orders/Watch NOT_FOUND (5) no order');
+    });
+
+    it('finds a message of a broker by what travels beside its payload', () => {
+        const text = messageSearchText({
+            at: 1,
+            binary: true,
+            data: 'AAECAw==',
+            direction: 'in',
+            event: 'planta/1',
+            properties: {
+                correlationData: 'cGVkaWRvLTc=',
+                userProperties: [['origen', 'sensor']],
+                headers: [['tenant', 'norte']],
+            },
+            reason: 'Quota exceeded',
+        });
+
+        expect(text).toBe('planta/1 pedido-7 origen: sensor tenant: norte Quota exceeded');
+    });
 });
