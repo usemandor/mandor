@@ -83,7 +83,7 @@ describe('how a call reaches its server', () => {
         tls: { verify: true },
     };
 
-    it('asks the network by the http spelling of the url and obeys what it says', async () => {
+    it('asks the network for the url it dials and obeys what it says', async () => {
         const asked: string[] = [];
         const network: NetworkFor = (url) => {
             asked.push(url);
@@ -94,7 +94,7 @@ describe('how a call reaches its server', () => {
         const call = { method: 't.Echo/Unary', message: '', authority: 'other' };
         const connection = await grpcConnectionOf(network, { wire, call, maxReceiveBytes: 10 });
 
-        expect(asked).toEqual(['https://api.test:443']);
+        expect(asked).toEqual(['grpcs://api.test:443']);
         expect(connection).toMatchObject({
             url: 'grpcs://api.test:443',
             metadata: [{ key: 'x-key', value: 'v' }],

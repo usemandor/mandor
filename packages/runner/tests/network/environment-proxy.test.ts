@@ -18,6 +18,9 @@ describe('the proxy the environment of the process names', () => {
         expect(proxyOf(env, 'wss://api.test')).toBe('http://secure.test:1');
         expect(proxyOf(env, 'http://api.test')).toBe('http://plain.test:2');
         expect(proxyOf(env, 'ws://api.test')).toBe('http://plain.test:2');
+        expect(proxyOf(env, 'mqtts://api.test')).toBe('http://secure.test:1');
+        expect(proxyOf(env, 'stomps://api.test')).toBe('http://secure.test:1');
+        expect(proxyOf(env, 'mqtt://api.test')).toBe('http://plain.test:2');
     });
 
     /** curl reads the lower-case spelling first; a shell that sets both means the lower one. */

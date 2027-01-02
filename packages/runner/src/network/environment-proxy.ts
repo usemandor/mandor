@@ -5,7 +5,7 @@ import { hostMatches } from './host-matches.js';
 /** The variables of the process, as `process.env` has them. */
 export type ProcessEnvironment = Readonly<Record<string, string | undefined>>;
 
-const SECURE = new Set(['https:', 'wss:']);
+const SECURE = new Set(['https:', 'wss:', 'mqtts:', 'stomps:']);
 
 /** The lower-case spelling first, the way curl reads them; the upper-case one after. */
 function variable(env: ProcessEnvironment, name: string): string | undefined {
