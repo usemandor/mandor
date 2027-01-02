@@ -1,23 +1,17 @@
-const TWO_BYTES = 0x80;
-const THREE_BYTES = 0x8_00;
-const SURROGATES = 0xd8_00;
-const AFTER_SURROGATES = 0xe0_00;
+const ENCODER = new TextEncoder();
 
-/** How many bytes one unit of a text takes on the wire; each half of a pair carries two of four. */
-function bytesOf(unit: number): number {
-    if (unit < TWO_BYTES) {
-        return 1;
-    }
+/** Where a text is encoded a stretch at a time to be weighed, so none is ever copied whole. */
+const STRETCH = new Uint8Array(65_536);
 
-    return unit < THREE_BYTES || (unit >= SURROGATES && unit < AFTER_SURROGATES) ? 2 : 3;
-}
-
-/** The bytes a decoded text takes in UTF-8, counted without encoding it: the window has no Buffer. */
+/** The bytes a decoded text takes in UTF-8. Natively, and with no Buffer, which the window lacks. */
 export function utf8Length(text: string): number {
     let bytes = 0;
 
-    for (let index = 0; index < text.length; index++) {
-        bytes += bytesOf(text.charCodeAt(index));
+    for (let rest = text; rest !== '';) {
+        const { read, written } = ENCODER.encodeInto(rest, STRETCH);
+
+        bytes += written;
+        rest = rest.slice(read);
     }
 
     return bytes;

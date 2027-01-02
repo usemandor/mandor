@@ -9,4 +9,13 @@ describe('counting the bytes of a text', () => {
             expect(utf8Length(text)).toBe(Buffer.byteLength(text));
         },
     );
+
+    /** It is weighed 64 KiB at a time: a character may fall on the edge of two stretches. */
+    it.each(['a', 'ñ', '日', '😀'])('counts a long text of %j wherever it is cut', (character) => {
+        for (const lead of ['', 'a', 'aa', 'aaa']) {
+            const text = lead + character.repeat(70_000);
+
+            expect(utf8Length(text)).toBe(Buffer.byteLength(text));
+        }
+    });
 });
