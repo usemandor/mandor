@@ -2,9 +2,9 @@ import { MessagesProvider } from '@mandor/i18n';
 import { createConnection, type Connection } from '@mandor/schema';
 import { TooltipProvider } from '@mandor/ui';
 import { byPart } from '@mandor/ui/testing';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { useStore } from 'zustand';
 
 import { ConnectionSettingsDialog } from '../../../../src/renderer/features/connections/components/dialog/ConnectionSettingsDialog.js';
@@ -111,5 +111,82 @@ describe('the settings of a STOMP connection (StompSettingsRows, SubscriptionHea
 
         expect(byPart('subscription-headers')).toBeVisible();
         expect(stored()?.subscriptions?.[0]?.stomp).toEqual({ ack: 'client-individual' });
+    });
+});
+
+/** What was saved each time the subscriptions changed: every one of them asks the broker again. */
+function savedHeaders(): unknown[] {
+    const saved: unknown[] = [];
+
+    onTestFinished(
+        connectionsStore.subscribe((next, previous) => {
+            const now = next.connections[0]?.subscriptions;
+
+            if (now !== previous.connections[0]?.subscriptions) {
+                saved.push(now?.[0]?.stomp?.headers);
+            }
+        }),
+    );
+
+    return saved;
+}
+
+function openHeaders(): void {
+    fireEvent.click(screen.getByRole('option', { name: 'Suscripciones' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Headers' }));
+}
+
+function writeCell(name: string, value: string): void {
+    const [field] = screen.getAllByRole('textbox', { name });
+
+    if (field === undefined) {
+        throw new Error(`no cell named ${name}`);
+    }
+
+    field.textContent = value;
+    fireEvent.input(field);
+}
+
+function pressEscape(): void {
+    fireEvent.keyDown(byPart('subscription-headers'), { key: 'Escape' });
+}
+
+const SELECTOR = [{ enabled: true, key: 'selector', value: 'n > 5' }];
+
+describe('the headers of a subscription, written in their panel (useHeaderDraft)', () => {
+    it('saves them once, as the panel closes', () => {
+        const saved = savedHeaders();
+
+        openHeaders();
+        writeCell('Clave', 'selector');
+        writeCell('Valor', 'n >');
+        writeCell('Valor', 'n > 5');
+
+        expect(saved).toEqual([]);
+        pressEscape();
+
+        expect(saved).toEqual([SELECTOR]);
+    });
+
+    it('saves nothing for a panel left as it was opened', () => {
+        const saved = savedHeaders();
+
+        openHeaders();
+        writeCell('Clave', 'selector');
+        writeCell('Clave', '');
+        pressEscape();
+
+        expect(saved).toEqual([]);
+    });
+
+    it('saves them when the dialog goes with the panel still open', () => {
+        const saved = savedHeaders();
+
+        openHeaders();
+        writeCell('Clave', 'selector');
+        writeCell('Valor', 'n > 5');
+        cleanup();
+
+        expect(saved).toEqual([SELECTOR]);
     });
 });
