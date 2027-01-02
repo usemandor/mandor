@@ -1,5 +1,6 @@
 import { itemResource } from '@mandor/collections';
 import { LIVE_EVENTS_KEPT, type RequestLive } from '@mandor/ipc';
+import { dropOriginState } from '@mandor/shell';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -84,6 +85,16 @@ describe('an answer of events whose tab is gone', () => {
         expect(cancel).not.toHaveBeenCalled();
 
         requestsStore.getState().forget(RESOURCE);
+
+        expect(cancel.mock.calls).toEqual([[{ sendId: SEND_ID }]]);
+    });
+
+    it('is stopped when the window leaves the origin it was sent from', () => {
+        const cancel = vi.spyOn(syncBridge.request, 'cancel');
+
+        requestsStore.getState().beginSend(RESOURCE, SEND_ID);
+        tell({ kind: 'head', sendId: SEND_ID, response: HEAD });
+        act(dropOriginState);
 
         expect(cancel.mock.calls).toEqual([[{ sendId: SEND_ID }]]);
     });
