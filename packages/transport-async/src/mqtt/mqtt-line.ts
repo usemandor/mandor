@@ -2,6 +2,7 @@ import { Duplex } from 'node:stream';
 
 import { cutUnlessHungUp } from '../client/cut-unless-hung-up.js';
 import type { MqttError } from './mqtt-error.js';
+import { joinSmall } from './join-small.js';
 import { packetGuard } from './mqtt-packet-guard.js';
 import { firstPacketSize } from './password-only-connect.js';
 
@@ -71,6 +72,20 @@ export class MqttLine extends Duplex {
         }
 
         this.transport.write(bytes, done);
+    }
+
+    /**
+     * The library writes a packet field by field. Joined, it leaves as one: a CONNECT in pieces
+     * can be cut off at the first, and takes along what the broker had to say of it.
+     */
+    override _writev(chunks: readonly { chunk: Buffer }[], done: Written): void {
+        const parts = joinSmall(chunks.map(({ chunk }) => chunk));
+        const last = parts.length - 1;
+
+        for (const [index, part] of parts.entries()) {
+            // A write that fails takes down the ones behind it: the last one tells.
+            this._write(part, 'binary', index === last ? done : () => undefined);
+        }
     }
 
     override _final(done: Written): void {

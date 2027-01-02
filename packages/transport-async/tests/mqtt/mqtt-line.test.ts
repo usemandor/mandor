@@ -61,6 +61,49 @@ describe('the line the library speaks over', () => {
         expect(Buffer.concat(sent)).toEqual(Buffer.from([0x10, 4, 1, 2, 9]));
     });
 
+    it('sends as one what the library writes field by field', async () => {
+        const { stream, written: sent } = socket();
+        const { line } = lineOver(stream);
+
+        line.cork();
+        line.write(Buffer.from([1]));
+        line.write(Buffer.from([2]));
+
+        const last = written(line, Buffer.from([3]));
+
+        line.uncork();
+        await last;
+
+        expect(sent).toEqual([Buffer.from([1, 2, 3])]);
+    });
+
+    it('answers a write of no bytes once the ones before it left', async () => {
+        const held: (() => void)[] = [];
+        const stream = new Duplex({
+            read: () => undefined,
+            write: (_chunk, _, done) => held.push(done),
+        });
+        const { line } = lineOver(stream);
+        let answered = false;
+
+        line.cork();
+        line.write(Buffer.alloc(100_000));
+
+        const nothing = written(line, Buffer.alloc(0)).then(() => {
+            answered = true;
+        });
+
+        line.uncork();
+        await new Promise((resolve) => setImmediate(resolve));
+
+        expect(answered).toBe(false);
+
+        held[0]?.();
+        await nothing;
+
+        expect(held).toHaveLength(1);
+    });
+
     it('stops the socket while nobody reads, and lets it go on when somebody does', async () => {
         const { stream, calls } = socket();
         const { line } = lineOver(stream, { cap: 100_000 });
