@@ -39,8 +39,17 @@ function through(transforms: Transform[], input: Buffer): Promise<Buffer> {
 }
 
 describe('decoderOf', () => {
-    it('returns no transform when there is no content-encoding', () => {
-        expect(decoderOf([])).toBeNull();
+    it('has nothing to undo when there is no content-encoding', () => {
+        expect(decoderOf([])).toEqual([]);
+    });
+
+    /** RFC 9110, 8.4.1: `identity` is the word for no coding, and some servers write it. */
+    it('has nothing to undo for identity or an empty name, however many and however written', () => {
+        expect(decoderOf(['identity'])).toEqual([]);
+        expect(
+            decoderOf(['', ' Identity ', ...Array.from({ length: 6 }, () => 'identity')]),
+        ).toEqual([]);
+        expect(decoderOf(['identity', 'gzip', ''])).toHaveLength(1);
     });
 
     it('returns no transform for an encoding it does not know', () => {

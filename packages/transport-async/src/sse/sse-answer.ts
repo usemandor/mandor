@@ -35,12 +35,7 @@ function headerOf(headers: readonly string[], name: string): string[] {
 
 /** What undoes the codings an answer names, none for a plain one; nothing when one is unknown. */
 function decodersOf(headers: readonly string[]): Transform[] | null {
-    const codings = headerOf(headers, 'content-encoding')
-        .flatMap((value) => value.split(','))
-        .map((coding) => coding.trim())
-        .filter((coding) => coding !== '' && coding.toLowerCase() !== 'identity');
-
-    return codings.length === 0 ? [] : decoderOf(codings);
+    return decoderOf(headerOf(headers, 'content-encoding').flatMap((value) => value.split(',')));
 }
 
 /** What the status and the type of an answer say that keeps it from being a stream, or nothing. */

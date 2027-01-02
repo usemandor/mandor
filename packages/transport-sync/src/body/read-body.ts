@@ -25,7 +25,7 @@ export type ReadBodyOutcome = {
 export class BodyReader {
     /** Starts a reader for one response; `encodings` is the raw `content-encoding` header value(s). */
     static start(encodings: readonly string[], port: SpillPort, limitBytes?: number): BodyReader {
-        return new BodyReader(decoderOf(encodings), encodings, new BodyStore(port), limitBytes);
+        return new BodyReader(decoderOf(encodings), new BodyStore(port), limitBytes);
     }
 
     /** Told each piece as it is kept, when someone watches the body arrive. */
@@ -39,7 +39,6 @@ export class BodyReader {
 
     private constructor(
         private readonly transforms: Transform[] | null,
-        private readonly encodings: readonly string[],
         private readonly store: BodyStore,
         private readonly limitBytes: number | undefined,
     ) {}
@@ -66,16 +65,17 @@ export class BodyReader {
 
     /** True when the response head named only encodings this transport can undo, or named none. */
     get decoded(): boolean {
-        return (
-            this.transforms !== null || this.encodings.every((encoding) => encoding.trim() === '')
-        );
+        return this.transforms !== null;
     }
 
     /** Feeds one raw wire chunk; decoding, hashing and the spill happen as it settles. */
     onWireChunk(chunk: Buffer): void {
+        const transforms = this.transforms ?? [];
+
         this.transferredBytes += chunk.length;
 
-        if (this.transforms === null) {
+        // A plain body, or one nothing here undoes, is kept as it travels.
+        if (transforms.length === 0) {
             this.onDecoded(chunk);
 
             return;
@@ -87,7 +87,7 @@ export class BodyReader {
             return;
         }
 
-        this.decoding(this.transforms).wire.push(chunk);
+        this.decoding(transforms).wire.push(chunk);
     }
 
     /**
