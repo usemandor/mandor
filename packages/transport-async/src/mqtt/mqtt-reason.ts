@@ -5,6 +5,8 @@ import type { BrokerMessageFields } from '../client/message-delivery.js';
  * those of a 3.1.1 CONNACK.
  */
 const REASONS: Readonly<Record<number, string>> = {
+    // Only a DISCONNECT says it: 0 in a CONNACK or an acknowledgement is a plain yes, never named.
+    0: 'Normal disconnection',
     1: 'Unacceptable protocol version',
     2: 'Identifier rejected',
     3: 'Server unavailable',
@@ -30,6 +32,7 @@ const REASONS: Readonly<Record<number, string>> = {
     143: 'Topic filter invalid',
     144: 'Topic name invalid',
     145: 'Packet identifier in use',
+    146: 'Packet identifier not found',
     147: 'Receive maximum exceeded',
     148: 'Topic alias invalid',
     149: 'Packet too large',

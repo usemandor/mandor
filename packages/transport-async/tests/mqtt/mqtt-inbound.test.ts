@@ -38,6 +38,11 @@ describe('what a broker says, put in words', () => {
         expect(farewellOf({ cmd: 'disconnect' }).code).toBe(0);
     });
 
+    it('names the codes of a DISCONNECT and of a PUBCOMP as the specification does', () => {
+        expect(farewellOf({ cmd: 'disconnect' }).reason).toBe('Normal disconnection');
+        expect(reasonWordsOf(146)).toBe('Packet identifier not found');
+    });
+
     it('names a code the specification does not, and adds the words of the broker', () => {
         expect(reasonWordsOf(200)).toBe('Reason 200');
         expect(reasonWordsOf(135, '')).toBe('Not authorized');
