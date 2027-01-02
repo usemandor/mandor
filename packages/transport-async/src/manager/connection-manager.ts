@@ -34,7 +34,7 @@ import { resendOperations, startOperation, stopOperation } from './operations.js
 import {
     loseUnanswered,
     releaseConnection,
-    retireConnection,
+    disposeConnection,
     sayFarewell,
     silenceConnection,
     takeOverId,
@@ -228,7 +228,7 @@ export class ConnectionManager {
 
     disposeAll(): void {
         for (const connection of [...this.connections.values(), ...this.closing.values()]) {
-            retireConnection(connection);
+            disposeConnection(connection);
         }
 
         this.connections.clear();

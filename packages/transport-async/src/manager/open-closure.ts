@@ -36,6 +36,14 @@ export function settlePendingOpen(connection: Pick<LiveConnection, 'pendingOpen'
     connection.pendingOpen = undefined;
 }
 
+/** The open still waiting for a socket that is let go on purpose: cancelled, never left waiting. */
+export function cancelPendingOpen(
+    connection: Pick<LiveConnection, 'pendingOpen' | 'request'>,
+): void {
+    connection.pendingOpen?.reject(new SocketOpenCancelledError(connection.request.connectionId));
+    connection.pendingOpen = undefined;
+}
+
 /**
  * The open still waiting for its socket, turned down with the reason and the close that ended it.
  * A socket the person closed while it dialled is no failure of the socket: the open learns it
@@ -51,10 +59,7 @@ export function refusePendingOpen(
     }
 
     if (connection.userClosed) {
-        connection.pendingOpen.reject(
-            new SocketOpenCancelledError(connection.request.connectionId),
-        );
-        connection.pendingOpen = undefined;
+        cancelPendingOpen(connection);
 
         return;
     }

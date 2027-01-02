@@ -3,6 +3,7 @@ import { cancelAcks, loseAcks } from './ack-waiting.js';
 import { forgetCalls } from './call-book.js';
 import { cancelCalls, cutCalls, cutDroppedCalls } from './call-operations.js';
 import type { LiveConnection } from './live-connection.js';
+import { cancelPendingOpen } from './open-closure.js';
 import { forgetOperations, rejectAnswers } from './operation-book.js';
 import { giveUpOperations, loseOperations } from './operations.js';
 import { cancelRetry, isWaitingToDial } from './reconnect-policy.js';
@@ -56,6 +57,12 @@ export function retireConnection(connection: LiveConnection): void {
     silenceConnection(connection);
     connection.batcher.dispose();
     connection.client.dispose();
+}
+
+/** Lets a connection go with nobody left to hand its open to: whoever waits on it hears of it. */
+export function disposeConnection(connection: LiveConnection): void {
+    retireConnection(connection);
+    cancelPendingOpen(connection);
 }
 
 /**
