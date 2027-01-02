@@ -1,5 +1,7 @@
 import type { GrpcCall } from '@mandor/grpc';
 
+import type { AsyncClient } from '../client/async-client.js';
+
 /** A message written to a call that has not been said sent or unsent yet. */
 type PendingMessage = { text: string; origin: string | undefined };
 
@@ -7,6 +9,8 @@ type PendingMessage = { text: string; origin: string | undefined };
 export type LiveCall = {
     call: GrpcCall;
     callId: string;
+    /** The socket whose channel carries it: after a GOAWAY it is not the one of the connection. */
+    line: AsyncClient;
     /** `package.Service/Method`. */
     method: string;
     origin: string | undefined;

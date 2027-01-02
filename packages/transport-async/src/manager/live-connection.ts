@@ -49,6 +49,8 @@ export type LiveConnection = {
     operations: OperationBook;
     /** The calls alive on a gRPC connection. */
     calls: CallBook;
+    /** Set on a connection that gave up while calls of an earlier line were still running. */
+    whenCallsEnd?: (() => void) | undefined;
     /** What a broker was asked to deliver. */
     subscriptions: SubscriptionBook;
 };

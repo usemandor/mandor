@@ -188,17 +188,17 @@ export class ConnectionManager {
         // Said and flushed here, so the timeline has it before the connection says it closed.
         sayFarewell(connection);
 
-        const waiting = silenceConnection(connection);
+        const silent = silenceConnection(connection) || connection.whenCallsEnd !== undefined;
 
         connection.batcher.flush();
         this.connections.delete(request.connectionId);
         this.closing.set(request.connectionId, connection);
         connection.client.close();
 
-        // A connection waiting for its next attempt has no socket to close: its client ended when
-        // the last one dropped, so nothing would report the end the window waits for. It is told
-        // the way any close the person asked for is, through closing, where its operations end.
-        if (waiting) {
+        // A connection waiting for its next attempt, or held for a call, has no socket to close: its
+        // client ended when the last one dropped, so nothing would report the end the window waits
+        // for. It is told the way any close the person asked for is, through closing.
+        if (silent) {
             this.events.onState({ connectionId: request.connectionId, state: 'closing' });
             this.events.onState({ connectionId: request.connectionId, state: 'closed' });
             releaseConnection(this.connections, this.closing, connection);

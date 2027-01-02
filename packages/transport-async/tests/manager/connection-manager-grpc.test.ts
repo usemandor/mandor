@@ -186,18 +186,6 @@ describe('a managed gRPC call', () => {
         expect(told(records)).not.toContain('lost');
     });
 
-    it('gives a call up as lost when a connection that fell is let go', async () => {
-        const server = await started(startRawServer(() => undefined));
-        const { manager, records } = await managed(server.url, {}, 0);
-
-        await manager.calls.start(call('Chat'));
-        server.sessions[0]?.goaway(constants.NGHTTP2_NO_ERROR, 1);
-
-        await waitFor(() => {
-            expect(told(records)).toEqual(['start', 'lost']);
-        });
-    });
-
     it('is refused on a connection that is not gRPC, or not held', async () => {
         const { manager } = unheld();
 
@@ -206,6 +194,91 @@ describe('a managed gRPC call', () => {
             .open({ connectionId: ID, transport: 'websocket', url: 'ws://127.0.0.1:9' })
             .catch(() => undefined);
         expect(() => manager.calls.channel(ID)).toThrow(OperationError);
+    });
+});
+
+/** A server that holds every call, and says goodbye with the first one in flight. */
+async function saysGoodbye(maxAttempts: number) {
+    const answers: (() => void)[] = [];
+    const server = await started(
+        startRawServer((stream) => {
+            answers.push(() => {
+                reply(stream, { body: frameOf(ECHO.encode('t.Msg', '{"text":"bye"}')) });
+            });
+        }),
+    );
+    const held = await managed(server.url, {}, maxAttempts);
+
+    await held.manager.calls.start(call('Unary', 'one', '{}'));
+    await waitFor(() => {
+        expect(told(held.records)).toContain('message out');
+    });
+    server.sessions[0]?.goaway(constants.NGHTTP2_NO_ERROR, 1);
+
+    return { ...held, server, answers };
+}
+
+describe('a call that outlived a GOAWAY', () => {
+    it('finishes after the connection ran out of tries, and the connection goes then', async () => {
+        const { manager, records, states, answers } = await saysGoodbye(0);
+
+        await waitFor(() => {
+            expect(states.some(({ attempt }) => attempt === 0)).toBe(true);
+        });
+        expect(told(records)).not.toContain('lost');
+        answers[0]?.();
+
+        await waitFor(() => {
+            expect(endOf(records)).toMatchObject({ code: 0, source: 'server' });
+        });
+        expect(() => manager.calls.channel(ID)).toThrow(ConnectionManagerError);
+    });
+
+    it('is not cut when the line dialled after it drops: only what that line carried is', async () => {
+        const { manager, records, states, server, answers } = await saysGoodbye(3);
+
+        await waitFor(() => {
+            expect(states.filter(({ state }) => state === 'open')).toHaveLength(2);
+        });
+        await manager.calls.start(call('Chat', 'two'));
+        await waitFor(() => {
+            expect(answers).toHaveLength(2);
+        });
+        server.sessions[1]?.destroy();
+
+        await waitFor(() => {
+            expect(told(records, 'two')).toContain('lost');
+        });
+        answers[0]?.();
+        await waitFor(() => {
+            expect(endOf(records)).toMatchObject({ code: 0 });
+        });
+        expect(told(records)).not.toContain('lost');
+    });
+
+    it('is cancelled by a disconnect of a connection that is only held for it', async () => {
+        const { manager, records, states } = await saysGoodbye(0);
+
+        await waitFor(() => {
+            expect(states.some(({ attempt }) => attempt === 0)).toBe(true);
+        });
+        await manager.close({ connectionId: ID });
+
+        expect(endOf(records)).toMatchObject({ code: 1, source: 'client' });
+        expect(states.slice(-2).map(({ state }) => state)).toEqual(['closing', 'closed']);
+        expect(() => manager.calls.channel(ID)).toThrow(ConnectionManagerError);
+    });
+
+    it('lets that connection go when every call of it is cancelled at once', async () => {
+        const { manager, records, states } = await saysGoodbye(0);
+
+        await waitFor(() => {
+            expect(states.some(({ attempt }) => attempt === 0)).toBe(true);
+        });
+        await manager.calls.cancelAll(ID);
+
+        expect(endOf(records)).toMatchObject({ code: 1, source: 'client' });
+        expect(() => manager.calls.channel(ID)).toThrow(ConnectionManagerError);
     });
 });
 

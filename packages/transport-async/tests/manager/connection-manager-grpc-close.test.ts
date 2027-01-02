@@ -141,7 +141,7 @@ describe('the calls of a connection that ends', () => {
         expect(causes.filter((cause) => cause !== '')).toHaveLength(2);
     });
 
-    it('says why a call was lost when its server said goodbye and never answered', async () => {
+    it('leaves a call to its line after a goodbye, and gives it up when that line goes', async () => {
         const server = await started(startRawServer(() => undefined));
         const { manager, log, causes } = await logged(server.url);
 
@@ -149,8 +149,14 @@ describe('the calls of a connection that ends', () => {
         server.sessions[0]?.goaway(constants.NGHTTP2_NO_ERROR, 1);
 
         await waitFor(() => {
+            expect(log).toContain('closed');
+        });
+        expect(of(log, 'one')).toEqual(['one start']);
+        server.sessions[0]?.destroy();
+
+        await waitFor(() => {
             expect(of(log, 'one')).toEqual(['one start', 'one lost']);
         });
-        expect(causes).toEqual(['The server closed the connection: GOAWAY NO_ERROR']);
+        expect(causes).toHaveLength(1);
     });
 });

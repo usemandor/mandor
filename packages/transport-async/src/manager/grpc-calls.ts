@@ -3,6 +3,7 @@ import type { GrpcChannel } from '@mandor/grpc';
 import {
     cancelCall,
     cancelCalls,
+    callsEnded,
     grpcChannelOf,
     endSending,
     sendOnCall,
@@ -49,6 +50,7 @@ export class GrpcCalls {
         return this.on(connectionId, (connection) => {
             cancelCalls(connection);
             connection.batcher.flush();
+            callsEnded(connection);
         });
     }
 

@@ -34,12 +34,20 @@ function liveCall(connection: LiveConnection, callId: string): LiveCall {
     return live;
 }
 
+/** Said after calls left the book: a connection that gave up is held until its last one ends. */
+export function callsEnded(connection: LiveConnection): void {
+    if (connection.calls.size === 0) {
+        connection.whenCallsEnd?.();
+    }
+}
+
 /** What a report changes of the book, once its line is written. */
 const AFTER: Readonly<
     Partial<Record<CallReport['kind'], (connection: LiveConnection, live: LiveCall) => void>>
 > = {
     end: (connection, { callId }) => {
         connection.calls.delete(callId);
+        callsEnded(connection);
     },
     sent: sayHalfClose,
     // What never left took with it the half-close said after it.
@@ -104,7 +112,8 @@ export function startCall(connection: LiveConnection, request: StartCallRequest)
     const { callId, contract, method, message, origin } = request;
     const name = method.path.slice(1);
     const settings = connection.request.grpc;
-    const book = { callId, method: name, origin, pending: new Map(), owesHalfClose: false };
+    const line = connection.client;
+    const book = { callId, line, method: name, origin, pending: new Map(), owesHalfClose: false };
     const call = channel.call({
         contract,
         method,
@@ -171,18 +180,22 @@ const CANCELLED: GrpcStatus = {
 };
 
 /**
- * Gives up every call still alive, each with its last line: what was not said sent did not leave.
- * None of them is asked again, and nothing more of them is told.
+ * Gives up calls, each with its last line: what was not said sent did not leave. None of them is
+ * asked again, and nothing more of them is told.
  */
-function giveUp(connection: LiveConnection, { frame, status }: GivenUp): void {
-    for (const [callId, live] of connection.calls) {
+function giveUp(
+    connection: LiveConnection,
+    calls: Iterable<LiveCall>,
+    { frame, status }: GivenUp,
+): void {
+    for (const live of calls) {
         for (const index of [...live.pending.keys()]) {
             connection.batcher.record({ ...writtenRecord(live, index), unsent: true });
         }
 
         connection.batcher.record(callRecord(live, { direction: 'in', frame, status }));
         live.call.dispose();
-        connection.calls.delete(callId);
+        connection.calls.delete(live.callId);
     }
 }
 
@@ -195,23 +208,23 @@ function causeOf({ lastError }: LiveConnection): GrpcStatus | undefined {
     return { code: 14, name: 'UNAVAILABLE', message: lastError.message, source: 'client' };
 }
 
-/** Gives up every call still alive as lost: nobody knows how it ended. */
-export function cutCalls(connection: LiveConnection): void {
-    giveUp(connection, { frame: 'lost', status: causeOf(connection) });
-}
-
 /** Ends every call still alive as cancelled by this side: its connection is being let go. */
 export function cancelCalls(connection: LiveConnection): void {
-    giveUp(connection, { frame: 'end', status: CANCELLED });
+    giveUp(connection, connection.calls.values(), { frame: 'end', status: CANCELLED });
 }
 
-/** A drop cuts the calls, unless the server said goodbye: then those in flight still finish. */
+/**
+ * Gives up as lost the calls of the line that dropped: nobody knows how they ended. A server that
+ * said goodbye leaves those in flight to finish, on that line and on no other that drops later.
+ */
 export function cutDroppedCalls(connection: LiveConnection): void {
-    const { lastError } = connection;
+    const { client, lastError } = connection;
 
     if (lastError instanceof GrpcDownError && lastError.down === 'goaway') {
         return;
     }
 
-    cutCalls(connection);
+    const dropped = [...connection.calls.values()].filter(({ line }) => line === client);
+
+    giveUp(connection, dropped, { frame: 'lost', status: causeOf(connection) });
 }

@@ -1,7 +1,7 @@
 import { keptAnswerOf } from '../client/server-answer.js';
 import { cancelAcks, loseAcks } from './ack-waiting.js';
 import { forgetCalls } from './call-book.js';
-import { cancelCalls, cutCalls, cutDroppedCalls } from './call-operations.js';
+import { cancelCalls, cutDroppedCalls } from './call-operations.js';
 import type { LiveConnection } from './live-connection.js';
 import { cancelPendingOpen } from './open-closure.js';
 import { forgetOperations, rejectAnswers } from './operation-book.js';
@@ -69,6 +69,7 @@ export function disposeConnection(connection: LiveConnection): void {
  * A connection that ended for good leaves the map, as a close by the user does: it held the
  * headers and the keys it opened with, and nothing closes an id whose view reads it as ended
  * — not leaving the origin either — so kept, they outlived the origin they were resolved from.
+ * One with a call that outlived a GOAWAY stays until that call ends: it is still to be heard.
  */
 export function releaseConnection(
     held: Map<string, LiveConnection>,
@@ -77,9 +78,16 @@ export function releaseConnection(
 ): void {
     const { connectionId } = connection.request;
 
-    // A call that outlived a GOAWAY has nowhere left to report to.
-    cutCalls(connection);
     connection.batcher.flush();
+
+    if (connection.calls.size > 0) {
+        connection.whenCallsEnd = () => {
+            releaseConnection(held, closing, connection);
+        };
+
+        return;
+    }
+
     retireConnection(connection);
 
     if (held.get(connectionId) === connection) {

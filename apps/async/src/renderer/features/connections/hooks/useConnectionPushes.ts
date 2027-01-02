@@ -77,6 +77,12 @@ const ROWS_NAME_THEIR_EVENT: Readonly<Record<ConnectionTransport, boolean>> = {
  */
 const ENDS_OPERATIONS: ReadonlySet<WsState> = new Set<WsState>(['closing', 'error']);
 
+/**
+ * A gRPC call is not ended by an error: main ends each with a line of its own, and one that
+ * outlived a GOAWAY goes on past it, still to be written to and cancelled.
+ */
+const ENDED_BY_LINES: ReadonlySet<ConnectionTransport | undefined> = new Set(['grpc']);
+
 /** Each dial asks its subscriptions anew: what the socket before was granted is over. */
 const ENDS_SUBSCRIPTIONS: ReadonlySet<WsState> = new Set<WsState>([
     'closed',
@@ -88,6 +94,12 @@ const ENDS_SUBSCRIPTIONS: ReadonlySet<WsState> = new Set<WsState>([
 
 function transportOf(connectionId: string): ConnectionTransport | undefined {
     return selectTransportFor(connectionId)(connectionsStore.getState());
+}
+
+function endsOperations({ connectionId, state }: WsStatePush): boolean {
+    const outlives = state === 'error' && ENDED_BY_LINES.has(transportOf(connectionId));
+
+    return ENDS_OPERATIONS.has(state) && !outlives;
 }
 
 function closureOf(push: WsStatePush): WsStatePush['closure'] {
@@ -124,7 +136,7 @@ function followSocketStates(onFallen: (connectionId: string) => void): () => voi
             liveBrokerStore.getState().forgetSubscriptions(push.connectionId);
         }
 
-        if (ENDS_OPERATIONS.has(push.state)) {
+        if (endsOperations(push)) {
             liveOperationsStore.getState().clear(push.connectionId);
         }
 
