@@ -11,6 +11,7 @@ type GrpcOpenReason =
     | 'tls-client-cert'
     | 'tls-client-required'
     | 'tls-mismatch'
+    | 'tls-versions'
     | 'tls-plain'
     | 'tls-cut'
     | 'foreign'
@@ -28,6 +29,7 @@ const REASON_OF_FAILURE: Record<ConnectFailure, GrpcOpenReason> = {
     'client-certificate': 'tls-client-cert',
     'client-certificate-required': 'tls-client-required',
     'tls-mismatch': 'tls-mismatch',
+    'tls-versions': 'tls-versions',
     'server-without-tls': 'tls-plain',
     'tls-cut': 'tls-cut',
     'no-http2': 'foreign',

@@ -3,6 +3,8 @@ export { SyncSendError } from './send/sync-send-error.js';
 export { sendReasonOf } from './send/send-reason-of.js';
 export { cutResponseOf } from './send/cut-response-of.js';
 export type { SyncSendReason } from './send/sync-send-reason.js';
+export { assertUsableTls } from './tls/assert-usable-tls.js';
+export { tlsOptionsOf } from './tls/tls-options-of.js';
 export type { CookiePort } from './cookie/cookie-port.js';
 export { withCookieHeader } from './cookie/with-cookie-header.js';
 export { headersOnWire } from './request/wire-headers.js';

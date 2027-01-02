@@ -8,10 +8,12 @@ import {
 } from '@mandor/runner';
 import { DEFAULT_NETWORK_SETTINGS, type NetworkSettings } from '@mandor/schema';
 import {
+    assertUsableTls,
     cutResponseOf,
     headersOnWire,
     sendReasonOf,
     sendRequest,
+    tlsOptionsOf,
     withCookieHeader,
 } from '@mandor/transport-sync';
 
@@ -61,6 +63,8 @@ function transportOf(host: HostHint): CollectionRunDeps['transport'] {
         withCookieHeader,
         headersOnWire,
         cutResponseOf,
+        assertUsableTls,
+        tlsOptionsOf,
         sendReasonOf: (error) =>
             error instanceof UnresolvedHostError ? 'invalid' : sendReasonOf(error),
     };

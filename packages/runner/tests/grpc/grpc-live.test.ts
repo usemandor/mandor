@@ -8,6 +8,7 @@ import { grpcLiveOf } from '../../src/grpc/grpc-live.js';
 import { SHAPE_OF_KIND } from '../../src/grpc/grpc-shape.js';
 import { GrpcTranscript } from '../../src/grpc/grpc-transcript.js';
 import type { LiveAnswer } from '../../src/request/live-answer.js';
+import { TRANSPORT } from '../request/support/send-fixture.js';
 
 /** A window watching: what it was told, in the order it was told. */
 function watcher() {
@@ -92,7 +93,10 @@ describe('how a call reaches its server', () => {
         };
 
         const call = { method: 't.Echo/Unary', message: '', authority: 'other' };
-        const connection = await grpcConnectionOf(network, { wire, call, maxReceiveBytes: 10 });
+        const connection = await grpcConnectionOf(
+            { networkFor: network, transport: TRANSPORT },
+            { wire, call, maxReceiveBytes: 10 },
+        );
 
         expect(asked).toEqual(['grpcs://api.test:443']);
         expect(connection).toMatchObject({

@@ -423,8 +423,8 @@ Mandor Realtime y enviarlos no finge nada. El reparto entre las apps es por lo q
 - La dirección admite `host:puerto` a secas; va sin TLS salvo que diga `grpcs://` o `https://`.
 - La barra: dirección, selector de método con búsqueda (por servicio, con su tipo; pinta hasta 100 y
   dice cuántos faltan) y Enviar. Secciones: Mensaje (JSON con ejemplo desde el tipo, sugerencias y
-  errores en su sitio), Metadata, Auth, Scripts y Ajustes (certificado, authority, deadline, espera
-  de conexión, tope de recepción, valores por defecto, keepalive).
+  errores en su sitio), Metadata, Auth, Scripts y Ajustes (certificado, versiones y cifrados TLS como
+  en HTTP, authority, deadline, espera de conexión, tope de recepción, valores por defecto, keepalive).
 - El contrato es una definición del workspace (`grpc-definitions/`): los textos de los `.proto`,
   nunca una ruta. Se añade con archivos o una carpeta; varios requests la comparten y se administra
   desde el selector. Sin definición, o al elegir el servidor, se pregunta por reflection en cada

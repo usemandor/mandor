@@ -10,6 +10,7 @@ const CAUSES: readonly [RegExp, ConnectFailure][] = [
     [/certificate required|alert number 116/i, 'client-certificate-required'],
     [/alert (bad certificate|certificate unknown|unknown ca)/i, 'client-certificate'],
     [/alert (handshake failure|protocol version)|unsupported protocol/i, 'tls-mismatch'],
+    [/no protocols available|no supported versions/i, 'tls-versions'],
     [
         /self-signed|self signed|unable to (verify|get)|certificate has|altnames|CERT_/i,
         'untrusted-certificate',

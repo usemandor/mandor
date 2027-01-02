@@ -1,3 +1,5 @@
+import type { SecureVersion } from 'node:tls';
+
 import type { MetadataEntry } from '../metadata/metadata-entry.js';
 
 export type GrpcTls = {
@@ -7,6 +9,10 @@ export type GrpcTls = {
     key?: string | undefined;
     pfx?: Uint8Array | undefined;
     passphrase?: string | undefined;
+    /** The versions the handshake is held to, and its suites. Unset leaves the runtime its own. */
+    minVersion?: SecureVersion | undefined;
+    maxVersion?: SecureVersion | undefined;
+    ciphers?: string | undefined;
     /** Off accepts any certificate. On unless the person turns it off. */
     verify?: boolean | undefined;
 };

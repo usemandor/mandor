@@ -15,6 +15,8 @@ export type ConnectFailure =
     | 'client-certificate-required'
     /** No version or cipher of TLS in common, or a server of TLS 1.2 that wants a certificate. */
     | 'tls-mismatch'
+    /** The versions this end allows leave none: the lowest is above the highest. */
+    | 'tls-versions'
     | 'server-without-tls'
     /** The line was cut in the middle of the TLS handshake. */
     | 'tls-cut'

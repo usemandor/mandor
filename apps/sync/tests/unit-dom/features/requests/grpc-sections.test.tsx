@@ -170,6 +170,20 @@ describe('the settings of a gRPC call (GrpcSettings, GrpcNumberRow)', () => {
         expect(onChange).toHaveBeenLastCalledWith({ settings: { validateTls: false } });
     });
 
+    /** A gRPC call dials on its own, and holds its handshake to the same rows as a request. */
+    it('asks the versions and suites of TLS as a request over HTTP does', async () => {
+        const { onChange } = await draw();
+
+        await settings();
+
+        expect(screen.getByRole('combobox', { name: 'Oldest TLS version' })).toBeVisible();
+        expect(screen.getByRole('combobox', { name: 'Newest TLS version' })).toBeVisible();
+        write('Cipher suites', 'ECDHE-RSA-AES128-GCM-SHA256');
+        expect(onChange).toHaveBeenLastCalledWith({
+            settings: { tlsCiphers: 'ECDHE-RSA-AES128-GCM-SHA256' },
+        });
+    });
+
     it('leaves out the default values only when told to', async () => {
         const { onChange, request } = await draw();
 

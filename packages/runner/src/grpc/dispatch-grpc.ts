@@ -56,7 +56,7 @@ async function prepared(
 ): Promise<Prepared> {
     const maxReceiveBytes = receiveBytesOf(maxResponseSizeMiB);
     const dial = { wire, call, maxReceiveBytes };
-    const connection = await grpcConnectionOf(context.networkFor, dial);
+    const connection = await grpcConnectionOf(context, dial);
     const place = { root: context.place.root, workspaceId, definition: call.definition };
     const { contract, missing } = await grpcContractOf(place, {
         ...connection,

@@ -16,10 +16,12 @@ import {
 } from '@mandor/schema';
 import { createWorkspace, writeRepoTree, writeEnvironment } from '@mandor/store-fs';
 import {
+    assertUsableTls,
     cutResponseOf,
     headersOnWire,
     sendReasonOf,
     sendRequest,
+    tlsOptionsOf,
     withCookieHeader,
 } from '@mandor/transport-sync';
 
@@ -45,6 +47,8 @@ export const TRANSPORT: SyncTransport = {
     headersOnWire,
     sendReasonOf,
     cutResponseOf,
+    assertUsableTls,
+    tlsOptionsOf,
 };
 
 /** What a send carries beside the request: the id a cancel names, and whether scripts run. */

@@ -60,7 +60,7 @@ export async function readGrpcContract(
     }
 
     const dial = { wire: resolved.value, call: body, maxReceiveBytes: REFLECTION_BYTES };
-    const connection = await grpcConnectionOf(context.networkFor, dial);
+    const connection = await grpcConnectionOf(context, dial);
     const place = { root: context.place.root, workspaceId: input.workspaceId, definition };
 
     return success(await grpcContractOf(place, { ...connection, signal }));

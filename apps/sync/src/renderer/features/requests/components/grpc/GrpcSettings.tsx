@@ -12,6 +12,7 @@ import { useStore } from 'zustand';
 
 import { REQUEST_DEFAULTS_SECTION } from '../../RequestDefaultsSettings.js';
 import { requestDefaultsStore } from '../../request-defaults-store.js';
+import { RequestTlsSettings } from '../settings/RequestTlsSettings.js';
 
 type GrpcSettingsProps = {
     request: SendableOf<'grpc'>;
@@ -109,21 +110,7 @@ export function GrpcSettings({ onChange, request }: GrpcSettingsProps) {
                     value={grpc.keepaliveMs ?? 0}
                 />
             </SettingsGroup>
-            <SettingsGroup title={words('settingsTls')}>
-                <SettingRow
-                    help={words(editing.values.validateTls ? 'validateTlsHelp' : 'tlsOffHelp')}
-                    inherits={editing.inheritanceOf('validateTls')}
-                    label={words('validateTls')}
-                >
-                    <Switch
-                        checked={editing.values.validateTls}
-                        label={words('validateTls')}
-                        onCheckedChange={(validateTls) => {
-                            editing.change({ validateTls });
-                        }}
-                    />
-                </SettingRow>
-            </SettingsGroup>
+            <RequestTlsSettings editing={editing} />
         </div>
     );
 }

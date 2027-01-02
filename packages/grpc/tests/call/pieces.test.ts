@@ -35,6 +35,9 @@ describe('connectFailureOf', () => {
         ['SSLV3_ALERT_HANDSHAKE_FAILURE', 'tls-mismatch'],
         ['tlsv1 alert protocol version', 'tls-mismatch'],
         ['UNSUPPORTED_PROTOCOL', 'tls-mismatch'],
+        // Versions that leave none, as OpenSSL says it and as BoringSSL does.
+        ['ssl_choose_client_version:no protocols available', 'tls-versions'],
+        ['NO_SUPPORTED_VERSIONS_ENABLED', 'tls-versions'],
         ['unable to verify the first certificate', 'untrusted-certificate'],
         ['packet length too long', 'server-without-tls'],
         ['WRONG_VERSION_NUMBER', 'server-without-tls'],
