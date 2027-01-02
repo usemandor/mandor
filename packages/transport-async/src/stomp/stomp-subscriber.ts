@@ -4,6 +4,7 @@ import type {
     Subscription,
     SubscriptionsChannel,
 } from '../client/subscriptions-channel.js';
+import { encodeStompFrame } from './encode-stomp-frame.js';
 import { StompCommandError } from './stomp-command-error.js';
 import type { StompHeader } from './stomp-frame.js';
 import type { Confirmation } from './stomp-operations.js';
@@ -43,22 +44,24 @@ export class StompSubscriber implements SubscriptionsChannel {
             throw new SubscriptionError('invalid', 'a subscription needs a destination');
         }
 
-        this.replace(destination);
         issued += 1;
 
         const id = String(issued);
         const { ack = 'auto', headers = [] } = stomp;
+        const named: StompHeader[] = [
+            ['destination', destination],
+            ['id', id],
+            ['ack', ack],
+            ...headers,
+        ];
 
+        this.assertWritable(named);
+        this.replace(destination);
         this.ids.set(destination, id);
         this.unacked.subscribed(id, ack);
 
         try {
-            const { confirmed } = await this.ask(id, [
-                ['destination', destination],
-                ['id', id],
-                ['ack', ack],
-                ...headers,
-            ]);
+            const { confirmed } = await this.ask(id, named);
 
             return { stomp: { id: Number(id) }, ...(confirmed ? {} : { unconfirmed: true }) };
         } catch (error) {
@@ -105,6 +108,17 @@ export class StompSubscriber implements SubscriptionsChannel {
             return await this.outbound.command('SUBSCRIBE', headers, receipt);
         } finally {
             this.asking.delete(id);
+        }
+    }
+
+    /** Asked before what stood is let go of: a SUBSCRIBE that cannot be written leaves it. */
+    private assertWritable(headers: readonly StompHeader[]): void {
+        try {
+            const { agreed } = this.outbound.channel();
+
+            encodeStompFrame({ command: 'SUBSCRIBE', headers, body: new Uint8Array() }, agreed);
+        } catch (error) {
+            failed(error);
         }
     }
 

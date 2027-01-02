@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { UnsendableValueError } from '../../src/client/unsendable-value-error.js';
 import { StompOutbound } from '../../src/stomp/stomp-outbound.js';
 import { StompRefusedError } from '../../src/stomp/stomp-refused-error.js';
 import { StompSubscriber } from '../../src/stomp/stomp-subscriber.js';
@@ -34,6 +35,29 @@ describe('the subscriptions of one line (StompSubscriber)', () => {
         expect(line.commands()).toEqual(['SUBSCRIBE', 'UNSUBSCRIBE', 'SUBSCRIBE', 'UNSUBSCRIBE']);
         expect(line.headerAt(3, 'id')).toBe(line.headerAt(2, 'id'));
         outbound.receipts.confirm(receiptOf(3));
+        await expect(ended).resolves.toBeUndefined();
+    });
+
+    /** The broker must not lose what stood to a frame that never leaves. */
+    it('keeps the subscription that stood when the new one cannot be written', async () => {
+        const { line, outbound, receiptOf, subscriber } = subscriberOnALine();
+        const held = subscriber.subscribe(NEWS);
+
+        outbound.receipts.confirm(receiptOf(0));
+        await held;
+
+        const refused = subscriber.subscribe({
+            ...NEWS,
+            stomp: { headers: [['selector', 'a\0b']] },
+        });
+
+        expect(line.commands()).toEqual(['SUBSCRIBE']);
+        await expect(refused).rejects.toBeInstanceOf(UnsendableValueError);
+
+        const ended = subscriber.unsubscribe(NEWS.destination);
+
+        expect(line.headerAt(1, 'id')).toBe(line.headerAt(0, 'id'));
+        outbound.receipts.confirm(receiptOf(1));
         await expect(ended).resolves.toBeUndefined();
     });
 
