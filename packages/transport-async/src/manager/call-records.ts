@@ -1,4 +1,4 @@
-import type { CallReport } from '@mandor/grpc';
+import type { CallReport, MetadataEntry } from '@mandor/grpc';
 
 import { recordOf, type ActivityRecord } from '../activity/activity-record.js';
 import type { GrpcFrameKind, GrpcStatus } from '../grpc/grpc-frame.js';
@@ -49,7 +49,7 @@ const RECORD_OF: { [K in CallReport['kind']]: Recorder<K> } = {
             : callRecord(call, {
                   direction: 'in',
                   frame: 'metadata',
-                  data: JSON.stringify(metadata),
+                  data: JSON.stringify(metadataRead(metadata)),
               }),
     sent: (call, { index }) => writtenRecord(call, index),
     unsent: (call, { index }) => ({ ...writtenRecord(call, index), unsent: true }),
@@ -70,14 +70,27 @@ const RECORD_OF: { [K in CallReport['kind']]: Recorder<K> } = {
         }),
 };
 
+/** Metadata as it reads best: each key with its value, or with all of them when it repeats. */
+function metadataRead(entries: readonly MetadataEntry[]): Record<string, unknown> {
+    const byKey = [...Map.groupBy(entries, ({ key }) => key)];
+
+    return Object.fromEntries(
+        byKey.map(([key, said]) => {
+            const values = said.map(({ value }) => value);
+
+            return [key, values.length === 1 ? values[0] : values];
+        }),
+    );
+}
+
 /** What came with the status, when anything did. */
-function endData(trailers: readonly unknown[], details: readonly unknown[]): string {
+function endData(trailers: readonly MetadataEntry[], details: readonly unknown[]): string {
     if (trailers.length === 0 && details.length === 0) {
         return '';
     }
 
     return JSON.stringify({
-        ...(trailers.length === 0 ? {} : { trailers }),
+        ...(trailers.length === 0 ? {} : { trailers: metadataRead(trailers) }),
         ...(details.length === 0 ? {} : { details }),
     });
 }

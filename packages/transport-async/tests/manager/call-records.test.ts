@@ -38,12 +38,16 @@ describe('what a call puts on the timeline', () => {
             code: 5,
             name: 'NOT_FOUND',
             message: 'no such thing',
-            trailers: [{ key: 'x-trace', value: '1' }],
+            trailers: [
+                { key: 'x-trace', value: '1' },
+                { key: 'x-hop', value: 'a' },
+                { key: 'x-hop', value: 'b' },
+            ],
             details: [],
             source: 'server',
         });
 
-        expect(record?.data).toBe('{"trailers":[{"key":"x-trace","value":"1"}]}');
+        expect(record?.data).toBe('{"trailers":{"x-trace":"1","x-hop":["a","b"]}}');
         expect(record?.grpc?.status).toEqual({
             code: 5,
             name: 'NOT_FOUND',
@@ -80,6 +84,14 @@ describe('what a call puts on the timeline', () => {
             data: 'AQ==',
             reason: 'truncated',
         });
+    });
+
+    it('reads the metadata by its keys', () => {
+        const metadata = [{ key: 'content-type', value: 'application/grpc' }];
+
+        expect(recordOfReport(live(), { kind: 'metadata', metadata })?.data).toBe(
+            '{"content-type":"application/grpc"}',
+        );
     });
 
     it('says nothing of headers that carry nothing', () => {

@@ -93,7 +93,7 @@ type FrameTextProps = {
 
 /** A long topic gives way before it hides the payload; the log is the width it is measured in. */
 const EVENT_NAME =
-    'me-gap-control inline-block max-w-40 truncate align-bottom @lg:max-w-72 @3xl:max-w-none';
+    'me-gap-control inline-block max-w-28 truncate align-bottom @lg:max-w-72 @3xl:max-w-none';
 
 /**
  * The payload, after the name the server gave its event where the row says it; a frame that

@@ -159,10 +159,10 @@ describe('a message that waits for the word of the person (AckActions, useAnswer
     });
 
     it.each([
-        ['acknowledged', true, 'ACK confirmed by the broker'],
-        ['acknowledged', false, 'ACK sent, no answer from the broker'],
-        ['rejected', true, 'NACK confirmed by the broker'],
-        ['rejected', false, 'NACK sent, no answer from the broker'],
+        ['acknowledged', true, 'ACK confirmed'],
+        ['acknowledged', false, 'ACK unanswered'],
+        ['rejected', true, 'NACK confirmed'],
+        ['rejected', false, 'NACK unanswered'],
     ] as const)('says what was %s, receipt %s (brokerFactsOf)', (answered, confirmed, words) => {
         draw({ ...ASKED, answered, answerConfirmed: confirmed });
 

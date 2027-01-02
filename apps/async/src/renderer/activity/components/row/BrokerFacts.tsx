@@ -5,7 +5,8 @@ import { brokerFactsOf } from '../../lib/broker-words.js';
 
 type BrokerFactsProps = { record: ConnectionMessage };
 
-/** What a message of a broker says beside its payload, in gray at the end of its line. */
+/** What a message of a broker says beside its payload, in gray at the end of its line. A long
+ * reason is cut before it takes the room of the payload; the detail says it whole. */
 export function BrokerFacts({ record }: BrokerFactsProps) {
     const messages = useMessages('connections');
     const facts = brokerFactsOf(record, messages);
@@ -15,7 +16,7 @@ export function BrokerFacts({ record }: BrokerFactsProps) {
     }
 
     return (
-        <span className="min-w-0 truncate text-text-secondary" data-part="broker-facts">
+        <span className="max-w-2/5 min-w-0 truncate text-text-secondary" data-part="broker-facts">
             {facts.join(' · ')}
         </span>
     );

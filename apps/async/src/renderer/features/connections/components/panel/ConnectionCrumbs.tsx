@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import type { ConnectionTransport } from '@mandor/schema';
-import { Breadcrumbs, IconButton, type BreadcrumbsField } from '@mandor/ui';
+import { Breadcrumbs, cn, IconButton, type BreadcrumbsField } from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
 
 import { TransportLogo } from '../transport/TransportLogo.js';
@@ -34,19 +34,27 @@ export function ConnectionCrumbs({
     transport,
 }: ConnectionCrumbsProps) {
     const messages = useMessages('connections');
+    const unnamed = parts.length === 0 && field === undefined;
 
     return (
         <div
             className="flex h-header shrink-0 items-center gap-gap-control px-pad-panel"
             data-part="connection-crumbs"
         >
-            {/* Sized by what it names, so a pick beside it shares the band instead of yielding. */}
-            <div className="flex min-w-0 flex-auto items-center">
-                <Breadcrumbs field={field} label={messages('breadcrumbs')} parts={parts}>
-                    <TransportLogo transport={transport} />
-                </Breadcrumbs>
+            <div className="flex min-w-0 flex-auto items-center gap-gap-control">
+                {/*
+                 * Sized by what it names, so a pick beside it shares the band instead of yielding;
+                 * one that names nothing is its logo alone, and the pick reads right after it.
+                 */}
+                <div
+                    className={cn('flex min-w-0 items-center', unnamed ? 'flex-none' : 'flex-auto')}
+                >
+                    <Breadcrumbs field={field} label={messages('breadcrumbs')} parts={parts}>
+                        <TransportLogo transport={transport} />
+                    </Breadcrumbs>
+                </div>
+                {children}
             </div>
-            {children}
             <IconButton icon="close" label={closeLabel} onClick={onClose} />
         </div>
     );
