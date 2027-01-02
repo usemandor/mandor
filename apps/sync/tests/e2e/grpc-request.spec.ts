@@ -66,7 +66,9 @@ async function sendUnary(page: Page): Promise<void> {
 
     await expect(panel.locator('[data-part="response-status"]')).toHaveText('0');
     await expect(panel.locator('[data-part="response-status-pill"]')).toContainText('OK');
-    await expect(panel.getByText('"text": "hola"')).toBeVisible();
+    await expect(panel.locator('[data-part="code-editor"] .view-lines')).toContainText(
+        '"text": "hola"',
+    );
 }
 
 async function readStreamAndStop(page: Page): Promise<void> {

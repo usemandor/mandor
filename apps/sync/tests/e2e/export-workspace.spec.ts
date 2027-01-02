@@ -30,13 +30,25 @@ type Row = { kind?: string; value: string };
 
 type Body = { type: string; file?: string; fields?: Row[] };
 
-type Item = { method?: string; url?: string; body?: Body; variables?: Variable[] };
+type Call = { method: string; message: string };
+
+type Item = {
+    kind?: string;
+    method?: string;
+    url?: string;
+    body?: Body;
+    grpc?: Call;
+    variables?: Variable[];
+};
 
 /** What a line of a form says outside Mandor: the rest of it is Mandor's own. */
 const ROW_KEYS = new Set(['key', 'value', 'enabled', 'kind', 'description']);
 
 /** What every format keeps: each request with its method, url and body, and each open variable in use. */
 type Held = { requests: Record<string, unknown>; variables: string[] };
+
+/** The kinds of item a format has no place for: its export says so and leaves them out. */
+const LEFT_OUT: Record<string, readonly string[]> = { Postman: ['grpc'] };
 
 let sandbox: Sandbox;
 let exportsDir: string;
@@ -66,7 +78,7 @@ function bodyKept({ file, fields, ...body }: Body = { type: 'none' }): unknown {
     };
 }
 
-async function heldOnDisk(name: string): Promise<Held> {
+async function heldOnDisk(name: string, leftOut: readonly string[] = []): Promise<Held> {
     const files = await filesOnDisk(sandbox.repoRoot, name);
     const read = files
         .filter(([label]) => label.endsWith('.yaml'))
@@ -81,10 +93,10 @@ async function heldOnDisk(name: string): Promise<Held> {
     return {
         requests: Object.fromEntries(
             read
-                .filter(([label]) => isRequest(label))
-                .map(([label, { method, url, body }]) => [
+                .filter(([label, { kind = '' }]) => isRequest(label) && !leftOut.includes(kind))
+                .map(([label, { method, url, body, grpc }]) => [
                     label,
-                    { method, url, body: bodyKept(body) },
+                    { method, url, body: bodyKept(body), call: [grpc?.method, grpc?.message] },
                 ]),
         ),
         // The same environment said twice is one here; two that differ are two entries.
@@ -210,7 +222,7 @@ for (const format of ['Postman', 'Insomnia', 'Bruno']) {
         await expect.poll(async () => (await added(before)).length).toBe(1);
 
         const [copy = ''] = await added(before);
-        const sample = await heldOnDisk(NAME);
+        const sample = await heldOnDisk(NAME, LEFT_OUT[format]);
 
         expect(Object.keys(sample.requests).length).toBeGreaterThan(20);
         // A copy may say more: a format with no globals writes them into each collection.

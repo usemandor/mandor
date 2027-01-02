@@ -46,7 +46,9 @@ test('shows the events of an answer before it ends and keeps them once aborted',
 
         await panel.getByRole('option').first().click();
 
-        await expect(panel.getByText('"step": 1')).toBeVisible();
+        await expect(page.locator('[data-part="event-detail"] .view-lines')).toContainText(
+            '"step": 1',
+        );
     } finally {
         await app.close().catch(() => undefined);
         await server.close();

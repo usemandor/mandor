@@ -185,7 +185,7 @@ test('a curl pasted in the import opens as a request of its own, standing in its
         .getByRole('button', { name: 'Import a document' })
         .click();
 
-    const field = page.getByRole('textbox', { name: 'Paste a curl command' });
+    const field = page.getByRole('textbox', { name: 'Paste a curl or grpcurl command' });
 
     await expect(field).toBeFocused();
     await pasteInto(field, `curl '${server.origin}/imported' \\\n  -H 'Accept: text/plain'`);
