@@ -58,7 +58,7 @@ function asTravelled(
 }
 
 /** The pairs in the order a publish carries them: the library writes them together by name. */
-export function inSentOrder(
+export function togetherByName(
     pairs: readonly (readonly [string, string])[],
 ): (readonly [string, string])[] {
     return pairsOf(wireUserProperties(pairs));

@@ -5,7 +5,7 @@ import { generate, type Packet } from 'mqtt-packet';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { packetGuard } from '../../src/mqtt/mqtt-packet-guard.js';
-import { inSentOrder, wireProperties } from '../../src/mqtt/mqtt-properties.js';
+import { togetherByName, wireProperties } from '../../src/mqtt/mqtt-properties.js';
 import { travelledPairsOf, userPropertyTap } from '../../src/mqtt/mqtt-user-properties.js';
 import { CONNACK_5, publishBytes, userProperty } from '../support/mqtt-bytes.js';
 import { closeAll, connected } from '../support/mqtt-publishing.js';
@@ -93,7 +93,7 @@ describe('the user properties of a PUBLISH as they travelled', () => {
             { protocolVersion: 5 },
         );
 
-        expect(read(bytes)).toEqual(inSentOrder(userProperties));
+        expect(read(bytes)).toEqual(togetherByName(userProperties));
     });
 
     it.each([

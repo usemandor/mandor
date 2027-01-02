@@ -1,5 +1,5 @@
 import type { MessageDelivery } from '../client/message-delivery.js';
-import { inSentOrder } from '../mqtt/mqtt-properties.js';
+import { togetherByName } from '../mqtt/mqtt-properties.js';
 import type { LiveConnection } from './live-connection.js';
 
 function inWireOrder(delivery: MessageDelivery): MessageDelivery {
@@ -9,7 +9,7 @@ function inWireOrder(delivery: MessageDelivery): MessageDelivery {
         return delivery;
     }
 
-    const userProperties = inSentOrder(properties.userProperties);
+    const userProperties = togetherByName(properties.userProperties);
 
     return { ...delivery, properties: { ...properties, userProperties } };
 }
