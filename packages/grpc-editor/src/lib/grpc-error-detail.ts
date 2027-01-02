@@ -2,16 +2,16 @@ import type { ErrorCode } from '@mandor/ipc';
 
 import type { GrpcContractFacts } from './grpc-contract-store.js';
 
+/** A `.proto` that does not compile, and a server that will not describe itself. */
+const TOLD: ReadonlySet<ErrorCode> = new Set<ErrorCode>(['grpc-contract', 'grpc-reflection']);
+
 /**
  * What of a failure of gRPC the person reads besides the words of its code. Which file and line
- * of a `.proto` does not compile is theirs to fix; any other message stays in the log.
+ * of a `.proto` does not compile is theirs to fix, and why a server refused is the server's to
+ * say; any other message stays in the log.
  */
 export function grpcErrorDetail(code: ErrorCode, message: string): string | undefined {
-    if (code !== 'grpc-contract') {
-        return undefined;
-    }
-
-    return message;
+    return TOLD.has(code) ? message : undefined;
 }
 
 /** Why the contract could not be read, and where in its files when it is them. */

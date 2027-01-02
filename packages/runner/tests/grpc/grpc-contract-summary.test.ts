@@ -31,6 +31,7 @@ describe('the summary of a contract', () => {
     it('lists each method with its path without the leading slash, its kind and an example', async () => {
         const summary = grpcContractSummary(await contract(), [
             { service: 'shop.Gone', reason: 'not served' },
+            { service: 'shop.Closed', reason: 'permission denied', denied: true },
         ]);
         const method = summary.services[0]?.methods[0];
 
@@ -41,7 +42,7 @@ describe('the summary of a contract', () => {
             input: 'shop.Order',
         });
         expect(JSON.parse(method?.example ?? '')).toMatchObject({ customerId: '' });
-        expect(summary.missing).toEqual(['shop.Gone']);
+        expect(summary.missing).toEqual(['shop.Gone', 'shop.Closed (permission denied)']);
     });
 
     it('writes a schema per message, once, following the ones it reaches', async () => {

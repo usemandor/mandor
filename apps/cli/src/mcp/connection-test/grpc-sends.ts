@@ -71,16 +71,15 @@ export function newGrpcCalls(): SentCalls {
     return { contracts: createChannelContracts(), open: new Map() };
 }
 
-async function contractFor({ target, socket, calls }: CallThrough): Promise<Contract> {
+async function contractFor({ target, socket, calls }: CallThrough) {
     const { place, open, connection } = target;
     const definition = connection.grpc?.definition;
     // A saved definition is read off the disk: only a server that is asked needs the channel.
     const channel =
         definition === undefined ? socket.manager.calls.channel(open.connectionId) : undefined;
     const where = { root: place.root, workspaceId: open.workspaceId, definition };
-    const found = await calls.contracts.of(where, channel);
 
-    return found.contract;
+    return calls.contracts.of(where, channel);
 }
 
 /** Writes on the open call of the method, or starts one. */
@@ -125,8 +124,8 @@ export async function preparedGrpcMessage(
     { method, payload, schema }: SavedCall,
 ): Promise<() => Promise<CallOutcome>> {
     const { place, open, scripts } = through.target;
-    const contract = await contractFor(through);
-    const named = methodNamed(contract, method);
+    const { contract, missing } = await contractFor(through);
+    const named = methodNamed(contract, method, missing);
     const { message, withheld, withheldCauses } = await resolveWsCall(
         place,
         { workspaceId: open.workspaceId, itemPath: path, message: wireJson(payload) },

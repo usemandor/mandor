@@ -11,10 +11,16 @@ export type Descriptors = {
     services: readonly string[];
     files: readonly FileDescriptor[];
     /** What the server said of each service it gave no file for. */
-    refused: ReadonlyMap<string, string>;
+    refused: ReadonlyMap<string, Refusal>;
     /** Imports the server was asked for and did not send. */
     withheld: ReadonlySet<string>;
 };
+
+/** Why no file came. `denied` is a server that will not say, not one that has no such service. */
+export type Refusal = { reason: string; denied: boolean };
+
+/** The gRPC status of a symbol the server does not have. */
+const NOT_FOUND = 5;
 
 type Ask = (request: ReflectionRequest) => Promise<ReflectionAnswer>;
 
@@ -28,7 +34,7 @@ type Held = { files: Map<string, FileDescriptor>; declared: Set<string> };
 export async function readDescriptors(ask: Ask, named?: readonly string[]): Promise<Descriptors> {
     const held: Held = { files: new Map(), declared: new Set() };
     const { files } = held;
-    const refused = new Map<string, string>();
+    const refused = new Map<string, Refusal>();
     const withheld = new Set<string>();
     const services = named ?? (await listedServices(ask));
 
@@ -38,10 +44,10 @@ export async function readDescriptors(ask: Ask, named?: readonly string[]): Prom
             continue;
         }
 
-        const reason = keep(held, await ask({ fileContainingSymbol: service }));
+        const refusal = keep(held, await ask({ fileContainingSymbol: service }));
 
-        if (reason !== undefined) {
-            refused.set(service, reason);
+        if (refusal !== undefined) {
+            refused.set(service, refusal);
         }
     }
 
@@ -70,7 +76,7 @@ async function listedServices(ask: Ask): Promise<string[]> {
 }
 
 /** Adds the files of an answer; returns why when it brought none. */
-function keep(held: Held, answer: ReflectionAnswer): string | undefined {
+function keep(held: Held, answer: ReflectionAnswer): Refusal | undefined {
     const sent = answer.fileDescriptorResponse?.fileDescriptorProto ?? [];
 
     for (const file of sent.map(decodeFile)) {
@@ -82,9 +88,14 @@ function keep(held: Held, answer: ReflectionAnswer): string | undefined {
         throw new ReflectionError('failed', `the server sent over ${String(MAX_FILES)} files`);
     }
 
-    return sent.length > 0
-        ? undefined
-        : (answer.errorResponse?.errorMessage ?? 'the server sent no descriptor');
+    return sent.length > 0 ? undefined : refusalOf(answer);
+}
+
+function refusalOf({ errorResponse }: ReflectionAnswer): Refusal {
+    const reason = errorResponse?.errorMessage ?? 'the server sent no descriptor';
+    const denied = errorResponse !== undefined && errorResponse.errorCode !== NOT_FOUND;
+
+    return { reason, denied };
 }
 
 /** The full names of the services of a file, as a server lists them. */

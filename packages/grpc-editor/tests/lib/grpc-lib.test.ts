@@ -69,10 +69,11 @@ describe('what is said of a method and of a failure', () => {
         expect(wholeNameOf('')).toBeUndefined();
     });
 
-    it('reads the message only of a definition that does not compile', () => {
+    it('reads the message of a definition that does not compile and of a refusal', () => {
         const facts = { contract: null, detail: 'a.proto:3', loading: false, revision: 0 };
 
         expect(grpcErrorDetail('grpc-contract', 'a.proto:3')).toBe('a.proto:3');
+        expect(grpcErrorDetail('grpc-reflection', 'denied')).toBe('denied');
         expect(grpcErrorDetail('unknown', 'secret stack')).toBeUndefined();
         expect(grpcFailureLines({ ...facts, error: null }, String)).toEqual([]);
         expect(grpcFailureLines({ ...facts, error: 'unknown' }, String)).toEqual(['unknown']);

@@ -28,6 +28,8 @@ export type GrpcSockets = ScriptSockets & {
     openAndWait: (url?: string) => Promise<void>;
     contract: (definition?: string) => Promise<Result<unknown>>;
     start: (callId: string, message?: string, method?: string) => Promise<Result<Empty>>;
+    /** Starts a call of what the server of the connection describes, with no definition. */
+    startAsServed: (callId: string, method: string) => Promise<Result<Empty>>;
     send: (callId: string, message: string) => Promise<Result<Empty>>;
     end: (callId: string) => Promise<Result<Empty>>;
     cancel: (callId: string) => Promise<Result<Empty>>;
@@ -75,6 +77,7 @@ export async function startGrpcSockets(): Promise<GrpcSockets> {
                 definition,
                 ...(message === undefined ? {} : { message }),
             }),
+        startAsServed: (callId, method) => ask(CHANNELS.wsCallStart, { ...place, callId, method }),
         send: (callId, message) => ask(CHANNELS.wsCallSend, { ...place, callId, message }),
         end: (callId) => ask(CHANNELS.wsCallEnd, { callId }),
         cancel: (callId) => ask(CHANNELS.wsCallCancel, { callId }),

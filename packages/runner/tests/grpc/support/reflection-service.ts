@@ -3,7 +3,7 @@ import type { Server } from '@grpc/grpc-js';
 import { FOUND, LACKING } from './echo-descriptor.js';
 
 /** How a server that describes itself behaves, and what it was asked. */
-export type Reflection = { delayMs?: number; asked: string[] };
+export type Reflection = { delayMs?: number; asked: string[]; answer?: Buffer | undefined };
 
 /** `fileContainingSymbol` is field 4 of a question; anything else is recorded as the list. */
 function symbolOf(question: Buffer): string {
@@ -11,7 +11,7 @@ function symbolOf(question: Buffer): string {
 }
 
 /** Serves reflection `v1`, knowing the echo service and nothing else. */
-export function addReflection(server: Server, { asked, delayMs = 0 }: Reflection): void {
+export function addReflection(server: Server, reflection: Reflection): void {
     server.addService(
         {
             ServerReflectionInfo: {
@@ -29,11 +29,13 @@ export function addReflection(server: Server, { asked, delayMs = 0 }: Reflection
                 call.on('error', () => undefined);
                 call.on('data', (question: Buffer) => {
                     const symbol = symbolOf(question);
+                    const known = symbol === 't.Echo' ? FOUND : LACKING;
+                    const { asked, answer = known, delayMs = 0 } = reflection;
 
                     asked.push(symbol);
 
                     // timing-policy: a server slower to describe itself than to answer is the subject.
-                    setTimeout(() => call.write(symbol === 't.Echo' ? FOUND : LACKING), delayMs);
+                    setTimeout(() => call.write(answer), delayMs);
                 });
                 call.on('end', () => {
                     call.end();

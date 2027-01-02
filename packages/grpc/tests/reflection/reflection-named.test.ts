@@ -43,6 +43,17 @@ describe('a reading of the services it is asked for', () => {
         expect(missing).toEqual([{ service: 'shop.Ghost', reason: 'not found' }]);
     });
 
+    it('tells one the server will not describe from one it does not have', async () => {
+        const errorResponse = { errorCode: 7, errorMessage: 'permission denied' };
+        const { missing } = await readOnly(['shop.Shop'], {
+            answer: () => ({ errorResponse }),
+        });
+
+        expect(missing).toStrictEqual([
+            { service: 'shop.Shop', reason: 'permission denied', denied: true },
+        ]);
+    });
+
     it('is no failure when the server knows none of them', async () => {
         const { names, missing } = await readOnly(['shop.Ghost']);
 

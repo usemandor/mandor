@@ -42,8 +42,8 @@ async function start(
     // A definition is read off the disk: only a server that is asked needs the channel.
     const channel = definition === undefined ? deps.manager.calls.channel(connectionId) : undefined;
     const where = { root: place.root, workspaceId, definition };
-    const { contract } = await deps.contracts.of(where, channel);
-    const method = methodNamed(contract, data.method);
+    const { contract, missing } = await deps.contracts.of(where, channel);
+    const method = methodNamed(contract, data.method, missing);
     const written =
         message === undefined
             ? undefined

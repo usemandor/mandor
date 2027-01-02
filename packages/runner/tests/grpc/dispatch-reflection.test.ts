@@ -2,15 +2,18 @@ import { grpcRequestItemSchema } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { startSendFixture, type SendFixture } from '../request/support/send-fixture.js';
+import { DENIED } from './support/echo-descriptor.js';
 import { type EchoServer, startEchoServer } from './support/grpc-server.js';
+import type { Reflection } from './support/reflection-service.js';
 
 let fixture: SendFixture;
 let server: EchoServer;
-const reflection = { asked: [] as string[], delayMs: 0 };
+const reflection: Reflection = { asked: [] };
 
 beforeEach(async () => {
     reflection.asked = [];
     reflection.delayMs = 0;
+    reflection.answer = undefined;
     server = await startEchoServer(reflection);
     fixture = await startSendFixture();
 });
@@ -20,10 +23,15 @@ afterEach(async () => {
     await fixture.stop();
 });
 
-async function codeOf(method: string, deadlineMs?: number): Promise<string> {
+function sent(method: string, deadlineMs?: number) {
     const grpc = { method, message: '{ "text": "hi" }', deadlineMs };
     const parsed = grpcRequestItemSchema.parse({ name: 'Call', url: server.url, grpc });
-    const result = await fixture.sendSaved({ kind: 'grpc', ...parsed });
+
+    return fixture.sendSaved({ kind: 'grpc', ...parsed });
+}
+
+async function codeOf(method: string, deadlineMs?: number): Promise<string> {
+    const result = await sent(method, deadlineMs);
 
     return result.ok ? 'sent' : result.error.code;
 }
@@ -37,6 +45,14 @@ describe('sending a request its server describes', () => {
     it('says there is no such method when the server does not know its service', async () => {
         expect(await codeOf('t.Ghost/Unary')).toBe('grpc-method');
         expect(reflection.asked).toEqual(['t.Ghost']);
+    });
+
+    it('says why a server would not describe the service of its method', async () => {
+        reflection.answer = DENIED;
+
+        await expect(sent('t.Echo/Unary')).resolves.toMatchObject({
+            error: { code: 'grpc-reflection', message: 'not for you' },
+        });
     });
 
     it('reads the contract in its own time, not in the deadline of the call', async () => {

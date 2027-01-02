@@ -32,3 +32,5 @@ const ECHO = Buffer.from([
 /** What reflection answers with the file that declares a symbol, and for one it lacks. */
 export const FOUND = Buffer.from(field(4, field(1, [...ECHO])));
 export const LACKING = Buffer.from(field(7, [...number(1, 5), ...field(2, 'not found')]));
+/** PERMISSION_DENIED: a server that has the symbol and will not describe it. */
+export const DENIED = Buffer.from(field(7, [...number(1, 7), ...field(2, 'not for you')]));

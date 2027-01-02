@@ -4,13 +4,14 @@ import { rootFromDescriptors } from '../contract/root-from-descriptors.js';
 import { wordsOfThrown } from '../words-of-thrown.js';
 
 import { isUnimplemented } from './error-of-end.js';
-import { type Descriptors, readDescriptors } from './read-descriptors.js';
+import { type Descriptors, readDescriptors, type Refusal } from './read-descriptors.js';
 import { ReflectionError } from './reflection-error.js';
 import type { ReflectionVersion } from './reflection-proto.js';
 import { type ReflectionOptions, ReflectionStream } from './reflection-stream.js';
 
 /** A service listed by the server, or asked for by name, that it then does not describe. */
-export type MissingService = { service: string; reason: string };
+/** A service the contract says nothing about. `denied` is one the server would not describe. */
+export type MissingService = { service: string; reason: string; denied?: true };
 
 export type ReflectedContract = {
     contract: Contract;
@@ -66,10 +67,13 @@ function missingOf({ services, refused }: Descriptors, contract: Contract): Miss
 
     return [...new Set(services)]
         .filter((service) => !described.has(service))
-        .map((service) => ({
-            service,
-            reason: refused.get(service) ?? 'the server sent no file that declares it',
-        }));
+        .map((service) => missingService(service, refused.get(service)));
+}
+
+function missingService(service: string, refusal: Refusal | undefined): MissingService {
+    const reason = refusal?.reason ?? 'the server sent no file that declares it';
+
+    return refusal?.denied === true ? { service, reason, denied: true } : { service, reason };
 }
 
 function rootOf(files: Descriptors['files'], withheld: Descriptors['withheld']) {

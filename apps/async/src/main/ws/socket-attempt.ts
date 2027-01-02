@@ -120,6 +120,7 @@ function codeOfGrpc(error: unknown): ErrorCode | undefined {
 const SAID_WHOLE: ReadonlySet<ErrorCode> = new Set([
     'grpc-contract',
     'grpc-message',
+    'grpc-reflection',
     'grpc-request-invalid',
 ]);
 

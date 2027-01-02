@@ -11,6 +11,11 @@ function methodView(contract: Contract, method: MethodSummary): GrpcMethodView {
     return { path: method.path.slice(1), name, kind, input, comment, example };
 }
 
+/** A service the server would not describe is named with what it said. */
+function namedMissing({ service, reason, denied }: MissingService): string {
+    return denied === true ? `${service} (${reason})` : service;
+}
+
 /** A contract as the window reads it: its methods, and what each one takes. */
 export function grpcContractSummary(
     contract: Contract,
@@ -26,6 +31,6 @@ export function grpcContractSummary(
     return {
         services,
         definitions: JSON.stringify(grpcMessageSchemas(contract, inputs)),
-        missing: missing.map((entry) => entry.service),
+        missing: missing.map(namedMissing),
     };
 }

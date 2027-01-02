@@ -37,6 +37,12 @@ function texts(direction: 'in' | 'out'): unknown[] {
     );
 }
 
+/** Answers every question for a file with this refusal, and the list as it would. */
+function refusing(errorResponse: object) {
+    return ({ fileContainingSymbol }: { fileContainingSymbol?: string }) =>
+        fileContainingSymbol === undefined ? undefined : { errorResponse };
+}
+
 function refusal(code: string) {
     return { ok: false, error: { code } };
 }
@@ -61,6 +67,26 @@ describe('the contract of a gRPC connection', () => {
             await expect(sockets.contract()).resolves.toMatchObject({
                 ok: true,
                 value: { services: [{ name: 'shop.Shop' }] },
+            });
+        } finally {
+            server.stop();
+        }
+    });
+
+    it('says why the server would not describe a service, read or called', async () => {
+        const errorResponse = { errorCode: 7, errorMessage: 'permission denied' };
+        const server = await startReflectionServer({ answer: refusing(errorResponse) });
+
+        try {
+            await sockets.openAndWait(server.url);
+            await expect(sockets.contract()).resolves.toMatchObject({
+                ok: true,
+                value: { missing: ['shop.Shop (permission denied)'] },
+            });
+            await expect(
+                sockets.startAsServed(randomUUID(), 'shop.Shop/Get'),
+            ).resolves.toMatchObject({
+                error: { code: 'grpc-reflection', answer: 'permission denied' },
             });
         } finally {
             server.stop();

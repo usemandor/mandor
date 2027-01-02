@@ -92,7 +92,9 @@ describe('readDescriptors', () => {
             ),
         );
 
-        expect([...found.refused]).toEqual([['a.B', 'the server sent no descriptor']]);
+        const reason = 'the server sent no descriptor';
+
+        expect([...found.refused]).toEqual([['a.B', { reason, denied: false }]]);
     });
 });
 
