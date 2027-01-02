@@ -22,6 +22,7 @@ function endingOf({ code, cancelled = false, trailers = [] }: Given): Ending {
         status,
         record,
         contract: ECHO,
+        answersOnce: false,
         proxy: undefined,
         cancelled,
         timedOutAfter: undefined,

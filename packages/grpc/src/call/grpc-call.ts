@@ -1,6 +1,5 @@
 import { type ClientDuplexStream, status as Status, type StatusObject } from '@grpc/grpc-js';
 
-import type { MethodKind } from '../contract/contract.js';
 import { fromRawHeaders } from '../metadata/from-raw-headers.js';
 import { toMetadata } from '../metadata/to-metadata.js';
 import type { StreamRequest } from '../network/grpc-link.js';
@@ -14,17 +13,10 @@ import type { ChannelCallOptions } from './call-options.js';
 import type { CallEnd } from './call-report.js';
 import type { CallRoute } from './call-route.js';
 import { listenStream } from './listen-stream.js';
+import { MESSAGE_COUNTS } from './message-counts.js';
 import { type MessageReading, readLeftMessages, readMessage } from './read-message.js';
 import { ReportQueue } from './report-queue.js';
 import { SendingSide } from './sending-side.js';
-
-/** Methods that take one message: the sending side closes behind it. */
-const TAKES_ONE: Readonly<Record<MethodKind, boolean>> = {
-    unary: true,
-    server: true,
-    client: false,
-    bidi: false,
-};
 
 type Stream = ClientDuplexStream<Buffer, Buffer>;
 
@@ -96,7 +88,7 @@ export class GrpcCall {
 
         const index = this.sending.add(Buffer.from(contract.encode(method.input, text)));
 
-        if (TAKES_ONE[method.kind]) {
+        if (MESSAGE_COUNTS[method.kind].takesOne) {
             this.end();
         }
 
@@ -218,6 +210,7 @@ export class GrpcCall {
                 status,
                 record: this.record,
                 contract: this.options.contract,
+                answersOnce: MESSAGE_COUNTS[this.options.method.kind].answersOnce,
                 proxy: this.route.proxy,
                 cancelled: this.cancelled,
                 timedOutAfter: this.timedOutAfter,

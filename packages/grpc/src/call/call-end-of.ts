@@ -9,6 +9,7 @@ import { proxyWordsOf } from './proxy-words.js';
 import { finalStatusOf, isPastDeadline } from './final-status.js';
 import { detailsOf } from './details-of.js';
 import { connectFailureOf } from './connect-failure-of.js';
+import { isMiscounted } from './wire-fault.js';
 
 /** A server may send a code the protocol does not name. */
 const NAMES: Readonly<Record<number, string>> = Status;
@@ -83,7 +84,15 @@ function localCause(ending: Ending): Partial<CallEnd> {
     const http = answeredInstead(record);
     const cut = failure === undefined && http === undefined && isCut(ending);
 
-    return { http, failure, ...(cut && { cut }), ...proxyWordsOf(ending, failure) };
+    const miscounted = isMiscounted(ending);
+
+    return {
+        http,
+        failure,
+        ...(cut && { cut }),
+        ...(miscounted && { miscounted }),
+        ...proxyWordsOf(ending, failure),
+    };
 }
 
 /** Cut, and nobody knows why: a stream reset once its time was over is the deadline at work. */

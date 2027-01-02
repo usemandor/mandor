@@ -12,6 +12,8 @@ export type Ending = {
     record: WireRecord;
     /** To open the details of a status; a connection that never carried a call has none. */
     contract: Contract | undefined;
+    /** The method is answered with exactly one message. */
+    answersOnce: boolean;
     /** Host and port of the proxy the call went through. */
     proxy: string | undefined;
     /** The person cancelled. */

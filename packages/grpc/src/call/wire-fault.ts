@@ -7,7 +7,7 @@ import type { Ending, FinalStatus } from './ending.js';
 type Rule = (ending: Ending) => FinalStatus | undefined;
 
 /** First match wins: what the server did say goes before what can be made of the rest. */
-const RULES: readonly Rule[] = [unreadableStatus, notGrpc, unopened, cutShort];
+const RULES: readonly Rule[] = [unreadableStatus, notGrpc, unopened, cutShort, wrongCount];
 
 /**
  * What arrived and is not gRPC. The library ends such a call with no code, with a code that is not
@@ -68,4 +68,31 @@ function cutShort({ status, record }: Ending): FinalStatus | undefined {
     }
 
     return { code: Status.INTERNAL, message: 'The response ended in the middle of a message' };
+}
+
+/**
+ * The server said OK and did not bring the one message of the method: none, or several. A message
+ * cut in half is told as that.
+ */
+export function isMiscounted({ status, record, answersOnce }: Ending): boolean {
+    const saidOk = status.code === Status.OK && record.serverStatus() === Status.OK;
+
+    return (
+        answersOnce &&
+        saidOk &&
+        record.frames.arrived !== 1 &&
+        record.frames.unfinished() === undefined
+    );
+}
+
+function wrongCount(ending: Ending): FinalStatus | undefined {
+    if (!isMiscounted(ending)) {
+        return undefined;
+    }
+
+    const { arrived } = ending.record.frames;
+    const count = arrived === 0 ? 'no message' : `${String(arrived)} messages`;
+    const message = `The server answered OK with ${count}; this method answers with exactly one`;
+
+    return { code: Status.UNIMPLEMENTED, message };
 }

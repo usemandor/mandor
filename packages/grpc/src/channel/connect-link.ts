@@ -74,6 +74,7 @@ function endOf(link: GrpcLink, attempt: Attempt, timedOut: boolean): CallEnd {
         status: { code: Status.UNAVAILABLE, details, metadata: new Metadata() },
         record: new WireRecord(link.maxReceiveBytes, link.dial),
         contract: undefined,
+        answersOnce: false,
         proxy: link.proxy,
         cancelled: false,
         timedOutAfter: timedOut ? attempt.timeoutMs : undefined,

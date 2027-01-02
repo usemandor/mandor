@@ -14,6 +14,7 @@ function late(trailers: string[], cancelled = false): Ending {
         status,
         record: Object.assign(new WireRecord(100), { trailers }),
         contract: ECHO,
+        answersOnce: false,
         proxy: undefined,
         cancelled,
         timedOutAfter: undefined,

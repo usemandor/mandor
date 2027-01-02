@@ -147,11 +147,13 @@ export class GrpcTranscript {
         this.partBytes += Buffer.byteLength(text);
     }
 
-    /** A status of the server that is not OK is part of the answer, after its messages. */
+    /** A status that refuses an answer is part of it, after its messages. */
     private async refused(end: CallEnd): Promise<void> {
         const { shape } = this.options;
 
-        if (end.source !== 'server' || end.code === 0) {
+        const answered = end.source === 'server' || end.miscounted === true;
+
+        if (!answered || end.code === 0) {
             return;
         }
 

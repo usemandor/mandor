@@ -43,10 +43,11 @@ function codeOf({ code, failure, cut }: CallEnd, arrived: boolean): ErrorCode {
 
 /**
  * The refusal a call that ended without the server's own status comes to; none when the server
- * said it, which is an answer whatever the status.
+ * said it, which is an answer whatever the status. One whose OK did not bring the one message of
+ * the method answered too.
  */
 export function endFailureOf(end: CallEnd, arrived: boolean): EndFailure | undefined {
-    if (end.source === 'server') {
+    if (end.source === 'server' || end.miscounted === true) {
         return undefined;
     }
 

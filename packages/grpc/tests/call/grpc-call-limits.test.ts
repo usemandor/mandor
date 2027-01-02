@@ -24,7 +24,7 @@ describe('the numbers and words a person can set', () => {
                 reply(stream, {});
             }),
         );
-        const run = runCall('Unary', { url: server.url, deadlineMs: 0 });
+        const run = runCall('Split', { url: server.url, deadlineMs: 0 });
 
         run.call.send('{}');
 

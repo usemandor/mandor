@@ -39,6 +39,11 @@ export type CallEnd = {
     http?: { status: number; contentType: string | undefined } | undefined;
     failure?: ConnectFailure | undefined;
     /**
+     * The server answered OK with another count of messages than the one its method answers with.
+     * The status is this end's, and the answer is still the server's.
+     */
+    miscounted?: boolean | undefined;
+    /**
      * The call was on its way and its stream or its connection went, with no status of the server
      * and nobody here asking: what it did is unknown.
      */
