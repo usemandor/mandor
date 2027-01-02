@@ -213,24 +213,24 @@ export class GrpcCall {
             await this.record.settled();
         }
 
-        const end = callEndOf({
-            status,
-            record: this.record,
-            contract: this.options.contract,
-            proxy: this.route.proxy,
-            cancelled: this.cancelled,
-            timedOutAfter: this.timedOutAfter,
-            deadline: this.request.deadline,
-            endedAt: this.endedAt,
-        });
+        const end = await this.route.explain(
+            callEndOf({
+                status,
+                record: this.record,
+                contract: this.options.contract,
+                proxy: this.route.proxy,
+                cancelled: this.cancelled,
+                timedOutAfter: this.timedOutAfter,
+                deadline: this.request.deadline,
+                endedAt: this.endedAt,
+            }),
+        );
 
         // Whoever cancelled asked for no more messages.
-        const left = this.cancelled
-            ? []
-            : readLeftMessages(this.reading, this.record, this.route.maxReceiveBytes);
-
-        for (const report of left) {
-            this.queue.push(report);
+        if (!this.cancelled) {
+            this.queue.pushAll(
+                readLeftMessages(this.reading, this.record, this.route.maxReceiveBytes),
+            );
         }
 
         this.settle(end);
@@ -240,10 +240,7 @@ export class GrpcCall {
     private settle(end: CallEnd): void {
         clearTimeout(this.timer);
 
-        for (const index of this.sending.drain()) {
-            this.queue.push({ kind: 'unsent', index });
-        }
-
+        this.queue.pushAll(this.sending.drain().map((index) => ({ kind: 'unsent', index })));
         this.queue.push(end);
         this.release();
     }

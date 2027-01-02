@@ -16,6 +16,7 @@ import { closeForGood } from './close-for-good.js';
 import { credentialsOf } from './credentials-of.js';
 import { DialWhileWanted } from './dial-while-wanted.js';
 import { DEFAULT_MAX_RECEIVE_BYTES, type GrpcConnection } from './grpc-connection.js';
+import { ListenFirst } from './listen-first.js';
 import { parseGrpcUrl } from './parse-grpc-url.js';
 
 export type StreamRequest = {
@@ -47,13 +48,20 @@ export class GrpcLink {
     private readonly prefix: string;
     private readonly dialling: DialWhileWanted;
 
-    /** Throws before touching the network when the URL or the certificates cannot be used. */
-    constructor(connection: GrpcConnection) {
+    /**
+     * Throws before touching the network when the URL or the certificates cannot be used. One that
+     * listens first is slower to open, and is for finding out why another did not.
+     */
+    constructor(connection: GrpcConnection, { listensFirst = false } = {}) {
         const address = parseGrpcUrl(connection.url);
         const { userAgent } = toMetadata(connection.metadata);
         const channel = channelOf(address, connection, userAgent);
 
-        this.dialling = new DialWhileWanted(credentialsOf(address.secure, connection.tls));
+        const credentials = credentialsOf(address.secure, connection.tls);
+
+        this.dialling = new DialWhileWanted(
+            listensFirst ? new ListenFirst(credentials) : credentials,
+        );
         this.prefix = address.prefix;
         this.proxy = channel.proxy;
         this.maxReceiveBytes = connection.maxReceiveBytes ?? DEFAULT_MAX_RECEIVE_BYTES;

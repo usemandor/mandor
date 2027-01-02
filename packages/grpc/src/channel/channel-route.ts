@@ -23,6 +23,8 @@ export function channelRoute(link: GrpcLink, slots: StreamSlots, left: () => voi
 
             return link.stream(record, request);
         },
+        // It had a connection, whatever became of it.
+        explain: (end) => Promise.resolve(end),
         leave: (record) => {
             left();
 

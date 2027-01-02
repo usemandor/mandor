@@ -16,6 +16,12 @@ export class ReportQueue {
         this.after(() => this.handler(report));
     }
 
+    pushAll(reports: readonly CallReport[]): void {
+        for (const report of reports) {
+            this.push(report);
+        }
+    }
+
     /** Runs the task once the reader took everything pushed before it. */
     after(task: () => void | Promise<void>): void {
         this.tail = this.tail

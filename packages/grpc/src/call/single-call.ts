@@ -1,3 +1,4 @@
+import { explainReset } from '../channel/explain-reset.js';
 import { DEFAULT_CONNECT_TIMEOUT_MS } from '../network/grpc-connection.js';
 import { GrpcLink } from '../network/grpc-link.js';
 
@@ -6,18 +7,19 @@ import type { CallRoute } from './call-route.js';
 import { GrpcCall } from './grpc-call.js';
 
 /** A connection made for one call and closed with it. */
-function ownRoute(link: GrpcLink, connectTimeoutMs: number): CallRoute {
+function ownRoute(link: GrpcLink, options: GrpcCallOptions): CallRoute {
     return {
         dial: link.dial,
         proxy: link.proxy,
         maxReceiveBytes: link.maxReceiveBytes,
-        connectTimeoutMs,
+        connectTimeoutMs: options.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS,
         enter: (go) => {
             go();
 
             return false;
         },
         open: (record, request) => link.stream(record, request),
+        explain: (end) => explainReset(end, options),
         leave: (record) => {
             link.close();
 
@@ -38,8 +40,7 @@ function ownRoute(link: GrpcLink, connectTimeoutMs: number): CallRoute {
  */
 export function singleCall(options: GrpcCallOptions): GrpcCall {
     const link = new GrpcLink(options);
-    const timeoutMs = options.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS;
-    const call = new GrpcCall(options, ownRoute(link, timeoutMs));
+    const call = new GrpcCall(options, ownRoute(link, options));
 
     call.dispatch();
 
