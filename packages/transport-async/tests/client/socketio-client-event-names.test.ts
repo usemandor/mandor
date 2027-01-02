@@ -2,7 +2,7 @@
 // keeps are refused with `socketio-reserved-event-error.ts`.
 import { describe, expect, it, vi } from 'vitest';
 
-import type { SocketIoVersion } from '../../src/client/socketio-dial.js';
+import type { SocketIoVersion } from '../../src/client/socketio-version.js';
 import { rawEngineClients } from '../support/raw-engine-client.js';
 
 const connected = rawEngineClients();

@@ -1,7 +1,7 @@
 // How an event the client read reaches its listeners, in both versions of the protocol.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { SocketIoVersion } from '../../src/client/socketio-dial.js';
+import type { SocketIoVersion } from '../../src/client/socketio-version.js';
 import { rawEngineClients } from '../support/raw-engine-client.js';
 
 const connected = rawEngineClients();

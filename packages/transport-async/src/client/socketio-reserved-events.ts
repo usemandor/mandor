@@ -1,4 +1,4 @@
-import type { SocketIoVersion } from './socketio-dial.js';
+import type { SocketIoVersion } from './socketio-version.js';
 import { SocketIoReservedEventError } from './socketio-reserved-event-error.js';
 
 /**

@@ -1,7 +1,7 @@
 // A server that disconnects a socket of `socketio-client.ts` says goodbye: it is no drop.
 import { describe, expect, it, vi } from 'vitest';
 
-import type { SocketIoVersion } from '../../src/client/socketio-dial.js';
+import type { SocketIoVersion } from '../../src/client/socketio-version.js';
 import { rawEngineClients } from '../support/raw-engine-client.js';
 
 const connected = rawEngineClients();

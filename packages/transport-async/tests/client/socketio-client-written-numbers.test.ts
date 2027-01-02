@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type { SocketIoVersion } from '../../src/client/socketio-dial.js';
+import type { SocketIoVersion } from '../../src/client/socketio-version.js';
 import { rawEngineClients } from '../support/raw-engine-client.js';
 
 /** An attachment as each version frames it: the older engine names the packet in its first byte. */

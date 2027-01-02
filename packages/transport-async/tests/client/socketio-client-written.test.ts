@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { SocketIoVersion } from '../../src/client/socketio-dial.js';
+import type { SocketIoVersion } from '../../src/client/socketio-version.js';
 import { type RawEngineServer, startRawEngineServer } from '../support/raw-engine-server.js';
 import { openedSocketIoClient, watchSocketIoClient } from '../support/socketio-client-watch.js';
 

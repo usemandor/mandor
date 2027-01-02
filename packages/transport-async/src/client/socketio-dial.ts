@@ -19,6 +19,7 @@ import { hearEngineRefusals } from './engine-refusals.js';
 import { hearV2Failures, hearV2ServerErrors } from './hear-v2-failures.js';
 import { departuresOf, type Departures } from './socketio-departures.js';
 import { keepV2ReservedEvents } from './keep-v2-reserved-events.js';
+import type { SocketIoVersion } from './socketio-version.js';
 import { PacketTrail } from './packet-trail.js';
 import { pollingAgentOf } from './polling-agent-of.js';
 import { baseAgentOf } from './prepared-agent-of.js';
@@ -32,9 +33,6 @@ import { keepWrittenNumbers } from './written-numbers.js';
 
 /** How the bytes travel underneath the Socket.IO protocol. */
 export type EngineTransport = 'websocket-only' | 'polling-only' | 'polling-then-upgrade';
-
-/** The protocol the server speaks: v3 and v4 share one, v2 is the one before it. */
-export type SocketIoVersion = 'v4' | 'v2';
 
 export type SocketIoDialOptions = {
     /** Where the server mounts Engine.IO. */

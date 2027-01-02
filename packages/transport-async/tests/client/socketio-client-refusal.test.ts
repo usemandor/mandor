@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { serverAnswerOf } from '../../src/client/server-answer.js';
 import { socketFailureReasonOf } from '../../src/client/socket-failure-reason.js';
 import type { SocketIoClientOptions } from '../../src/client/socketio-client.js';
-import type { SocketIoVersion } from '../../src/client/socketio-dial.js';
+import type { SocketIoVersion } from '../../src/client/socketio-version.js';
 import { DEEP_JSON } from '../support/deep-json.js';
 import type { Closable } from '../support/network-servers.js';
 import { rawEngineClients } from '../support/raw-engine-client.js';

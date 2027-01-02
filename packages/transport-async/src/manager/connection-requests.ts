@@ -1,6 +1,7 @@
 import type { KeepaliveSettings } from '../client/keepalive-watchdog.js';
 import type { ClientProxy, ClientTls } from '../client/client-network.js';
-import type { EngineTransport, SocketIoVersion } from '../client/socketio-dial.js';
+import type { EngineTransport } from '../client/socketio-dial.js';
+import type { SocketIoVersion } from '../client/socketio-version.js';
 import type { MessageDelivery } from '../client/message-delivery.js';
 import type { Subscription } from '../client/subscriptions-channel.js';
 import type { StompGreeting } from '../stomp/stomp-greeting.js';

@@ -2,7 +2,7 @@
 // `redirected-error.ts`, in both versions of the protocol.
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { SocketIoVersion } from '../../src/client/socketio-dial.js';
+import type { SocketIoVersion } from '../../src/client/socketio-version.js';
 import type { Closable } from '../support/network-servers.js';
 import { watchManager, type ManagerWatch } from '../support/manager-watch.js';
 import {
