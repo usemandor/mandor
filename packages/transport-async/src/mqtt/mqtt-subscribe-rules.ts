@@ -7,6 +7,8 @@ import type { MqttSubscriptionOptions } from './mqtt-settings.js';
 const MOST_FILTER_BYTES = 65_535;
 const MOST_IDENTIFIER = 268_435_455;
 const SHARED = '$share/';
+/** `$share/{name}/{filter}`: a name free of wildcards, and a filter behind it. */
+const WHOLE_SHARE = /^\$share\/[^+#/]+\/./u;
 const WILDCARD = /[#+]/u;
 const OF_MQTT5 = ['noLocal', 'retainAsPublished', 'retainHandling', 'identifier'] as const;
 
@@ -33,11 +35,17 @@ function isIdentifier(value: number | undefined): boolean {
     );
 }
 
+/** MQTT 5 names the parts of a shared subscription (4.8.2); 3.1.1 reads it as a plain filter. */
+function isBrokenShare({ version5 }: MqttSession, filter: string): boolean {
+    return version5 && filter.startsWith(SHARED) && !WHOLE_SHARE.test(filter);
+}
+
 type Rule = (session: MqttSession, filter: string, options: MqttSubscriptionOptions) => boolean;
 
 /** What no broker takes. */
 const INVALID: readonly Rule[] = [
     (_, filter) => !isFilter(filter),
+    isBrokenShare,
     (_, __, { identifier }) => !isIdentifier(identifier),
     // The protocol forbids No Local on a shared subscription.
     (_, filter, { noLocal }) => noLocal === true && filter.startsWith(SHARED),
@@ -75,8 +83,10 @@ export function assertSubscribable(session: MqttSession, subscription: Subscript
     }
 }
 
-export function assertUnsubscribable({ client, version5 }: MqttSession, filter: string): void {
-    if (!isFilter(filter)) {
+export function assertUnsubscribable(session: MqttSession, filter: string): void {
+    const { client, version5 } = session;
+
+    if (!isFilter(filter) || isBrokenShare(session, filter)) {
         throw new SubscriptionError('invalid', 'the topic filter is not valid');
     }
 

@@ -30,6 +30,22 @@ describe('what may be subscribed to', () => {
         },
     );
 
+    it.each(['$share/g', '$share//a', '$share/g/', '$share/+/a', '$share/#'])(
+        'refuses the shared subscription %s on MQTT 5, and takes it as a filter on 3.1.1',
+        (filter) => {
+            const older = sessionSaying(undefined, false);
+
+            expect(subscribing(filter)).toThrow(expect.objectContaining({ reason: 'invalid' }));
+            expect(() => {
+                assertUnsubscribable(PLAIN, filter);
+            }).toThrow(expect.objectContaining({ reason: 'invalid' }));
+            expect(subscribing(filter, {}, older)).not.toThrow();
+            expect(() => {
+                assertUnsubscribable(older, filter);
+            }).not.toThrow();
+        },
+    );
+
     it.each([0, -1, 1.5, 268_435_456])('refuses the identifier %d', (identifier) => {
         expect(subscribing('a', { identifier })).toThrow(
             expect.objectContaining({ reason: 'invalid' }),
