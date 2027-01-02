@@ -29,8 +29,9 @@ file said.
   `method` it is sent to, as `package.Service/Method`.
 - A connection of `transport: socketio` may carry `verifyCertificate` in `socketio`. Without it the
   certificate is checked, as before, unless the app says otherwise.
-- A workspace of Request may hold requests of `kind: grpc`, with their call under `grpc`, and
-  `grpcDefinitions`: the texts of the `.proto` files those calls are written against.
+- A workspace of Request may hold requests of `kind: grpc`, with their call under `grpc`.
+- A workspace of either app may hold `grpcDefinitions`: the texts of the `.proto` files its calls
+  are written against.
 - A reader of 1.4.0 refuses a file that holds any of these, and reads every other one.
 
 ## What it covers

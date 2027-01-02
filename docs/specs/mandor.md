@@ -383,6 +383,9 @@ que la de WebSocket termina en `/websocket`. En la CLI y el MCP, `test_connectio
 envía, espera por destination y juzga cada mensaje contra el contrato del de su destination; no
 contesta ack ni nack. Mandor no abre transacciones de STOMP.
 
+Una suscripción se anota al leer la respuesta del broker, antes que los mensajes que lleguen pegados a
+ella.
+
 En la actividad, lo que un broker rechaza (un publish, una suscripción, su baja o lo que conteste un
 `ERROR`) lleva la marca roja de los fallos. En un panel angosto ceden el topic y lo que se dijo del
 mensaje, no el payload; el detalle lo dice entero. Lo último que un servidor manda se lista antes de
@@ -916,8 +919,9 @@ test falla si pierde algo sin declararlo.
   que dice de cada uno si es válido y dónde empieza su primer problema). Un test corre el corpus
   por `parseMandorDocument` y por Ajv sobre el JSON Schema: si no dan el mismo veredicto, se
   arregla el esquema zod, no el caso. La 1.4.0 añade los modelos, con sus carpetas y su orden, y las
-  respuestas compartidas; un archivo 1.3.0 se lee igual. La 1.5.0 añade los transportes `sse` y
-  `mqtt`, con sus grupos de ajustes, las suscripciones de una conexión y el item `mqtt`. Una selección lleva los que alcanza, y los
+  respuestas compartidas; un archivo 1.3.0 se lee igual. La 1.5.0 añade los transportes `sse`,
+  `mqtt`, `stomp` y `grpc`, con sus grupos de ajustes, las suscripciones de una conexión, los items
+  de MQTT, STOMP y gRPC, y las definiciones gRPC en las dos apps. Una selección lleva los que alcanza, y los
   fijados, que son de cada persona, no viajan.
 - Cada app tiene su e2e `mandor-round-trip`: siembra la muestra completa, la exporta desde el
   diálogo, la importa en un workspace nuevo y compara las carpetas de los dos en disco, archivo a
@@ -1811,8 +1815,8 @@ cambia.
   usa se lee igual que antes, major es un `BUNDLE_FORMAT` nuevo y su primer número es el formato
   que describe); y la versión de cada app.
 - **Un id no se repite.** Desde la revisión `1.1.1` (un parche: cambia la descripción y entran
-  casos inválidos, la forma del schema no), en las listas de `environments`, `connections` y
-  `graphqlSchemas` el `id` es único, y en `docs` el `name`, sin distinguir mayúsculas: cada uno es
+  casos inválidos, la forma del schema no), en las listas de `environments`, `connections`,
+  `graphqlSchemas` y `grpcDefinitions` el `id` es único, y en `docs` el `name`, sin distinguir mayúsculas: cada uno es
   el nombre de un archivo, y en Windows y macOS `Staging` y `staging` son el mismo. Un archivo que
   repite uno se rechaza entero al leer (`refuseRepeatedIds`, en `schema`), nombrando el valor y la
   línea de la segunda aparición: aceptarlo escribiría la segunda entrada sobre el archivo de la
