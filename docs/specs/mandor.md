@@ -381,7 +381,7 @@ tamaño máximo, Auth (usuario y contraseña, que viajan como `login` y `passcod
 Scripts; los del handshake de WebSocket y los params solo viajan por `ws`/`wss`. Una URL de SockJS no se cambia: el fallo dice
 que la de WebSocket termina en `/websocket`. En la CLI y el MCP, `test_connection` se suscribe,
 envía, espera por destination y juzga cada mensaje contra el contrato del de su destination; no
-contesta ack ni nack. Las transacciones no se ofrecen en la ventana.
+contesta ack ni nack. Mandor no abre transacciones de STOMP.
 
 En la actividad, lo que un broker rechaza (un publish, una suscripción, su baja o lo que conteste un
 `ERROR`) lleva la marca roja de los fallos. En un panel angosto ceden el topic y lo que se dijo del

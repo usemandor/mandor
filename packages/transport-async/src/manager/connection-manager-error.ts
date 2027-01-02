@@ -11,7 +11,6 @@ export class ConnectionManagerError extends Error {
             | 'subscribe'
             | 'unsubscribe'
             | 'acknowledge'
-            | 'run a transaction'
             | 'call a method',
         readonly connectionId: string,
     ) {

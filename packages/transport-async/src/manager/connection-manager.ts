@@ -17,7 +17,6 @@ import type {
     StartOperationRequest,
     StopOperationRequest,
     SubscribeRequest,
-    TransactionRequest,
     UnsubscribeRequest,
 } from './connection-requests.js';
 import {
@@ -172,10 +171,6 @@ export class ConnectionManager {
     /** Answers a message with ACK or NACK, and settles with whether the server confirmed it. */
     async acknowledge({ connectionId, ...request }: AcknowledgeRequest) {
         return stompOf(this.held(connectionId, 'acknowledge')).acknowledge(request);
-    }
-
-    async transaction({ connectionId, ...request }: TransactionRequest) {
-        return stompOf(this.held(connectionId, 'run a transaction')).transaction(request);
     }
 
     close(request: CloseConnectionRequest): Promise<void> {

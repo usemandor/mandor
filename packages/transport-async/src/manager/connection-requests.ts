@@ -5,7 +5,7 @@ import type { SocketIoVersion } from '../client/socketio-version.js';
 import type { MessageDelivery } from '../client/message-delivery.js';
 import type { Subscription } from '../client/subscriptions-channel.js';
 import type { StompGreeting } from '../stomp/stomp-greeting.js';
-import type { Acknowledgement, TransactionStep } from '../stomp/stomp-operations.js';
+import type { Acknowledgement } from '../stomp/stomp-operations.js';
 import type { GraphqlPayload, GraphqlProtocol } from '../graphql/graphql-protocol.js';
 import type { GrpcDialSettings } from '../grpc/grpc-settings.js';
 import type { MqttSettings } from '../mqtt/mqtt-settings.js';
@@ -77,8 +77,6 @@ export type RememberRequest = UnsubscribeRequest & { subscription?: Subscription
 
 /** The answer to a message a connection delivered. */
 export type AcknowledgeRequest = Acknowledgement & { connectionId: string };
-
-export type TransactionRequest = TransactionStep & { connectionId: string };
 
 /**
  * Mirrors the `SocketSendRequest` of the host port field for field: the frame already

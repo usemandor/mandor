@@ -9,8 +9,6 @@ export type UnackedMessage = {
     subscription: string | undefined;
     /** What 1.2 has the answer name. */
     ack: string | undefined;
-    /** The open transaction that already answered it. */
-    transaction?: string | undefined;
 };
 
 /** The ways of answering that ask for an answer at all. */
@@ -83,14 +81,10 @@ export class StompUnacked {
     }
 
     /**
-     * The message an answer is for, marked as answered: with all that came before it when the
-     * subscription answers that way. Inside a transaction they stay until it ends.
+     * The message an answer is for, which waits no more: with all that came before it when the
+     * subscription answers that way.
      */
-    take(
-        messageId: string,
-        subscription: number | undefined,
-        transaction: string | undefined,
-    ): UnackedMessage {
+    take(messageId: string, subscription: number | undefined): UnackedMessage {
         const key =
             subscription === undefined ? this.subscriptionOf(messageId) : String(subscription);
 
@@ -105,27 +99,13 @@ export class StompUnacked {
             throw new StompCommandError('invalid', NOT_WAITING);
         }
 
-        if (message.transaction !== undefined) {
-            throw new StompCommandError('invalid', 'already answered in a transaction still open');
+        const covers = COVERS[this.modes.get(key) ?? 'client-individual'];
+
+        for (const each of covers([...kept.values()], message)) {
+            kept.delete(each.messageId);
         }
 
-        this.answer(kept, message, this.modes.get(key), transaction);
-
         return message;
-    }
-
-    /** What the transaction answered is answered for good. */
-    committed(transaction: string): void {
-        this.eachOf(transaction, (kept, message) => {
-            kept.delete(message.messageId);
-        });
-    }
-
-    /** What the transaction answered waits for an answer again. */
-    aborted(transaction: string): void {
-        this.eachOf(transaction, (_, message) => {
-            message.transaction = undefined;
-        });
     }
 
     private isAnswered(subscription: string | undefined): boolean {
@@ -155,37 +135,5 @@ export class StompUnacked {
         const found = [...this.waiting].find(([, kept]) => kept.has(messageId));
 
         return found?.[0] ?? '';
-    }
-
-    private answer(
-        kept: Map<string, UnackedMessage>,
-        message: UnackedMessage,
-        mode: StompAckMode | undefined,
-        transaction: string | undefined,
-    ): void {
-        const covered = COVERS[mode ?? 'client-individual']([...kept.values()], message);
-
-        for (const each of covered.filter((one) => one.transaction === undefined)) {
-            if (transaction === undefined) {
-                kept.delete(each.messageId);
-            } else {
-                each.transaction = transaction;
-            }
-        }
-    }
-
-    private eachOf(
-        transaction: string,
-        run: (kept: Map<string, UnackedMessage>, message: UnackedMessage) => void,
-    ): void {
-        const held = [...this.waiting.values()].flatMap((kept) =>
-            [...kept.values()].map((message) => ({ kept, message })),
-        );
-
-        for (const { kept, message } of held.filter(
-            (each) => each.message.transaction === transaction,
-        )) {
-            run(kept, message);
-        }
     }
 }

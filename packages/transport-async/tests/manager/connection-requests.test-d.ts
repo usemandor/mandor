@@ -8,11 +8,9 @@ import type {
     RetryNowConnectionRequest,
     SendConnectionRequest,
     SubscribeRequest,
-    TransactionRequest,
     UnsubscribeRequest,
 } from '../../src/manager/connection-requests.js';
 import type { MqttSettings } from '../../src/mqtt/mqtt-settings.js';
-import type { TransactionStep } from '../../src/stomp/stomp-operations.js';
 import type { SocketTransport } from '../../src/url/assert-socket-url.js';
 
 describe('the requests the connection manager accepts', () => {
@@ -73,12 +71,10 @@ describe('the requests the connection manager accepts', () => {
         expectTypeOf<RetryNowConnectionRequest>().toEqualTypeOf<{ connectionId: string }>();
     });
 
-    it('needs only the message id to answer it, and knows three steps of a transaction', () => {
+    it('needs only the message id to answer it', () => {
         expectTypeOf<{
             connectionId: string;
             messageId: string;
         }>().toExtend<AcknowledgeRequest>();
-        expectTypeOf<TransactionStep['action']>().toEqualTypeOf<'begin' | 'commit' | 'abort'>();
-        expectTypeOf<TransactionRequest>().toExtend<TransactionStep & { connectionId: string }>();
     });
 });

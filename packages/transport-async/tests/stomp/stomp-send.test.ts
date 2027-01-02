@@ -2,11 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { WsClientError } from '../../src/client/ws-client-error.js';
 import { StompChannel } from '../../src/stomp/stomp-channel.js';
-import { StompCommandError } from '../../src/stomp/stomp-command-error.js';
 import { StompOutbound } from '../../src/stomp/stomp-outbound.js';
 import { StompPublisher } from '../../src/stomp/stomp-publisher.js';
-import { StompSettling } from '../../src/stomp/stomp-settling.js';
-import { StompUnacked } from '../../src/stomp/stomp-unacked.js';
 import {
     accepting,
     confirming,
@@ -163,15 +160,6 @@ describe('sending', () => {
         }).toThrow(WsClientError);
     });
 
-    it('refuses a transaction nobody began', async () => {
-        const server = await broker(accepting());
-        const { client } = await opened(server.url);
-
-        expect(() => {
-            client.send('x', { event: '/q', delivery: { stomp: { transaction: 't' } } });
-        }).toThrow(StompCommandError);
-    });
-
     it('refuses a line that takes nothing yet, and writes nothing on it', async () => {
         const server = await broker(accepting());
         const channel = new StompChannel(
@@ -181,8 +169,7 @@ describe('sending', () => {
             { onFrame: vi.fn(), onError: vi.fn(), onFault: vi.fn(), onClose: vi.fn() },
         );
         const outbound = new StompOutbound(() => channel, 10);
-        const settling = new StompSettling(outbound, new StompUnacked());
-        const publisher = new StompPublisher(outbound, settling, vi.fn());
+        const publisher = new StompPublisher(outbound, vi.fn());
         const unsent = vi.fn();
 
         channel.write({ command: 'SEND', headers: [], body: new Uint8Array() }, unsent);

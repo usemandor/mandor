@@ -6,7 +6,6 @@ import type { StompHeader } from './stomp-frame.js';
 import type { StompOutbound } from './stomp-outbound.js';
 import { StompProtocolError } from './stomp-protocol-error.js';
 import type { ReceiptWaiter } from './stomp-receipts.js';
-import { transactionHeader, type StompSettling } from './stomp-settling.js';
 
 function frameOf(
     destination: string,
@@ -15,11 +14,10 @@ function frameOf(
 ): OutgoingStompFrame {
     const { contentType, headers = [] } = delivery?.properties ?? {};
     const type: StompHeader[] = contentType === undefined ? [] : [['content-type', contentType]];
-    const inside = transactionHeader(delivery?.stomp?.transaction);
 
     return {
         command: 'SEND',
-        headers: [['destination', destination], ...type, ...inside, ...headers],
+        headers: [['destination', destination], ...type, ...headers],
         body: typeof data === 'string' ? Buffer.from(data) : data,
         binary: typeof data !== 'string',
     };
@@ -29,7 +27,6 @@ function frameOf(
 export class StompPublisher {
     constructor(
         private readonly outbound: StompOutbound,
-        private readonly settling: StompSettling,
         private readonly report: (message: WsMessage) => void,
     ) {}
 
@@ -40,8 +37,6 @@ export class StompPublisher {
         if (destination === '') {
             throw new StompProtocolError('protocol', 'a message needs a destination');
         }
-
-        this.settling.assertOpen(send.delivery?.stomp?.transaction);
 
         // A line already going takes nothing more, and would say nothing of it.
         if (!channel.writable()) {

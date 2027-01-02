@@ -171,7 +171,7 @@ describe('a managed STOMP send', () => {
 });
 
 describe('answering through the manager', () => {
-    it('acknowledges a message by what the timeline says of it, inside a transaction', async () => {
+    it('acknowledges a message by what the timeline says of it', async () => {
         const { manager, records, server } = await managed();
 
         await manager.subscribe({
@@ -194,24 +194,18 @@ describe('answering through the manager', () => {
             expect(records.at(-1)).toMatchObject({ eventId: 'm', data: 'hi' });
         });
 
-        await manager.transaction({ connectionId: ID, action: 'begin', transaction: 't' });
         await expect(
             manager.acknowledge({
                 connectionId: ID,
                 messageId: 'm',
                 subscription: records.at(-1)?.properties?.subscriptionIds?.[0],
-                transaction: 't',
             }),
-        ).resolves.toEqual({ confirmed: true });
-        await expect(
-            manager.transaction({ connectionId: ID, action: 'commit', transaction: 't' }),
         ).resolves.toEqual({ confirmed: true });
     });
 
     it('refuses a connection it does not hold, one that is no STOMP and one not open', async () => {
         const { manager, server, states } = await managed(confirming(), {}, 60_000);
         const web = await startStompServer('ws');
-        const step = { action: 'begin', transaction: 't' } as const;
 
         closers.push(() => web.close());
         await manager.open({ connectionId: 'plain', transport: 'websocket', url: web.url });
@@ -220,15 +214,15 @@ describe('answering through the manager', () => {
             manager.acknowledge({ connectionId: 'none', messageId: 'm' }),
         ).rejects.toBeInstanceOf(ConnectionManagerError);
         await expect(
-            manager.transaction({ connectionId: 'plain', ...step }),
+            manager.acknowledge({ connectionId: 'plain', messageId: 'm' }),
         ).rejects.toBeInstanceOf(StompCommandError);
 
         server.peers[0]?.cut();
         await waitFor(() => {
             expect(states.at(-1)).toMatchObject({ connectionId: ID, state: 'reconnecting' });
         });
-        await expect(manager.transaction({ connectionId: ID, ...step })).rejects.toBeInstanceOf(
-            WsClientError,
-        );
+        await expect(
+            manager.acknowledge({ connectionId: ID, messageId: 'm' }),
+        ).rejects.toBeInstanceOf(WsClientError);
     });
 });

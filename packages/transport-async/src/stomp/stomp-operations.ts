@@ -9,16 +9,9 @@ export type Acknowledgement = {
     subscription?: number | undefined;
     /** NACK: the message is turned down. */
     refuse?: boolean | undefined;
-    transaction?: string | undefined;
-};
-
-export type TransactionStep = {
-    action: 'begin' | 'commit' | 'abort';
-    transaction: string;
 };
 
 /** What only a STOMP connection can be asked, besides sending and subscribing. */
 export type StompOperations = {
     acknowledge(acknowledgement: Acknowledgement): Promise<Confirmation>;
-    transaction(step: TransactionStep): Promise<Confirmation>;
 };

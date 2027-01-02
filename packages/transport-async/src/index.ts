@@ -26,7 +26,7 @@ export type {
     StompDelivery,
     StompSubscriptionOptions,
 } from './stomp/stomp-options.js';
-export type { Acknowledgement, Confirmation, TransactionStep } from './stomp/stomp-operations.js';
+export type { Acknowledgement, Confirmation } from './stomp/stomp-operations.js';
 export type { AcknowledgeRequest } from './manager/connection-requests.js';
 export type { CallRequest, SendCallRequest, StartCallRequest } from './manager/call-requests.js';
 export type { GrpcCalls } from './manager/grpc-calls.js';

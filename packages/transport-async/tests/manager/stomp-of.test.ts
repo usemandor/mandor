@@ -6,7 +6,6 @@ import type { StompOperations } from '../../src/stomp/stomp-operations.js';
 
 const stomp: StompOperations = {
     acknowledge: () => Promise.resolve({ confirmed: true }),
-    transaction: () => Promise.resolve({ confirmed: true }),
 };
 
 describe('what only a STOMP connection can be asked (stompOf)', () => {

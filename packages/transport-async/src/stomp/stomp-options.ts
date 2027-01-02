@@ -18,6 +18,4 @@ export type StompSubscriptionOptions = {
 export type StompDelivery = {
     /** Ask the server to confirm it took the frame. */
     receipt?: boolean | undefined;
-    /** The open transaction the message belongs to. */
-    transaction?: string | undefined;
 };

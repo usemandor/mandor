@@ -22,8 +22,8 @@ describe('the messages that wait for an answer', () => {
             unacked.keep(message(String(at), '1'));
         }
 
-        expect(() => unacked.take('0', 1, undefined)).toThrow('no message');
-        expect(unacked.take('1', 1, undefined).messageId).toBe('1');
+        expect(() => unacked.take('0', 1)).toThrow('no message');
+        expect(unacked.take('1', 1).messageId).toBe('1');
     });
 
     it('keeps one with no subscription named, and answers it by its id', () => {
@@ -31,8 +31,8 @@ describe('the messages that wait for an answer', () => {
 
         unacked.keep(message('m'));
 
-        expect(unacked.take('m', undefined, undefined)).toMatchObject({ messageId: 'm' });
-        expect(() => unacked.take('m', undefined, undefined)).toThrow('no message');
+        expect(unacked.take('m', undefined)).toMatchObject({ messageId: 'm' });
+        expect(() => unacked.take('m', undefined)).toThrow('no message');
     });
 
     it('keeps none without an id, nor of a subscription it does not have', () => {
@@ -41,7 +41,7 @@ describe('the messages that wait for an answer', () => {
         unacked.keep(message(undefined));
         unacked.keep(message('m', '/temp-queue/replies'));
 
-        expect(() => unacked.take('m', undefined, undefined)).toThrow('no message');
+        expect(() => unacked.take('m', undefined)).toThrow('no message');
     });
 
     it('moves one delivered again behind what arrived since', () => {
@@ -51,9 +51,9 @@ describe('the messages that wait for an answer', () => {
         unacked.keep(message('a', '1'));
         unacked.keep(message('b', '1'));
         unacked.keep(message('a', '1'));
-        unacked.take('b', 1, undefined);
+        unacked.take('b', 1);
 
-        expect(unacked.take('a', 1, undefined).messageId).toBe('a');
+        expect(unacked.take('a', 1).messageId).toBe('a');
     });
 
     it('says how the answer of each one it keeps counts, and nothing of the rest', () => {

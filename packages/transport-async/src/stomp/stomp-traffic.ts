@@ -27,7 +27,7 @@ export class StompTraffic {
         this.outbound = new StompOutbound(open, answerTimeoutMs);
         this.subscriber = new StompSubscriber(this.outbound, this.unacked);
         this.settling = new StompSettling(this.outbound, this.unacked);
-        this.publisher = new StompPublisher(this.outbound, this.settling, (message) => {
+        this.publisher = new StompPublisher(this.outbound, (message) => {
             events.onMessage(message);
         });
     }

@@ -34,7 +34,7 @@ export type AsyncClient = {
     readonly memory?: MqttSessionMemory | undefined;
     /** What only a connection to a broker has: what it is asked to deliver. */
     readonly subscriptions?: SubscriptionsChannel | undefined;
-    /** What only a STOMP connection has: answers to messages and transactions. */
+    /** What only a STOMP connection has: answers to messages. */
     readonly stomp?: StompOperations | undefined;
     /** What only a gRPC connection has: its open channel, for calls and reflection. */
     readonly grpc?: GrpcChannel | undefined;
