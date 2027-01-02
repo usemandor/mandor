@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -86,5 +86,14 @@ describe('the gRPC definitions of a workspace', () => {
             FileReadError,
         );
         expect((await listGrpcDefinitions(root, 'shop')).warnings).toHaveLength(1);
+        await expect(readGrpcDefinition(root, 'shop', id)).rejects.toThrow(FileReadError);
+    });
+
+    it('does not call a definition gone when removing it fails for another reason', async () => {
+        await mkdir(grpcDefinitionFile(root, 'shop', 'taken'), { recursive: true });
+
+        await expect(deleteGrpcDefinition(root, 'shop', 'taken')).rejects.toMatchObject({
+            code: 'ERR_FS_EISDIR',
+        });
     });
 });
