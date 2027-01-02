@@ -21,6 +21,7 @@ afterEach(async () => {
 
 const SENT = z.object({
     passed: z.boolean(),
+    failure: z.string().nullable().optional(),
     error: z.object({ code: z.string() }).nullable(),
     stream: z.object({ events: z.number(), stopped: z.string() }).optional(),
     response: z
@@ -40,6 +41,31 @@ describe('send_request on an answer of events', () => {
             response: { incomplete: true },
         });
         expect(sent.response?.body.text).toContain('data: one');
+    });
+
+    it('keeps a failed test of a stream it stopped at the limit', async () => {
+        const source = "mandor.test('token is set', () => mandor.expect(1).to.equal(2));";
+
+        await fixture.request('orders/checked', {
+            name: 'Checked',
+            url: '{{baseUrl}}/events/open',
+            scripts: { onBeforeRequest: { source } },
+        });
+
+        await session.close();
+        session = await startMcpSession(fixture.appData, {
+            allow: { execute: true, scripts: true },
+        });
+
+        const id = 'payments/orders/checked';
+        const sent = await session.json('send_request', { id, maxEvents: 2 }, SENT);
+
+        expect(sent).toMatchObject({
+            passed: false,
+            failure: 'tests',
+            error: null,
+            stream: { stopped: 'maxEvents' },
+        });
     });
 
     it('stops at the time asked, for a curl that saves nothing', async () => {

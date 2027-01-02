@@ -81,13 +81,30 @@ const BY_LIMIT: Record<StreamStop, boolean> = {
     maxSeconds: true,
 };
 
-/** A step as it is answered, with what its stream came to; the answer came, no test judged it. */
-export function streamed<View extends object>(view: View, stream: StreamTold | undefined) {
+/** What of a step the stop of a limit has a say on. */
+type Judged = { error: { code: string } | null; tests: readonly { passed: boolean }[] };
+
+/**
+ * The limit ends the send in an abort, which is no error of the request: that one alone is taken
+ * out, and the tests that ran judge what is left, as they do of any send that is not strict.
+ */
+function withoutAbort({ error, tests }: Judged, stopped: StreamStop) {
+    const cutByLimit = BY_LIMIT[stopped] && error?.code === 'request-aborted';
+
+    if (!cutByLimit) {
+        return {};
+    }
+
+    const passed = tests.every((test) => test.passed);
+
+    return { error: null, failure: passed ? null : 'tests', passed };
+}
+
+/** A step as it is answered, with what its stream came to. */
+export function streamed<View extends Judged>(view: View, stream: StreamTold | undefined) {
     if (stream === undefined) {
         return view;
     }
 
-    const judged = BY_LIMIT[stream.stopped] ? { error: null, failure: null, passed: true } : {};
-
-    return { ...view, ...judged, stream };
+    return { ...view, ...withoutAbort(view, stream.stopped), stream };
 }
