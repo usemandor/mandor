@@ -63,6 +63,18 @@ describe('the text a frame carries to the search', () => {
         expect(text).toBe('shop.Orders/Watch NOT_FOUND (5) no order');
     });
 
+    /** The row signs the frame with it, so it is a word the reader sees and looks for. */
+    it('finds a frame by the name of the item it was written in', () => {
+        const text = messageSearchText({
+            at: 1,
+            data: '{"id":1}',
+            direction: 'out',
+            origin: 'Crear pedido',
+        });
+
+        expect(text).toBe('Crear pedido {"id":1}');
+    });
+
     it('finds a message of a broker by what travels beside its payload', () => {
         const text = messageSearchText({
             at: 1,
