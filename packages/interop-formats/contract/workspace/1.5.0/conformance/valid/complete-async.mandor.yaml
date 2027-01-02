@@ -401,6 +401,28 @@ collections:
           payloadType: binary
           binaryEncoding: hex
           receipt: true
+      - kind: grpc-message
+        name: pedir-lineas
+        tags:
+          - planta
+        body:
+          method: tienda.v1.Pedidos/Seguir
+          payload: |-
+            {
+              "pedido": "1"
+            }
+          payloadType: json
+          description: Pide las líneas de un pedido.
+          schema: |-
+            {
+              "type": "object"
+            }
+      - kind: grpc-message
+        name: sin-metodo
+        body:
+          payload: de ad
+          payloadType: binary
+          binaryEncoding: hex
 docs:
   - name: leeme.md
     title: Léeme de la pasarela
@@ -1130,6 +1152,31 @@ connections:
     environmentId: null
     stomp:
       version: negotiate
+  - id: grpc-completa
+    name: Conexión grpc-completa
+    transport: grpc
+    url: grpcs://api.pasarela.test:443
+    headers: *a1
+    environmentId: produccion
+    params: *a2
+    description: |-
+      Lo que hace esta conexión.
+
+      Con **markdown** y ñandúes.
+    autoConnect: true
+    retry: *a3
+    keepalive: *a4
+    handshake: *a5
+    scripts: *a6
+    grpc:
+      definition: pedidos
+      authority: api.pasarela.test
+      deadlineMs: 30000
+      includeDefaults: true
+      keepaliveMs: 20000
+      maximumMessageSizeKiB: 512
+      verifyCertificate: false
+    auth: *a7
 globals:
   - name: region
     value: eu
@@ -1154,3 +1201,19 @@ graphqlSchemas:
       type Query {
         estado: String
       }
+grpcDefinitions:
+  - id: pedidos
+    name: tienda.v1
+    files:
+      - path: tienda/v1/pedidos.proto
+        text: |
+          syntax = "proto3";
+          package tienda.v1;
+
+          service Pedidos {
+            rpc Seguir(stream Pedido) returns (stream Pedido);
+          }
+
+          message Pedido {
+            string id = 1;
+          }
