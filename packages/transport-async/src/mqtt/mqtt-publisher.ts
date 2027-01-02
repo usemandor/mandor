@@ -2,6 +2,7 @@ import type { IPublishPacket, Packet } from 'mqtt';
 
 import type { AsyncClientSend } from '../client/async-client.js';
 import type { WsMessage } from '../client/ws-message.js';
+import type { MqttPacketIds } from './mqtt-packet-ids.js';
 import { wireProperties } from './mqtt-properties.js';
 import { assertPublishable, publicationOf, type Publication } from './mqtt-publication.js';
 import { brokerAnswerOf } from './mqtt-reason.js';
@@ -43,7 +44,10 @@ export class MqttPublisher {
     private readonly unanswered = new Map<number, Unanswered>();
     private readonly unwritten = new Set<() => void>();
 
-    constructor(private readonly report: (message: WsMessage) => void) {}
+    constructor(
+        private readonly report: (message: WsMessage) => void,
+        private readonly ids: Pick<MqttPacketIds, 'hold' | 'release'>,
+    ) {}
 
     publish(session: MqttSession, data: string | Uint8Array, send: AsyncClientSend): void {
         const publication = publicationOf(send.event ?? '', data, send.delivery);
@@ -55,6 +59,10 @@ export class MqttPublisher {
             const messageId = session.client.getLastMessageId();
 
             this.unanswered.set(messageId, { ackId: send.ack?.id, topic: publication.topic });
+
+            if (publication.qos === 2) {
+                this.ids.hold(messageId);
+            }
         }
 
         this.follow(session, send.unsent);
@@ -73,6 +81,7 @@ export class MqttPublisher {
         }
 
         this.unanswered.delete(messageId);
+        this.ids.release(messageId);
 
         // Without a name to answer to, the answer would read as a message that arrived.
         if (waited.ackId !== undefined) {

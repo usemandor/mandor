@@ -2,6 +2,7 @@ import type { Resumption } from '@mandor/event-stream';
 import type { GrpcChannel } from '@mandor/grpc';
 
 import type { GraphqlEvent, GraphqlPayload } from '../graphql/graphql-protocol.js';
+import type { MqttSessionMemory } from '../mqtt/mqtt-session-memory.js';
 import type { StompOperations } from '../stomp/stomp-operations.js';
 import type { BrokerNotice, MessageDelivery } from './message-delivery.js';
 import type { SubscriptionsChannel } from './subscriptions-channel.js';
@@ -29,6 +30,8 @@ export type AsyncClient = {
     readonly operations?: OperationsChannel | undefined;
     /** What only an event stream has: where a new one takes over from this one. */
     readonly resumption?: Resumption | undefined;
+    /** What only an MQTT client has: what its session keeps for the client that takes over. */
+    readonly memory?: MqttSessionMemory | undefined;
     /** What only a connection to a broker has: what it is asked to deliver. */
     readonly subscriptions?: SubscriptionsChannel | undefined;
     /** What only a STOMP connection has: answers to messages and transactions. */

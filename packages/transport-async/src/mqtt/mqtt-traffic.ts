@@ -1,9 +1,19 @@
 import type { AsyncClientEvents } from '../client/async-client.js';
 import type { WsMessage } from '../client/ws-message.js';
+import { messageOf } from './mqtt-inbound.js';
 import { MqttInbox } from './mqtt-inbox.js';
+import type { BrokerHearing } from './mqtt-listen.js';
 import { MqttPublisher } from './mqtt-publisher.js';
 import type { MqttSession } from './mqtt-session.js';
+import type { MqttSessionMemory } from './mqtt-session-memory.js';
 import { MqttSubscriber } from './mqtt-subscriber.js';
+
+type Wiring = {
+    /** The line to write to; none unless the connection is open. */
+    open: () => MqttSession | undefined;
+    answerTimeoutMs: number;
+    memory: MqttSessionMemory;
+};
 
 /** What travels over one connection: what is published, what is subscribed and what arrives. */
 export class MqttTraffic {
@@ -12,19 +22,38 @@ export class MqttTraffic {
     readonly inbox: MqttInbox;
     /** Packets already read keep being handled after the end: none of them is said. */
     private over = false;
+    private readonly memory: MqttSessionMemory;
 
     constructor(
         events: Pick<AsyncClientEvents, 'onMessage'>,
-        open: () => MqttSession | undefined,
-        answerTimeoutMs: number,
+        { open, answerTimeoutMs, memory }: Wiring,
     ) {
         function deliver(message: WsMessage): void {
             events.onMessage(message);
         }
 
-        this.publisher = new MqttPublisher(deliver);
+        this.memory = memory;
+        this.publisher = new MqttPublisher(deliver, memory.ids);
         this.subscriber = new MqttSubscriber(open, answerTimeoutMs);
         this.inbox = new MqttInbox(deliver);
+    }
+
+    /** What of the broker's words over the line of `client` is about what travels. */
+    hearing(
+        client: MqttSession['client'],
+    ): Pick<BrokerHearing, 'accepted' | 'answered' | 'published'> {
+        return {
+            accepted: (sessionPresent) => {
+                this.memory.resume(client, sessionPresent);
+                this.subscriber.sessionResumed = sessionPresent;
+            },
+            answered: (packet) => {
+                this.answered(packet);
+            },
+            published: (topic, payload, packet) => {
+                this.arrived(messageOf(topic, payload, packet));
+            },
+        };
     }
 
     /** The broker's PUBACK, PUBREC or PUBCOMP. */

@@ -136,7 +136,7 @@ export function redial(connection: LiveConnection, handlers: LiveConnectionHandl
     connection.client = clientOf(
         connection.request,
         eventsOf(() => connection, handlers),
-        connection.client.resumption,
+        connection.client,
     );
     connection.client.open();
 }

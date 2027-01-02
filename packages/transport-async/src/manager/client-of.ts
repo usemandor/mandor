@@ -1,5 +1,3 @@
-import type { Resumption } from '@mandor/event-stream';
-
 import type { AsyncClient, AsyncClientEvents } from '../client/async-client.js';
 import type { WsClientOptions } from '../client/dial-options-of.js';
 import { GraphqlClient, type GraphqlClientOptions } from '../graphql/graphql-client.js';
@@ -15,7 +13,7 @@ import type { OpenConnectionRequest } from './connection-requests.js';
 type ClientFactory = (
     request: OpenConnectionRequest,
     events: AsyncClientEvents,
-    resumption?: Resumption,
+    previous?: AsyncClient,
 ) => AsyncClient;
 
 /** The client each transport dials with, keyed by the transport that owns it. */
@@ -23,8 +21,8 @@ const CLIENTS: Record<SocketTransport, ClientFactory> = {
     socketio: (request, events) =>
         new SocketIoClient(request.url, events, socketIoOptionsOf(request)),
     websocket: (request, events) => new WsClient(request.url, events, toClientOptions(request)),
-    sse: (request, events, resumption) =>
-        new SseClient(request.url, events, toClientOptions(request), resumption),
+    sse: (request, events, previous) =>
+        new SseClient(request.url, events, toClientOptions(request), previous?.resumption),
     stomp: (request, events) =>
         new StompClient(request.url, events, {
             ...toClientOptions(request),
@@ -37,11 +35,12 @@ const CLIENTS: Record<SocketTransport, ClientFactory> = {
             ...toClientOptions(request),
             settings: request.grpc,
         }),
-    mqtt: (request, events) =>
+    mqtt: (request, events, previous) =>
         new MqttClient(request.url, events, {
             ...toClientOptions(request),
             mqtt: request.mqtt,
             answerTimeoutMs: request.ackTimeoutMs,
+            memory: previous?.memory,
         }),
 };
 
@@ -95,12 +94,12 @@ function toClientOptions(request: OpenConnectionRequest): WsClientOptions {
 
 /**
  * The client the transport of the request dials with, reporting to `events`. One that replaces a
- * lost stream takes up from its `resumption`.
+ * lost one takes up what its protocol lets it.
  */
 export function clientOf(
     request: OpenConnectionRequest,
     events: AsyncClientEvents,
-    resumption?: Resumption,
+    previous?: AsyncClient,
 ): AsyncClient {
-    return CLIENTS[request.transport](request, events, resumption);
+    return CLIENTS[request.transport](request, events, previous);
 }

@@ -11,9 +11,10 @@ import type { MqttClientOptions } from './mqtt-client-options.js';
 import { assertMqttSettings } from './mqtt-connect-options.js';
 import { MqttEnding } from './mqtt-ending.js';
 import { DISCONNECT } from './mqtt-goodbye.js';
-import { messageOf, type BrokerEnd } from './mqtt-inbound.js';
+import type { BrokerEnd } from './mqtt-inbound.js';
 import { listenToBroker, type BrokerHearing } from './mqtt-listen.js';
 import type { MqttSession } from './mqtt-session.js';
+import { MqttSessionMemory } from './mqtt-session-memory.js';
 import { MqttTraffic } from './mqtt-traffic.js';
 
 /**
@@ -24,6 +25,7 @@ import { MqttTraffic } from './mqtt-traffic.js';
  */
 export class MqttClient implements AsyncClient {
     readonly subscriptions: SubscriptionsChannel;
+    readonly memory: MqttSessionMemory;
     private readonly traffic: MqttTraffic;
     private readonly ending: MqttEnding;
     private readonly abort = new AbortController();
@@ -38,7 +40,12 @@ export class MqttClient implements AsyncClient {
     ) {
         const wait = options.answerTimeoutMs ?? this.handshakeMs();
 
-        this.traffic = new MqttTraffic(events, () => this.openSession(), wait);
+        this.memory = options.memory ?? new MqttSessionMemory();
+        this.traffic = new MqttTraffic(events, {
+            open: () => this.openSession(),
+            answerTimeoutMs: wait,
+            memory: this.memory,
+        });
         this.ending = new MqttEnding(() => {
             this.finish();
         });
@@ -149,23 +156,15 @@ export class MqttClient implements AsyncClient {
 
     private hearing({ client }: MqttSession): BrokerHearing {
         return {
+            ...this.traffic.hearing(client),
             refused: (end) => {
                 this.ending.by(end, end.error);
-            },
-            accepted: (sessionPresent) => {
-                this.traffic.subscriber.sessionResumed = sessionPresent;
             },
             opened: () => {
                 this.opened(client);
             },
             dismissed: (end) => {
                 this.dismissed(end);
-            },
-            answered: (packet) => {
-                this.traffic.answered(packet);
-            },
-            published: (topic, payload, packet) => {
-                this.traffic.arrived(messageOf(topic, payload, packet));
             },
             failed: (error) => {
                 this.fail(error);

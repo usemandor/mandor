@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { WsMessage } from '../../src/client/ws-message.js';
+import { MqttSessionMemory } from '../../src/mqtt/mqtt-session-memory.js';
 import { MqttTraffic } from '../../src/mqtt/mqtt-traffic.js';
 
 describe('what travels over a connection', () => {
@@ -12,8 +13,7 @@ describe('what travels over a connection', () => {
                     heard.push(message);
                 },
             },
-            () => undefined,
-            1_000,
+            { open: () => undefined, answerTimeoutMs: 1_000, memory: new MqttSessionMemory() },
         );
 
         traffic.inbox.open();
