@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import type { Subscription } from '../client/subscriptions-channel.js';
 
 /** One subscription a connection holds: what was asked, and what the broker made of it. */
@@ -55,6 +57,69 @@ export function rememberIn(
         book.held.delete(destination);
         book.ended.add(destination);
     } else {
+        oweSubscription(book, subscription);
+    }
+}
+
+/** What a renewal went by: what was held as it started, and what the line before was asked. */
+export type RenewedFrom = {
+    held: ReadonlyMap<string, HeldSubscription>;
+    asked: readonly Subscription[];
+};
+
+/**
+ * Takes the subscriptions of a request made again as what the next line is owed. A filter it no
+ * longer brings, as one whose variable changed, is ended. What was switched since the renewal
+ * started stands as it was switched. A request that brings none of its own changes nothing.
+ */
+export function oweRenewed(
+    book: SubscriptionBook,
+    from: RenewedFrom,
+    renewed: readonly Subscription[] | undefined,
+): void {
+    if (renewed === undefined) {
+        return;
+    }
+
+    endLeftOut(book, from.held, new Set(renewed.map(({ destination }) => destination)));
+
+    for (const subscription of renewed) {
+        takeRenewed(book, from, subscription);
+    }
+}
+
+function endLeftOut(
+    book: SubscriptionBook,
+    before: RenewedFrom['held'],
+    brought: ReadonlySet<string>,
+): void {
+    for (const [destination, entry] of before) {
+        if (!brought.has(destination) && book.held.get(destination) === entry) {
+            rememberIn(book, destination);
+        }
+    }
+}
+
+/** One that did not change stays as it stood, turned down by its broker included. */
+function takeRenewed(
+    book: SubscriptionBook,
+    { held, asked }: RenewedFrom,
+    subscription: Subscription,
+): void {
+    const { destination } = subscription;
+    const entry = book.held.get(destination);
+
+    if (entry !== held.get(destination)) {
+        return;
+    }
+
+    if (entry !== undefined) {
+        entry.subscription = subscription;
+
+        return;
+    }
+
+    if (!asked.some((each) => isDeepStrictEqual(each, subscription))) {
         oweSubscription(book, subscription);
     }
 }

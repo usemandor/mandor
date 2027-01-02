@@ -121,7 +121,7 @@ export async function subscribeOverSocket(
                 deps.scriptVariables,
             );
             const ask = { connectionId: id, ...subscription };
-            const stale = deps.names.asked(id, subscription);
+            const stale = deps.names.asked(id, subscription, data.subscription);
 
             if (stale !== undefined) {
                 await ended(deps, { connectionId: id, destination: stale });

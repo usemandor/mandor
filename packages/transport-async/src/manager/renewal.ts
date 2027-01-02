@@ -2,6 +2,7 @@ import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from '../client/client-network.js';
 import { RenewalError } from '../client/renewal-error.js';
 import type { OpenConnectionRequest } from './connection-requests.js';
 import type { LiveConnection } from './live-connection.js';
+import { oweRenewed } from './subscription-book.js';
 
 type Renew = NonNullable<OpenConnectionRequest['renew']>;
 
@@ -34,6 +35,8 @@ async function renewThenDial(
     { dial, fail }: Attempt,
 ): Promise<void> {
     const cut = new AbortController();
+    const held = new Map(connection.subscriptions.held);
+    const asked = connection.request.subscriptions ?? [];
     const waitMs = connection.request.handshakeTimeoutMs ?? DEFAULT_HANDSHAKE_TIMEOUT_MS;
 
     connection.renewing = cut;
@@ -43,6 +46,7 @@ async function renewThenDial(
 
         if (connection.renewing === cut) {
             connection.renewing = undefined;
+            oweRenewed(connection.subscriptions, { held, asked }, renewed.subscriptions);
             connection.request = { ...renewed, renew };
             dial();
         }

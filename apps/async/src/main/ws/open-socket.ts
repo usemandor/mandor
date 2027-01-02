@@ -243,5 +243,9 @@ async function dial(
 
     const renew = renewSocket(deps, input, entry);
 
-    await portSocket(deps, { entry, request: { ...request, renew }, network }, run);
+    await portSocket(
+        deps,
+        { entry, request: { ...request, renew }, network, written: input.subscriptions },
+        run,
+    );
 }

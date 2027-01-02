@@ -19,10 +19,12 @@ import {
     type ResolvedSocket,
     type SocketInput,
 } from './resolve-socket.js';
+import type { SubscriptionNames } from './subscription-names.js';
 
 /** What a later attempt needs of main: what an open needs, but for the port that carries it. */
 export type RenewDeps = ResolveDeps & {
     opened: Map<string, OpenedSocket>;
+    names: SubscriptionNames;
     scripts?: ConnectionScriptDeps | undefined;
     onScriptNote?: ((note: EventNote) => void) | undefined;
 };
@@ -89,7 +91,8 @@ async function resolveAgain(
 
 /**
  * How the socket of `entry` is asked for again before each attempt to come back, from what the
- * person sent when they connected and not from what they are editing since. The new socket takes
+ * person sent when they connected and not from what they are editing since; the subscriptions are
+ * the ones switched on by then. The new socket takes
  * the slot before it dials, so its scripts and its sends answer to what it was resolved with;
  * a slot that another open holds by then is left alone.
  */
@@ -102,7 +105,9 @@ export function renewSocket(
     let held = entry;
 
     async function renew(signal: AbortSignal): Promise<SocketOpenRequest> {
-        const next = await resolveAgain(deps, input, signal).catch((error: unknown) => {
+        const lines = deps.names.renewing(id);
+        const now = { ...input, subscriptions: lines.entries };
+        const next = await resolveAgain(deps, now, signal).catch((error: unknown) => {
             throw error instanceof RenewalError ? error : renewalRefusal(error);
         });
 
@@ -113,7 +118,9 @@ export function renewSocket(
         held = next.entry;
         deps.opened.set(id, held);
 
-        return { ...next.request, ...networkFieldsOf(next.network), renew };
+        const subscriptions = lines.settle(next.request.subscriptions);
+
+        return { ...next.request, ...networkFieldsOf(next.network), subscriptions, renew };
     }
 
     return renew;

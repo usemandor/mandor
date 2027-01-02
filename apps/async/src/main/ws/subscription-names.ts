@@ -1,8 +1,19 @@
 import type { ActivityRecord, WsSubscriptionState } from '@mandor/ipc';
 import type { SocketSubscription } from '@mandor/runner';
+import type { SubscriptionEntry } from '@mandor/schema';
 
-/** What one line of a connection asks its broker for, and whether it still does. */
-type Line = { filter: string; on: boolean };
+/**
+ * What one line of a connection asks its broker for, and whether it still does. `entry` is the
+ * line as the connection writes it. A line that is switched is replaced, never changed in place.
+ */
+type Line = { entry: SubscriptionEntry; filter: string; on: boolean };
+
+/** The lines switched on, for a handshake resolved again, and what takes what they came to. */
+export type RenewedLines = {
+    entries: SubscriptionEntry[];
+    /** The ones still as they were when this was read, each known by its new filter from now on. */
+    settle: (resolved?: readonly SocketSubscription[]) => SocketSubscription[];
+};
 
 /** What a frame of the timeline says of a subscription, if it says anything. */
 function saidOf({
@@ -46,22 +57,33 @@ function linesOf(lines: ReadonlyMap<string, Line> | undefined, filter: string): 
 export class SubscriptionNames {
     private readonly lines = new Map<string, Map<string, Line>>();
 
-    /** A new socket starts from what it opens with. */
-    opened(connectionId: string, subscriptions: readonly SocketSubscription[] = []): void {
-        this.lines.set(
-            connectionId,
-            new Map(
-                subscriptions.map((each) => [each.written, { filter: each.destination, on: true }]),
-            ),
-        );
+    /** A new socket starts from what it opens with, out of the lines the connection writes. */
+    opened(
+        connectionId: string,
+        subscriptions: readonly SocketSubscription[] = [],
+        entries: readonly SubscriptionEntry[] = [],
+    ): void {
+        const enabled = entries.filter((entry) => entry.enabled);
+        const written = new Map(enabled.map((entry) => [entry.destination, entry]));
+        const lines = subscriptions.map((each): [string, Line] => {
+            const entry = written.get(each.written) ?? { destination: each.written, enabled: true };
+
+            return [each.written, { entry, filter: each.destination, on: true }];
+        });
+
+        this.lines.set(connectionId, new Map(lines));
     }
 
     /** What a line asks for now; answers the filter it held before that no line asks for. */
-    asked(connectionId: string, { destination, written }: SocketSubscription): string | undefined {
+    asked(
+        connectionId: string,
+        { destination, written }: SocketSubscription,
+        entry: SubscriptionEntry,
+    ): string | undefined {
         const lines = this.lines.get(connectionId);
         const before = lines?.get(written);
 
-        lines?.set(written, { filter: destination, on: true });
+        lines?.set(written, { entry, filter: destination, on: true });
 
         if (before?.on !== true || this.wanted(connectionId, before.filter)) {
             return undefined;
@@ -72,14 +94,27 @@ export class SubscriptionNames {
 
     /** A line is switched off; answers the filter to end, none while another line asks for it. */
     dropped(connectionId: string, written: string): string | undefined {
-        const line = this.lines.get(connectionId)?.get(written);
+        const lines = this.lines.get(connectionId);
+        const line = lines?.get(written);
         const filter = line?.filter ?? written;
 
         if (line !== undefined) {
-            line.on = false;
+            lines?.set(written, { ...line, on: false });
         }
 
         return this.wanted(connectionId, filter) ? undefined : filter;
+    }
+
+    /** What a connection asks for now, to be resolved again before its socket comes back. */
+    renewing(connectionId: string): RenewedLines {
+        const lines = [...(this.lines.get(connectionId) ?? [])];
+        const on = new Map(lines.filter(([, line]) => line.on));
+
+        return {
+            entries: [...on.values()].map(({ entry }) => ({ ...entry, enabled: true })),
+            settle: (resolved = []) =>
+                resolved.filter((each) => this.settled(connectionId, each, on.get(each.written))),
+        };
     }
 
     /** What the frames of a batch say of the subscriptions; no key when they say nothing. */
@@ -103,6 +138,22 @@ export class SubscriptionNames {
 
     clear(): void {
         this.lines.clear();
+    }
+
+    private settled(
+        connectionId: string,
+        { destination, written }: SocketSubscription,
+        read: Line | undefined,
+    ): boolean {
+        const lines = this.lines.get(connectionId);
+
+        if (read === undefined || lines?.get(written) !== read) {
+            return false;
+        }
+
+        lines.set(written, { ...read, filter: destination });
+
+        return true;
     }
 
     private wanted(connectionId: string, filter: string): boolean {
