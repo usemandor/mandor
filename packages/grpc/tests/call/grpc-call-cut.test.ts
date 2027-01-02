@@ -129,12 +129,16 @@ describe('a call the server cuts off without a status', () => {
 
         run.call.send('{}');
 
-        expect(await run.end).toMatchObject({
+        const end = await run.end;
+
+        expect(end).toMatchObject({
             code: 4,
             name: 'DEADLINE_EXCEEDED',
             message: 'The deadline passed and the server cut the call off',
             source: 'client',
         });
+        // Out of time, and no line that went: a send reads the two apart.
+        expect(end.cut).toBeUndefined();
     });
 });
 

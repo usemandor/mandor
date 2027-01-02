@@ -86,10 +86,13 @@ function localCause(ending: Ending): Partial<CallEnd> {
     return { http, failure, ...(cut && { cut }), ...proxyWordsOf(ending, failure) };
 }
 
-function isCut({ status, record, cancelled }: Ending): boolean {
+/** Cut, and nobody knows why: a stream reset once its time was over is the deadline at work. */
+function isCut(ending: Ending): boolean {
+    const { status, record, cancelled } = ending;
     const silent = record.serverStatus() === undefined;
+    const ranOut = status.code === Status.CANCELLED && isPastDeadline(ending);
 
-    return CUTS.has(status.code) && record.streamed && silent && !cancelled;
+    return CUTS.has(status.code) && record.streamed && silent && !cancelled && !ranOut;
 }
 
 /** What answered in the place of gRPC. A gRPC answer is not one. */
