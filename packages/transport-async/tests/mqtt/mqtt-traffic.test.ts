@@ -13,7 +13,12 @@ describe('what travels over a connection', () => {
                     heard.push(message);
                 },
             },
-            { open: () => undefined, answerTimeoutMs: 1_000, memory: new MqttSessionMemory() },
+            {
+                open: () => undefined,
+                answerTimeoutMs: 1_000,
+                memory: new MqttSessionMemory(),
+                fail: () => undefined,
+            },
         );
 
         traffic.inbox.open();

@@ -45,6 +45,7 @@ export class MqttClient implements AsyncClient {
             open: () => this.openSession(),
             answerTimeoutMs: wait,
             memory: this.memory,
+            fail: this.fail.bind(this),
         });
         this.ending = new MqttEnding(() => {
             this.finish();

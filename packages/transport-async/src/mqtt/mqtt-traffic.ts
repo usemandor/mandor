@@ -13,6 +13,8 @@ type Wiring = {
     open: () => MqttSession | undefined;
     answerTimeoutMs: number;
     memory: MqttSessionMemory;
+    /** The broker said something no exchange allows: the connection cannot go on. */
+    fail: (error: Error) => void;
 };
 
 /** What travels over one connection: what is published, what is subscribed and what arrives. */
@@ -23,16 +25,18 @@ export class MqttTraffic {
     /** Packets already read keep being handled after the end: none of them is said. */
     private over = false;
     private readonly memory: MqttSessionMemory;
+    private readonly fail: Wiring['fail'];
 
     constructor(
         events: Pick<AsyncClientEvents, 'onMessage'>,
-        { open, answerTimeoutMs, memory }: Wiring,
+        { open, answerTimeoutMs, memory, fail }: Wiring,
     ) {
         function deliver(message: WsMessage): void {
             events.onMessage(message);
         }
 
         this.memory = memory;
+        this.fail = fail;
         this.publisher = new MqttPublisher(deliver, memory.ids);
         this.subscriber = new MqttSubscriber(open, answerTimeoutMs);
         this.inbox = new MqttInbox(deliver);
@@ -58,8 +62,14 @@ export class MqttTraffic {
 
     /** The broker's PUBACK, PUBREC or PUBCOMP. */
     answered(packet: Parameters<MqttPublisher['answer']>[0]): void {
-        if (!this.over) {
-            this.publisher.answer(packet);
+        if (this.over) {
+            return;
+        }
+
+        const wrong = this.publisher.answer(packet);
+
+        if (wrong !== undefined) {
+            this.fail(wrong);
         }
     }
 
