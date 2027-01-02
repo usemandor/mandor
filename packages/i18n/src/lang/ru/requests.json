@@ -24,7 +24,7 @@
     "destinationMovedHint": "Добавьте host в окружение, и секреты пойдут вместе с ним.",
     "eventReceived": "Получено",
     "events": "События",
-    "eventsClosed": "Сервер завершил",
+    "eventsClosed": "Завершено сервером",
     "eventsCut": "Оборвалось",
     "eventsDropped_one": "{{count, number}} раннее событие не показано",
     "eventsDropped_few": "{{count, number}} ранних события не показаны",

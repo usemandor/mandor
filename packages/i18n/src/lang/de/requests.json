@@ -24,7 +24,7 @@
     "destinationMovedHint": "Tragen Sie den Host in die Umgebung ein, dann werden die Secrets mitgesendet.",
     "eventReceived": "Empfangen",
     "events": "Events",
-    "eventsClosed": "Der Server hat beendet",
+    "eventsClosed": "Vom Server beendet",
     "eventsCut": "Abgebrochen",
     "eventsDropped_one": "{{count, number}} früheres Event wird nicht aufgeführt",
     "eventsDropped_other": "{{count, number}} frühere Events werden nicht aufgeführt",

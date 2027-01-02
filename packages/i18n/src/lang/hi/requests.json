@@ -24,7 +24,7 @@
     "destinationMovedHint": "host को एनवायरनमेंट में रखें, तो सीक्रेट भी साथ जाएंगे।",
     "eventReceived": "प्राप्त",
     "events": "इवेंट",
-    "eventsClosed": "सर्वर ने समाप्त किया",
+    "eventsClosed": "सर्वर ने स्ट्रीम समाप्त की",
     "eventsCut": "बीच में कट गया",
     "eventsDropped_one": "पहले का {{count, number}} इवेंट सूची में नहीं है",
     "eventsDropped_other": "पहले के {{count, number}} इवेंट सूची में नहीं हैं",
