@@ -190,6 +190,20 @@ describe('an open stream', () => {
         expect(socketFailureReasonOf(watched.errors[0])).toBe('too-large');
         expect(watched.messages).toEqual([]);
     });
+
+    it('drops it as any cut, to be tried again, when handing an event over fails', async () => {
+        const { server, watched } = await streaming();
+
+        vi.spyOn(watched.messages, 'push').mockImplementation(() => {
+            throw new Error('nobody to hear');
+        });
+        say(server, 'data: a\n\n');
+
+        await waitFor(() => {
+            expect(watched.closes).toEqual([1006]);
+        });
+        expect(watched.errors[0]?.message).toBe('nobody to hear');
+    });
 });
 
 describe('the silence of a stream', () => {
