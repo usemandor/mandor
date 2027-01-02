@@ -36,6 +36,7 @@ describe.each<SocketIoVersion>(['v4', 'v2'])('the event names of a %s socket', (
     );
 });
 
+// What `keep-v2-reserved-events.ts` keeps from the library.
 describe('a name the v2 client raises on itself, written by the server', () => {
     it.each(['connect', 'disconnect', 'error', 'connect_error'])(
         'only hears the %s, the socket still open',
@@ -81,5 +82,22 @@ describe('the names each version keeps for itself', () => {
         await vi.waitFor(() => {
             expect(server.heard()).toContain('42["newListener","1"]');
         });
+    });
+});
+
+describe('what a v2 server says is wrong on a socket that stays', () => {
+    it('is one more thing it sent, and the socket stays open', async () => {
+        const { client, server, seen } = await connected('v2');
+
+        server.say('44"rate limited"');
+
+        await vi.waitFor(() => {
+            expect(seen.messages).toMatchObject([
+                { kind: 'text', data: 'rate limited', event: 'error' },
+            ]);
+        });
+        expect(seen.states).toEqual(['connecting', 'open']);
+        expect(seen.errors).toEqual([]);
+        expect(client.state).toBe('open');
     });
 });

@@ -16,7 +16,7 @@ import {
 import { credentialsAsHeader } from '../url/url-credentials.js';
 import { cutAfterGoodbye } from './cut-after-goodbye.js';
 import { hearEngineRefusals } from './engine-refusals.js';
-import { hearV2Failures } from './hear-v2-failures.js';
+import { hearV2Failures, hearV2ServerErrors } from './hear-v2-failures.js';
 import { keepV2ReservedEvents } from './keep-v2-reserved-events.js';
 import { PacketTrail } from './packet-trail.js';
 import { pollingAgentOf } from './polling-agent-of.js';
@@ -236,6 +236,7 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
     dropStalledUpgrade(socket.io);
     keepWrittenNumbers(socket.io);
     keepV2ReservedEvents(socket, anyListeners);
+    hearV2ServerErrors(socket, anyListeners);
     endUnreadableFrames(socket.io);
 
     const abort = cutAfterGoodbye(socket.io, dialing.abort);
