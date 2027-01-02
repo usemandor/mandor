@@ -16,7 +16,7 @@ function method(name: string, kind: GrpcMethodView['kind'], example: string): Gr
 }
 
 export const GET_ORDER = method('Get', 'unary', '{\n    "id": ""\n}');
-export const WATCH_ORDERS = method('Watch', 'server', '{}');
+const WATCH_ORDERS = method('Watch', 'server', '{}');
 const TALK = method('Talk', 'bidi', '{}');
 
 export const CONTRACT: GrpcContractSummary = {

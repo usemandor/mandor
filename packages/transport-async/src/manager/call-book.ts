@@ -1,7 +1,7 @@
 import type { GrpcCall } from '@mandor/grpc';
 
 /** A message written to a call that has not been said sent or unsent yet. */
-export type PendingMessage = { text: string; origin: string | undefined };
+type PendingMessage = { text: string; origin: string | undefined };
 
 /** A gRPC call that is alive on a connection. */
 export type LiveCall = {

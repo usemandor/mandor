@@ -41,6 +41,7 @@
         "typecheck": "tsc --noEmit -p tsconfig.json"
     },
     "devDependencies": {
+        "@grpc/grpc-js": "1.14.7",
         "@mandor/codegen": "0.0.0",
         "@mandor/git": "0.0.0",
         "@mandor/graphql": "0.0.0",
