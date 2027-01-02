@@ -1,12 +1,13 @@
 import type { OutgoingStompFrame } from '../../src/stomp/encode-stomp-frame.js';
 import { headerOf } from '../../src/stomp/stomp-frame.js';
 import type { OpenLine } from '../../src/stomp/stomp-outbound.js';
+import type { StompVersion } from '../../src/stomp/stomp-version.js';
 
 /** An open line that keeps what is written on it, with no server behind it. */
-export function stompLineDouble() {
+export function stompLineDouble(agreed: StompVersion = '1.2') {
     const written: OutgoingStompFrame[] = [];
     const channel: OpenLine = {
-        agreed: '1.2',
+        agreed,
         writable: () => true,
         write: (frame) => {
             written.push(frame);
