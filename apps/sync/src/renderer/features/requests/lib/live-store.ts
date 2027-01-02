@@ -1,7 +1,7 @@
 import { LatestEvents } from '@mandor/event-stream';
 import type { RequestLive } from '@mandor/ipc';
 import type { HttpResponse } from '@mandor/schema';
-import { scopeToOrigin } from '@mandor/shell';
+import { fireAndForget, scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { syncBridge } from '../../../app/sync-bridge.js';
@@ -115,13 +115,36 @@ export const liveStore = scopeToOrigin(
     })),
 );
 
+/**
+ * Stops in main an answer of events no tab shows any more: it may never end, and nothing on screen
+ * could stop it. One that already ended has nothing left to stop.
+ */
+function letGo(sendId: string): void {
+    fireAndForget(syncBridge.request.cancel({ sendId }));
+}
+
+/** The answers of events that were being shown and no resource shows now. */
+function leftBehind(sendIds: ReadonlySet<string>): string[] {
+    return Object.entries(liveStore.getState().runs)
+        .filter(([sendId, { head }]) => head !== undefined && !sendIds.has(sendId))
+        .map(([sendId]) => sendId);
+}
+
 /** Hears what arrives of every send. Mounted once by the window; gives back the way to stop. */
 export function followLive(): () => void {
     const stopHearing = syncBridge.request.onLive((push) => {
+        // Its tab closed before the answer said it brings events.
+        if (liveStore.getState().runs[push.sendId] === undefined) {
+            letGo(push.sendId);
+
+            return;
+        }
+
         liveStore.getState().receive(push);
     });
 
     return followShownSends(stopHearing, (sendIds) => {
+        leftBehind(sendIds).forEach(letGo);
         liveStore.getState().keep(sendIds);
     });
 }

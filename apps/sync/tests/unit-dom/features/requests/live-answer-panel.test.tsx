@@ -9,6 +9,7 @@ import {
     followLive,
     liveStore,
 } from '../../../../src/renderer/features/requests/lib/live-store.js';
+import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import { isStoppedStream } from '../../../../src/renderer/features/requests/lib/stopped-stream.js';
 import type { SendEntry } from '../../../../src/renderer/features/requests/responses.slice.js';
 import { AppProviders } from '../../support/app-providers.js';
@@ -67,7 +68,38 @@ afterEach(() => {
     cleanup();
     stop();
     liveStore.getState().reset();
+    requestsStore.getState().reset();
     vi.restoreAllMocks();
+});
+
+/** A stream may never end, and with its tab gone nothing on screen could stop it. */
+describe('an answer of events whose tab is gone', () => {
+    it('is stopped as the tab closes, and only that one', () => {
+        const cancel = vi.spyOn(syncBridge.request, 'cancel');
+
+        requestsStore.getState().beginSend(RESOURCE, SEND_ID);
+        tell({ kind: 'head', sendId: SEND_ID, response: HEAD });
+        requestsStore.getState().beginSend('other', 'other-send');
+
+        expect(cancel).not.toHaveBeenCalled();
+
+        requestsStore.getState().forget(RESOURCE);
+
+        expect(cancel.mock.calls).toEqual([[{ sendId: SEND_ID }]]);
+    });
+
+    it('is stopped as it starts when the tab closed while it was waited for', () => {
+        const cancel = vi.spyOn(syncBridge.request, 'cancel');
+
+        requestsStore.getState().beginSend(RESOURCE, SEND_ID);
+        requestsStore.getState().forget(RESOURCE);
+
+        expect(cancel).not.toHaveBeenCalled();
+
+        tell({ kind: 'head', sendId: SEND_ID, response: HEAD });
+
+        expect(cancel.mock.calls).toEqual([[{ sendId: SEND_ID }]]);
+    });
 });
 
 describe('an answer of events, while it arrives', () => {
