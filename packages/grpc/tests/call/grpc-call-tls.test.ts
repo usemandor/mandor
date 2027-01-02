@@ -117,7 +117,7 @@ describe('a call over TLS', () => {
             failure: 'server-without-tls',
         });
         expect(await endOf(`grpc://127.0.0.1:${String(secure.port)}`)).toMatchObject({
-            failure: 'no-http2',
+            failure: 'unanswered',
         });
     });
 });

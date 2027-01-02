@@ -190,11 +190,11 @@ describe('a port that does not speak HTTP/2', () => {
     );
 
     /** A TLS port does exactly this to a plain connection: only what was seen is said. */
-    it('says of one that hangs up without a word that no HTTP/2 was spoken', async () => {
+    it('says of one that hangs up without a word that it did not answer', async () => {
         expect(await hungUpBy('')).toMatchObject({
             code: 14,
             message: 'The connection was closed before any HTTP/2',
-            failure: 'no-http2',
+            failure: 'unanswered',
         });
     });
 });

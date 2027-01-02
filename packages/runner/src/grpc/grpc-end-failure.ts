@@ -13,6 +13,7 @@ const CODE_OF_CONNECT: Record<ConnectFailure, ErrorCode> = {
     'server-without-tls': 'network-tls-plain',
     'tls-cut': 'network-tls-cut',
     'no-http2': 'request-not-grpc',
+    unanswered: 'grpc-unanswered',
 };
 
 /** The statuses this end makes up: cancelled, out of time, too big. */

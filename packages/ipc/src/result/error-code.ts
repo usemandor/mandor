@@ -130,6 +130,7 @@ export const errorCodeSchema = z.enum([
     'grpc-call-ended',
     'grpc-request-invalid',
     'request-not-grpc',
+    'grpc-unanswered',
 
     'script-failed',
     'auth-token-failed',

@@ -47,6 +47,7 @@
     "grpc-call-ended": "该调用已结束，不能再发送任何内容。",
     "grpc-request-invalid": "请求中含有 gRPC 不允许的内容。请查看详情。",
     "request-not-grpc": "该地址上的服务不使用 gRPC。请检查地址和端口；使用 TLS 的服务器需要 grpcs://。",
+    "grpc-unanswered": "服务器未应答就关闭了连接。请检查地址和端口；使用 TLS 的服务器需要 grpcs://。",
     "conflict-open": "仍有冲突项未作选择，因此未做任何更改。",
     "name-taken": "此处已存在该名称，因此未移动任何内容。",
     "not-found": "该项已不存在，因此未保存任何内容。",

@@ -47,6 +47,7 @@
     "grpc-call-ended": "Essa chamada terminou: nada mais passa por ela.",
     "grpc-request-invalid": "A requisição tem algo que o gRPC não permite. Veja os detalhes.",
     "request-not-grpc": "O que há nesse endereço não fala gRPC. Verifique o endereço e a porta; um servidor com TLS precisa de grpcs://.",
+    "grpc-unanswered": "O servidor fechou a conexão sem responder. Verifique o endereço e a porta; um servidor com TLS precisa de grpcs://.",
     "conflict-open": "Alguns conflitos ainda não foram resolvidos, então nada foi alterado.",
     "name-taken": "Esse nome já está em uso aqui, então nada foi movido.",
     "not-found": "Esse item não existe mais, então nada foi salvo.",

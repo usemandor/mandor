@@ -14,6 +14,8 @@ export type ConnectFailure =
     /** The line was cut in the middle of the TLS handshake. */
     | 'tls-cut'
     | 'no-http2'
+    /** It took the connection and hung up without a word of HTTP/2. */
+    | 'unanswered'
     | 'unreachable';
 
 export type StatusDetail = unknown;

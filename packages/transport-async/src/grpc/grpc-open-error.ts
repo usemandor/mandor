@@ -12,6 +12,7 @@ type GrpcOpenReason =
     | 'tls-plain'
     | 'tls-cut'
     | 'foreign'
+    | 'unanswered'
     | 'unknown';
 
 const REASON_OF_FAILURE: Record<ConnectFailure, GrpcOpenReason> = {
@@ -26,6 +27,7 @@ const REASON_OF_FAILURE: Record<ConnectFailure, GrpcOpenReason> = {
     'server-without-tls': 'tls-plain',
     'tls-cut': 'tls-cut',
     'no-http2': 'foreign',
+    unanswered: 'unanswered',
 };
 
 /** A channel that never opened, and why in the reasons the window has words for. */

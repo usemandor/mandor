@@ -21,8 +21,12 @@ const CAUSES: readonly [RegExp, ConnectFailure][] = [
     [/no application protocol/i, 'no-http2'],
 ];
 
-/** How a line that did get connected ends when what is there takes no HTTP/2. */
-const BEFORE_HTTP2 = /Failed to connect|Protocol error|ECONNRESET|EPIPE|ECONNABORTED/;
+/** How a line that did get connected ends before any HTTP/2, by whether anything was answered. */
+const BEFORE_HTTP2: readonly [RegExp, ConnectFailure][] = [
+    [/Protocol error/, 'no-http2'],
+    // What a TLS port does to a plain connection, and what a server on its way up or down does.
+    [/Failed to connect|ECONNRESET|EPIPE|ECONNABORTED/, 'unanswered'],
+];
 
 /** The status UNAVAILABLE: the one a call that found no way to its server ends with. */
 const UNAVAILABLE = 14;
@@ -57,9 +61,7 @@ export function connectFailureOf(
         return cause[1];
     }
 
-    // Connected, and then closed or reset before any HTTP/2, which is what a TLS port does to a
-    // plain connection, or answered by something that does not speak it.
-    const noHttp2 = record.dial.connected && BEFORE_HTTP2.test(details);
+    const before = BEFORE_HTTP2.find(([pattern]) => pattern.test(details));
 
-    return noHttp2 ? 'no-http2' : 'unreachable';
+    return record.dial.connected && before !== undefined ? before[1] : 'unreachable';
 }

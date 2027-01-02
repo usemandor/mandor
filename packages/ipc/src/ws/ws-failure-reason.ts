@@ -93,7 +93,7 @@ type WordedByTransport = 'foreign' | 'unanswered';
 /** Typed by transport, so a new connection type does not compile until it has its words. */
 const WORDS_OF_TRANSPORT: Record<ConnectionTransport, Record<WordedByTransport, ErrorCode>> = {
     graphql: { foreign: 'ws-open-not-websocket', unanswered: 'ws-open-failed' },
-    grpc: { foreign: 'request-not-grpc', unanswered: 'ws-open-failed' },
+    grpc: { foreign: 'request-not-grpc', unanswered: 'grpc-unanswered' },
     mqtt: { foreign: 'mqtt-open-foreign', unanswered: 'mqtt-open-unanswered' },
     socketio: { foreign: 'ws-open-not-socketio', unanswered: 'ws-open-failed' },
     sse: { foreign: 'ws-open-not-stream', unanswered: 'ws-open-failed' },

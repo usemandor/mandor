@@ -46,6 +46,7 @@ describe('why a socket could not open', () => {
     it('says what to check of a broker that hangs up on the CONNECT', () => {
         expect(wsFailureCode('unanswered', 'mqtt')).toBe('mqtt-open-unanswered');
         expect(wsFailureCode('unanswered', 'stomp')).toBe('stomp-open-unanswered');
+        expect(wsFailureCode('unanswered', 'grpc')).toBe('grpc-unanswered');
         expect(wsFailureCode('unanswered', 'websocket')).toBe('ws-open-failed');
         expect(wsFailureReasonSchema.safeParse('unanswered').success).toBe(true);
     });

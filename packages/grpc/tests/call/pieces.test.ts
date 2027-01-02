@@ -43,14 +43,13 @@ describe('connectFailureOf', () => {
         expect(connectFailureOf(record(), 14, details, false)).toBe(failure);
     });
 
-    it.each(['Failed to connect', 'read ECONNRESET'])(
-        'tells a connection that ended before HTTP/2 from none at all: %s',
-        (details) => {
-            expect(connectFailureOf(dialled({ connected: true }), 14, details, false)).toBe(
-                'no-http2',
-            );
-        },
-    );
+    it.each([
+        ['Failed to connect', 'unanswered'],
+        ['read ECONNRESET', 'unanswered'],
+        ['Protocol error', 'no-http2'],
+    ])('tells a connection that ended before HTTP/2 from none at all: %s', (details, failure) => {
+        expect(connectFailureOf(dialled({ connected: true }), 14, details, false)).toBe(failure);
+    });
 
     it('does not guess of a connection that ended some other way', () => {
         expect(connectFailureOf(dialled({ connected: true }), 14, 'broke', false)).toBe(
