@@ -13,5 +13,5 @@ export function timerLedger(host: {
         ...args: unknown[]
     ) => unknown;
     stop: (handle: unknown) => void;
-    runLeftovers: () => void;
+    runLeftovers: () => boolean;
 };
