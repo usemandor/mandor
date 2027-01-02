@@ -9,6 +9,7 @@ import { assertPublishable, publicationOf, type Publication } from './mqtt-publi
 import { brokerAnswerOf } from './mqtt-reason.js';
 import type { MqttSession } from './mqtt-session.js';
 import { MqttUnsendableError } from './mqtt-unsendable-error.js';
+import { packetsWrittenBy } from './packets-written-by.js';
 
 type Answer = Extract<Packet, { cmd: 'puback' | 'pubrec' | 'pubcomp' }>;
 type Unanswered = { ackId: string | undefined; topic: string; awaits: Answer['cmd'] };
@@ -28,18 +29,12 @@ function write({ client, version5 }: MqttSession, publication: Publication): voi
         retain,
         ...(version5 ? { properties: wireProperties(properties) } : {}),
     };
-    const written: Packet['cmd'][] = [];
+    const written = packetsWrittenBy(client, () => {
+        // The answer is read off the packets: the callback loses the code of a success.
+        client.publish(topic, payload, options, () => undefined);
+    });
 
-    function note(packet: Packet): void {
-        written.push(packet.cmd);
-    }
-
-    client.on('packetsend', note);
-    // The answer is read off the packets: the callback loses the code of a success.
-    client.publish(topic, payload, options, () => undefined);
-    client.off('packetsend', note);
-
-    if (!written.includes('publish')) {
+    if (!written.some(({ cmd }) => cmd === 'publish')) {
         throw new MqttUnsendableError('client-refused', 'the message was not written');
     }
 }

@@ -66,7 +66,10 @@ describe('what a line that opens asks for (resumeLine)', () => {
             expect(records).toHaveLength(1);
         });
 
-        expect(channel.subscribe).toHaveBeenCalledWith({ destination: 'a/b' });
+        expect(channel.subscribe).toHaveBeenCalledWith(
+            { destination: 'a/b' },
+            expect.any(Function),
+        );
         expect(said(records)).toEqual([
             { event: 'a/b', subscription: 'subscribed', resumed: undefined },
         ]);
@@ -110,7 +113,10 @@ describe('what a line that opens asks for (resumeLine)', () => {
             expect(records).toHaveLength(1);
         });
 
-        expect(channel.subscribe).toHaveBeenCalledWith({ destination: 'kept' });
+        expect(channel.subscribe).toHaveBeenCalledWith(
+            { destination: 'kept' },
+            expect.any(Function),
+        );
         expect(channel.unsubscribe).not.toHaveBeenCalled();
         expect(connection.subscriptions.ended.size).toBe(0);
     });

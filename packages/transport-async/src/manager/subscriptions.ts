@@ -82,14 +82,20 @@ export async function subscribe(
     held.set(destination, entry);
     ended.delete(destination);
 
-    try {
-        const granted = await answerTo(connection, asked, channel.subscribe(request), OUTCOMES);
-
+    /** Said once: as the answer is read, or when it settles for a server that confirms nothing. */
+    function take(granted: Subscribed): void {
         entry.confirmed = true;
 
-        if (pending.has(asked)) {
+        if (pending.delete(asked)) {
             noteGranted(connection, asked, granted);
         }
+    }
+
+    try {
+        const answer = channel.subscribe(request, take);
+        const granted = await answerTo(connection, asked, answer, OUTCOMES);
+
+        take(granted);
 
         return granted;
     } catch (error) {

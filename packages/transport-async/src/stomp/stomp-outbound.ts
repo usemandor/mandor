@@ -29,12 +29,14 @@ export class StompOutbound {
 
     /**
      * Writes a frame with no body, asking for its receipt. A server that sends none leaves it
-     * unconfirmed; an ERROR that names it refuses it.
+     * unconfirmed; an ERROR that names it refuses it. `onConfirmed` is told as the receipt is read,
+     * ahead of whatever came behind it.
      */
     command(
         command: string,
         headers: readonly StompHeader[],
         receipt = this.receipts.next(),
+        onConfirmed: () => void = () => undefined,
     ): Promise<Confirmation> {
         return new Promise((resolve, reject) => {
             this.channel().write({
@@ -51,6 +53,7 @@ export class StompOutbound {
             this.receipts.wait(receipt, {
                 answered: () => {
                     clearTimeout(timer);
+                    onConfirmed();
                     resolve({ confirmed: true });
                 },
                 refused: ({ summary, answer }) => {

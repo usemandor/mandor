@@ -1,6 +1,6 @@
 import type { SubscriptionError } from '../client/subscription-error.js';
 import { UNANSWERED } from '../client/subscription-failure.js';
-import type { SubscriptionsChannel } from '../client/subscriptions-channel.js';
+import type { Subscribed, SubscriptionsChannel } from '../client/subscriptions-channel.js';
 import type { LiveConnection } from './live-connection.js';
 import { resendOperations } from './operations.js';
 import type { AskedSubscription, HeldSubscription } from './subscription-book.js';
@@ -59,15 +59,18 @@ async function askAgain(
     pending.add(asked);
     entry.owed = true;
 
-    try {
-        const granted = await channel.subscribe(entry.subscription);
-
+    /** Said once: as the answer is read, or when it settles for a server that confirms nothing. */
+    function take(granted: Subscribed): void {
         entry.owed = false;
         entry.confirmed = true;
 
-        if (pending.has(asked)) {
+        if (pending.delete(asked)) {
             noteGranted(connection, asked, granted);
         }
+    }
+
+    try {
+        take(await channel.subscribe(entry.subscription, take));
     } catch (error) {
         const failure = error as SubscriptionError;
         // One refused before leaving, on a broker that takes less, is over like any refusal.

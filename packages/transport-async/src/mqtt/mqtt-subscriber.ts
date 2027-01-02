@@ -3,6 +3,7 @@ import type { IClientSubscribeOptions, Packet } from 'mqtt';
 import type { MessageQos } from '../client/message-delivery.js';
 import { SubscriptionError } from '../client/subscription-error.js';
 import type {
+    OnGranted,
     Subscribed,
     Subscription,
     SubscriptionsChannel,
@@ -10,7 +11,9 @@ import type {
 import { reasonWordsOf } from './mqtt-reason.js';
 import type { MqttSession } from './mqtt-session.js';
 import { assertSubscribable, assertUnsubscribable } from './mqtt-subscribe-rules.js';
+import { packetsWrittenBy } from './packets-written-by.js';
 
+type Suback = Extract<Packet, { cmd: 'suback' }>;
 type Acknowledgement = Extract<Packet, { cmd: 'suback' | 'unsuback' }>;
 
 type Answer<Value> = {
@@ -55,6 +58,8 @@ function failureOf(packet: Acknowledgement | undefined, error: Error): Subscript
 export class MqttSubscriber implements SubscriptionsChannel {
     sessionResumed = false;
     private readonly waiting = new Set<(error: Error) => void>();
+    /** Who hears the SUBACK of each SUBSCRIBE in flight, by packet id. */
+    private readonly granting = new Map<number, OnGranted>();
 
     constructor(
         /** The session while the connection is open. */
@@ -62,23 +67,46 @@ export class MqttSubscriber implements SubscriptionsChannel {
         private readonly timeoutMs: number,
     ) {}
 
-    subscribe(subscription: Subscription): Promise<Subscribed> {
+    subscribe(subscription: Subscription, onGranted?: OnGranted): Promise<Subscribed> {
         return this.ask((session, { resolve, reject }) => {
             assertSubscribable(session, subscription);
-            session.client.subscribe(
-                subscription.destination,
-                subscribeOptions(subscription, session.version5),
-                (error, _, packet) => {
-                    if (error) {
-                        reject(failureOf(packet, error));
 
-                        return;
-                    }
+            const written = packetsWrittenBy(session.client, () => {
+                session.client.subscribe(
+                    subscription.destination,
+                    subscribeOptions(subscription, session.version5),
+                    (error, _, packet) => {
+                        if (error) {
+                            reject(failureOf(packet, error));
 
-                    resolve({ mqtt: { qos: packet?.granted[0] as MessageQos } });
-                },
-            );
+                            return;
+                        }
+
+                        resolve({ mqtt: { qos: packet?.granted[0] as MessageQos } });
+                    },
+                );
+            });
+            const messageId = written.find(({ cmd }) => cmd === 'subscribe')?.messageId;
+
+            if (onGranted !== undefined && messageId !== undefined) {
+                this.granting.set(messageId, onGranted);
+            }
         });
+    }
+
+    /**
+     * The SUBACK of a SUBSCRIBE written here, as it is read: the library answers by a promise, which
+     * settles behind every message that came with it. A refusal is told by the promise alone.
+     */
+    granted({ messageId = 0, granted }: Suback): void {
+        const onGranted = this.granting.get(messageId);
+        const [code] = granted;
+
+        this.granting.delete(messageId);
+
+        if (typeof code === 'number' && code < 0x80) {
+            onGranted?.({ mqtt: { qos: code as MessageQos } });
+        }
     }
 
     unsubscribe(destination: string): Promise<void> {
@@ -98,6 +126,8 @@ export class MqttSubscriber implements SubscriptionsChannel {
 
     /** The line went: nobody knows what the broker did with what it had not answered. */
     dropped(): void {
+        this.granting.clear();
+
         for (const abandon of [...this.waiting]) {
             abandon(new SubscriptionError('connection-lost', 'the line went before the answer'));
         }

@@ -25,6 +25,7 @@ function library() {
         },
         dismissed: hear,
         answered: hear,
+        subscribed: hear,
         published: hear,
         failed: hear,
         closed: () => {
@@ -65,6 +66,15 @@ describe('what is heard of the library', () => {
 
         expect(client.options.keepalive).toBe(7);
         expect(heard).toEqual([false]);
+    });
+
+    it('hears a SUBACK as it is read', () => {
+        const { client, heard } = library();
+        const suback = { cmd: 'suback', messageId: 3, granted: [1] } as const;
+
+        client.emit('packetreceive', { ...suback, granted: [...suback.granted] });
+
+        expect(heard).toEqual([suback]);
     });
 
     it('says the close after what was already read', async () => {

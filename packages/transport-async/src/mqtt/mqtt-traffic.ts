@@ -45,7 +45,7 @@ export class MqttTraffic {
     /** What of the broker's words over the line of `client` is about what travels. */
     hearing(
         client: MqttSession['client'],
-    ): Pick<BrokerHearing, 'accepted' | 'answered' | 'published'> {
+    ): Pick<BrokerHearing, 'accepted' | 'answered' | 'subscribed' | 'published'> {
         return {
             accepted: (sessionPresent) => {
                 this.memory.resume(client, sessionPresent);
@@ -53,6 +53,9 @@ export class MqttTraffic {
             },
             answered: (packet) => {
                 this.answered(packet);
+            },
+            subscribed: (packet) => {
+                this.subscriber.granted(packet);
             },
             published: (topic, payload, packet) => {
                 this.arrived(messageOf(topic, payload, packet));

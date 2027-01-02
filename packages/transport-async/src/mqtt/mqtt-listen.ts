@@ -5,6 +5,7 @@ import { MqttError } from './mqtt-error.js';
 import { brokenConnackOf, farewellOf, refusalOf, type BrokerEnd } from './mqtt-inbound.js';
 
 type Answer = Extract<Packet, { cmd: 'puback' | 'pubrec' | 'pubcomp' }>;
+type Suback = Extract<Packet, { cmd: 'suback' }>;
 
 /** What a broker, or the library reading it, has to say. */
 export type BrokerHearing = {
@@ -16,6 +17,8 @@ export type BrokerHearing = {
     /** An MQTT 5 broker said why it is about to hang up. */
     dismissed: (end: BrokerEnd) => void;
     answered: (packet: Answer) => void;
+    /** The SUBACK, before any message that came behind it. */
+    subscribed: (packet: Suback) => void;
     published: (topic: string, payload: Buffer, packet: IPublishPacket) => void;
     failed: (error: Error) => void;
     closed: () => void;
@@ -35,6 +38,9 @@ const PACKETS: { [Cmd in Packet['cmd']]?: Handler<Cmd> } = {
     puback: answer,
     pubrec: answer,
     pubcomp: answer,
+    suback: (packet, hearing) => {
+        hearing.subscribed(packet);
+    },
 };
 
 function answer(packet: Answer, hearing: BrokerHearing): void {

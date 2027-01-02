@@ -22,12 +22,18 @@ export type Subscribed = {
 };
 
 /**
+ * Told the answer of a broker as it is read. A broker may send the first messages in the very bytes
+ * that grant a subscription, and a promise would settle only after all of them were told.
+ */
+export type OnGranted = (granted: Subscribed) => void;
+
+/**
  * The subscriptions of a broker. Each call answers only with what the broker confirmed, and
  * rejects with a `SubscriptionError` otherwise.
  */
 export type SubscriptionsChannel = {
     /** Whether the broker kept the subscriptions of the session before this one. */
     readonly sessionResumed: boolean;
-    subscribe(subscription: Subscription): Promise<Subscribed>;
+    subscribe(subscription: Subscription, onGranted?: OnGranted): Promise<Subscribed>;
     unsubscribe(destination: string): Promise<void>;
 };

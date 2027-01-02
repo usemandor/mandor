@@ -1,5 +1,6 @@
 import { SubscriptionError } from '../client/subscription-error.js';
 import type {
+    OnGranted,
     Subscribed,
     Subscription,
     SubscriptionsChannel,
@@ -39,7 +40,10 @@ export class StompSubscriber implements SubscriptionsChannel {
         private readonly unacked: StompUnacked,
     ) {}
 
-    async subscribe({ destination, stomp = {} }: Subscription): Promise<Subscribed> {
+    async subscribe(
+        { destination, stomp = {} }: Subscription,
+        onGranted?: OnGranted,
+    ): Promise<Subscribed> {
         if (destination === '') {
             throw new SubscriptionError('invalid', 'a subscription needs a destination');
         }
@@ -61,9 +65,10 @@ export class StompSubscriber implements SubscriptionsChannel {
         this.unacked.subscribed(id, ack);
 
         try {
-            const { confirmed } = await this.ask(id, named);
+            const granted: Subscribed = { stomp: { id: Number(id) } };
+            const { confirmed } = await this.ask(id, named, () => onGranted?.(granted));
 
-            return { stomp: { id: Number(id) }, ...(confirmed ? {} : { unconfirmed: true }) };
+            return confirmed ? granted : { ...granted, unconfirmed: true };
         } catch (error) {
             this.forget(destination, id);
 
@@ -99,13 +104,17 @@ export class StompSubscriber implements SubscriptionsChannel {
         }
     }
 
-    private async ask(id: string, headers: readonly StompHeader[]): Promise<Confirmation> {
+    private async ask(
+        id: string,
+        headers: readonly StompHeader[],
+        onConfirmed: () => void,
+    ): Promise<Confirmation> {
         const receipt = this.outbound.receipts.next();
 
         this.asking.set(id, receipt);
 
         try {
-            return await this.outbound.command('SUBSCRIBE', headers, receipt);
+            return await this.outbound.command('SUBSCRIBE', headers, receipt, onConfirmed);
         } finally {
             this.asking.delete(id);
         }
