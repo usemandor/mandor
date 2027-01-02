@@ -29,7 +29,7 @@ async function workspaceWithDefinition(): Promise<{ root: string; definition: st
 describe('the contracts of gRPC connections', () => {
     afterEach(async () => {
         for (const root of roots.splice(0)) {
-            await rm(root, { recursive: true, force: true });
+            await rm(root, { force: true, maxRetries: 10, recursive: true });
         }
     });
 
