@@ -25,6 +25,9 @@ const CODE_OF_DOWN: Record<ChannelDownReason, number> = {
     keepalive: LINE_GONE,
 };
 
+/** Only these words come from the server: of a line that went, the code says it all. */
+const SAID_BY_SERVER: ReadonlySet<ChannelDownReason> = new Set(['goaway']);
+
 /**
  * A gRPC connection: one channel to a server, open once the server answered over HTTP/2, which
  * says nothing of any service. Calls go through `grpc`. A channel that falls is told as a drop,
@@ -152,8 +155,10 @@ export class GrpcClient implements AsyncClient {
             return;
         }
 
-        this.broke(new GrpcDownError(state.reason, state.message));
-        this.ended(CODE_OF_DOWN[state.reason], state.message);
+        const { reason, message } = state;
+
+        this.broke(new GrpcDownError(reason, message));
+        this.ended(CODE_OF_DOWN[reason], SAID_BY_SERVER.has(reason) ? message : '');
     }
 
     /** A client disposed while it said goodbye has nothing left to tell. */

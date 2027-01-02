@@ -136,7 +136,7 @@ describe('a gRPC connection', () => {
         expect(states).toEqual(['connecting', 'open', 'error', 'closed']);
         expect(errors[0]).toBeInstanceOf(GrpcDownError);
         expect(errors[0]).toMatchObject({ down: 'lost', reason: 'rejected' });
-        expect(closes[0]).toMatch(/^1006 /);
+        expect(closes).toEqual(['1006 ']);
     });
 
     it('tells a GOAWAY as the server going away', async () => {
@@ -151,7 +151,7 @@ describe('a gRPC connection', () => {
 
         await ended(states);
         expect(errors[0]).toMatchObject({ down: 'goaway' });
-        expect(closes[0]).toMatch(/^1001 /);
+        expect(closes[0]).toMatch(/^1001 .*GOAWAY/);
     });
 
     it('tells a ping nobody answered as a line that went', async () => {
@@ -168,7 +168,7 @@ describe('a gRPC connection', () => {
 
         await ended(states);
         expect(errors[0]).toMatchObject({ down: 'keepalive', reason: 'keepalive' });
-        expect(closes[0]).toMatch(/^1006 /);
+        expect(closes).toEqual(['1006 ']);
     });
 
     it('dials only its own schemes', () => {
