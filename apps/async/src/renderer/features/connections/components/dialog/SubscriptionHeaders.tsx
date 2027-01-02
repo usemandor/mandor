@@ -18,8 +18,8 @@ export function SubscriptionHeaders({ headers, onChange }: SubscriptionHeadersPr
             <PopoverTrigger>
                 <IconButton icon="sliders" label={messages('sectionHeaders')} size="sm" />
             </PopoverTrigger>
-            <PopoverPanel align="end" label={messages('sectionHeaders')}>
-                <div className="w-96 min-w-0" data-part="subscription-headers">
+            <PopoverPanel align="end" label={messages('sectionHeaders')} shape="fields">
+                <div className="min-w-0" data-part="subscription-headers">
                     <UserProperties
                         onChange={onChange}
                         properties={headers}

@@ -14,6 +14,8 @@ const WINDOW_MARGIN = 8;
 const SHAPES = {
     // A list to choose from: as wide as its trigger and as tall as the room it has, from the sheet.
     choice: { box: 'flex flex-col p-1', offset: 4 },
+    // A table of pairs, whose columns do not fit in a form.
+    fields: { box: 'w-108 p-3', offset: 4 },
     form: { box: 'w-80 p-3', offset: 4 },
     // Rows of a list, each with a name, a line about it and where it is.
     list: { box: 'w-100 p-1', offset: 10 },
