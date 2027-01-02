@@ -4,6 +4,7 @@ import { endReasonOf } from '../../src/manager/end-reason.js';
 
 it.each([
     ['the code of the server', undefined, 4403, 'rejected'],
+    ['the greeting nobody answered', undefined, 4504, 'timeout'],
     ['a close that says nothing', undefined, 1006, 'closed'],
     [
         'the error it raised',
