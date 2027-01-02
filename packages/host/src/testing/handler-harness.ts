@@ -20,7 +20,7 @@ export { limitsInForce, setLimitsInForce };
 
 export type IpcSpy = HandlerIpc & {
     /** Invokes the handler of a channel the way Electron would, event first. */
-    call: (channel: Channel, payload?: unknown) => Promise<unknown>;
+    call: (channel: Channel, payload?: unknown, event?: unknown) => Promise<unknown>;
     registered: () => Channel[];
 };
 
@@ -32,14 +32,14 @@ export function spyIpc(): IpcSpy {
     const handlers = new Map<Channel, IpcListener>();
 
     return {
-        call: (channel, payload) => {
+        call: (channel, payload, event = {}) => {
             const handler = handlers.get(channel);
 
             if (handler === undefined) {
                 throw new Error(`No handler for ${channel}`);
             }
 
-            return handler({}, payload);
+            return handler(event, payload);
         },
         registered: () => [...handlers.keys()],
         handle: (channel, listener) => {

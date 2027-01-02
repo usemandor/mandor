@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -32,6 +33,7 @@ let events: SocketManagerEvents;
 let dispose: () => void;
 let asserted: string[];
 let opened: SocketOpenRequest[];
+let closed: string[];
 let root: string;
 
 function openRequest() {
@@ -49,7 +51,11 @@ function openRequest() {
 
 function manager(): SocketManager {
     return {
-        close: () => Promise.resolve(),
+        close: ({ connectionId }) => {
+            closed.push(connectionId);
+
+            return Promise.resolve();
+        },
         disposeAll: () => undefined,
         open: (request) => {
             opened.push(request);
@@ -79,6 +85,7 @@ beforeEach(async () => {
     window = spyWindow();
     asserted = [];
     opened = [];
+    closed = [];
     dispose = registerWsHandlers(ipc, {
         window,
         readSecret: () => Promise.resolve(null),
@@ -200,5 +207,17 @@ describe('opening a socket from the renderer', () => {
             environmentId: 'local',
             records: [{ at: 1 }],
         });
+    });
+});
+
+/** The page that comes after a reload knows of no socket, so nobody could ever close this one. */
+describe('a page that reloads with a socket open', () => {
+    it('closes what that page had opened', async () => {
+        const sender = new EventEmitter();
+
+        await ipc.call(CHANNELS.wsOpen, openRequest(), { sender });
+        sender.emit('did-navigate');
+
+        expect(closed).toEqual(['echo']);
     });
 });

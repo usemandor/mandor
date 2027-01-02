@@ -1,11 +1,4 @@
-import {
-    CHANNELS,
-    failure,
-    success,
-    wsCloseRequestSchema,
-    type Empty,
-    type Result,
-} from '@mandor/ipc';
+import { CHANNELS, success } from '@mandor/ipc';
 
 import {
     type AppHandlerContext,
@@ -21,18 +14,18 @@ import {
     newScriptEvents,
     type OpenedSocket,
     type ReadSecretValue,
-    type ScriptEvents,
     type ScriptEventsDeps,
 } from '@mandor/runner';
 
 import type { ActivityRecorder } from '../record/activity-recorder.js';
 import { registerActivityWeight } from './activity-weight.js';
+import { closeEverySocket, closeSocket } from './close-socket.js';
 import { openSocket } from './open-socket.js';
 import type { OpeningEnd } from './opening-slot.js';
+import { watchPages } from './page-watch.js';
 import { retryNowSocket } from './retry-now-socket.js';
 import { sendOverSocket } from './send-over-socket.js';
-import { socketAttempt } from './socket-attempt.js';
-import type { CreateSocketManager, SocketManager } from './socket-manager.js';
+import type { CreateSocketManager } from './socket-manager.js';
 import { SubscriptionNames } from './subscription-names.js';
 import { windowBatch } from './window-tail.js';
 import { registerWsGraphqlHandlers } from './ws-graphql.handlers.js';
@@ -131,12 +124,21 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
     const sockets = {
         manager,
         opened,
+        opening,
+        events,
         readSecret: deps.readSecret,
         scriptVariables: deps.scriptVariables,
     };
 
-    ipc.handle(CHANNELS.wsOpen, (_event, raw) =>
-        openSocket(
+    // A page that reloads or dies asks for no close, and the one after it knows of no socket.
+    const pages = watchPages(() => {
+        closeEverySocket(sockets);
+    });
+
+    ipc.handle(CHANNELS.wsOpen, (event, raw) => {
+        pages.seen(event);
+
+        return openSocket(
             {
                 manager,
                 opened,
@@ -152,12 +154,10 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
                 onScriptNote: deps.onScriptNote,
             },
             raw,
-        ),
-    );
+        );
+    });
     ipc.handle(CHANNELS.wsSend, (_event, raw) => sendOverSocket(sockets, raw));
-    ipc.handle(CHANNELS.wsClose, (_event, raw) =>
-        closeSocket({ manager, opened, opening, events }, raw),
-    );
+    ipc.handle(CHANNELS.wsClose, (_event, raw) => closeSocket(sockets, raw));
     ipc.handle(CHANNELS.wsRetryNow, (_event, raw) => retryNowSocket(manager, raw));
     // The window asks when the network returns, main when the machine wakes: the same check.
     ipc.handle(CHANNELS.wsCheckLines, () => {
@@ -174,7 +174,7 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
     const removals = [
         registerWsGraphqlHandlers(ipc, sockets),
         registerWsGrpcHandlers(ipc, sockets),
-        registerWsSubscriptionHandlers(ipc, { ...sockets, opening, names }),
+        registerWsSubscriptionHandlers(ipc, { ...sockets, names }),
     ];
 
     return () => {
@@ -184,6 +184,7 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
 
         opening.clear();
         stopHearing?.();
+        pages.stop();
         events.dispose();
         manager.disposeAll();
         opened.clear();
@@ -198,41 +199,4 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         names.clear();
         activity.remove();
     };
-}
-
-type CloseDeps = {
-    manager: SocketManager;
-    opened: Map<string, OpenedSocket>;
-    opening: Map<string, AbortController>;
-    events: ScriptEvents;
-};
-
-async function closeSocket(deps: CloseDeps, raw: unknown): Promise<Result<Empty>> {
-    const request = wsCloseRequestSchema.safeParse(raw);
-
-    if (!request.success) {
-        return failure('bad-request', request.error.message);
-    }
-
-    const id = request.data.connectionId;
-
-    // The script still running before the open stops here: the socket it was for never opens. It
-    // stays in the slot until it ends itself, so an open that begins meanwhile is the one that
-    // replaces it, and the stopped one can tell it is no longer the latest.
-    deps.opening.get(id)?.abort('closed' satisfies OpeningEnd);
-
-    deps.events.ended(id);
-
-    const closing = deps.opened.get(id);
-
-    // Closing has no code of its own: the contract names the two failures that can cost the
-    // user a message, and a close that refused is not one of them.
-    return socketAttempt('unknown', async () => {
-        await deps.manager.close(request.data);
-
-        // An open that came while this one closed holds the slot now: only this entry leaves.
-        if (deps.opened.get(id) === closing) {
-            deps.opened.delete(id);
-        }
-    });
 }

@@ -1,7 +1,7 @@
+import { cutOnReload } from '@mandor/host';
 import { requestSendRequestSchema, type RequestLive, type SendResult } from '@mandor/ipc';
 import { sendItem, type ReadSecretValue, type SendItemDeps } from '@mandor/runner';
 
-import { cutOnReload } from './cut-on-reload.js';
 import { inOpenOrigin } from './in-open-origin.js';
 import { livePushOf } from './live-push.js';
 

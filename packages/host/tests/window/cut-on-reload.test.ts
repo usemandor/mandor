@@ -2,7 +2,7 @@ import { EventEmitter } from 'node:events';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { cutOnReload } from '../../../../src/main/request/cut-on-reload.js';
+import { cutOnReload } from '../../src/window/cut-on-reload.js';
 
 describe('cutting what a page left behind', () => {
     it.each(['did-navigate', 'render-process-gone'])('cuts on %s', (gone) => {

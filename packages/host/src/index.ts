@@ -19,6 +19,7 @@ export { reshapeRepo } from './repo/reshape-repo.js';
 
 export type { HandlerIpc } from './ipc/handler-ipc.js';
 export { pushToWindow, type PushTarget } from './ipc/push-to-window.js';
+export { cutOnReload } from './window/cut-on-reload.js';
 
 export { readSecret } from './origin/secret-store.js';
 export { systemNetworkFor } from './network/system-network-for.js';
