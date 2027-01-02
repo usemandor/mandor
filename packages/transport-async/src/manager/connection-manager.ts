@@ -30,7 +30,7 @@ import {
 import { endReasonOf } from './end-reason.js';
 import { recordIncoming, recordNotice, recordSent } from './frame-records.js';
 import { afterAttempt, dialAgain, type AttemptPorts } from './after-attempt.js';
-import { resendOperations, startOperation, stopOperation } from './operations.js';
+import { startOperation, stopOperation } from './operations.js';
 import {
     loseUnanswered,
     releaseConnection,
@@ -49,7 +49,8 @@ import {
 import { sendEmission } from './send-emission.js';
 import { oweSubscriptions, rememberIn } from './subscription-book.js';
 import { stompOf } from './stomp-of.js';
-import { resubscribe, subscribe, unsubscribe } from './subscriptions.js';
+import { resumeLine } from './resume-line.js';
+import { subscribe, unsubscribe } from './subscriptions.js';
 import type { Subscribed } from '../client/subscriptions-channel.js';
 
 /**
@@ -243,11 +244,7 @@ export class ConnectionManager {
 
             settlePendingOpen(connection);
 
-            if (reopened) {
-                resendOperations(connection);
-            }
-
-            resubscribe(connection, reopened);
+            resumeLine(connection, reopened);
         }
     }
 

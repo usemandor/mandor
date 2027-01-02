@@ -2,46 +2,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { WsClientError } from '../../src/client/ws-client-error.js';
 import { ConnectionManagerError } from '../../src/manager/connection-manager-error.js';
-import type { OpenConnectionRequest } from '../../src/manager/connection-requests.js';
 import { StompCommandError } from '../../src/stomp/stomp-command-error.js';
 import { accepting, confirming, headerIn, messageFrame, refusing } from '../support/stomp-bench.js';
-import { startStompServer, type StompScript } from '../support/stomp-server.js';
-import { watchManager } from '../support/manager-watch.js';
+import { startStompServer } from '../support/stomp-server.js';
+import { closeStomp, closers, ID, managedStomp as managed } from '../support/stomp-manager.js';
 import { waitFor } from '../support/wait-for.js';
 
-const ID = 'broker';
-const closers: (() => unknown)[] = [];
-
-afterEach(async () => {
-    for (const close of closers.splice(0).reverse()) {
-        await close();
-    }
-});
-
-async function managed(
-    script: StompScript = confirming(),
-    how: Partial<OpenConnectionRequest> = {},
-    baseMs = 5,
-) {
-    const server = await startStompServer('tcp', script);
-    const reconnect = { baseMs, ceilingMs: baseMs, maxAttempts: 3, spread: 0 };
-    const watched = watchManager({ reconnect });
-
-    closers.push(
-        () => server.close(),
-        () => {
-            watched.manager.disposeAll();
-        },
-    );
-    await watched.manager.open({
-        connectionId: ID,
-        transport: 'stomp',
-        url: server.url,
-        ...how,
-    });
-
-    return { ...watched, server };
-}
+afterEach(closeStomp);
 
 describe('a managed STOMP subscription', () => {
     it.each([
@@ -77,34 +44,6 @@ describe('a managed STOMP subscription', () => {
         const asked = server.frames.filter((frame) => frame.startsWith('SUBSCRIBE\n'));
 
         expect(asked.map((frame) => headerIn(frame, 'ack'))).toEqual(['client', 'client']);
-    });
-
-    it('is asked on the next line when this one went before its receipt', async () => {
-        let asked = 0;
-        const confirm = confirming();
-        const { manager, records } = await managed((frame, peer) => {
-            asked += frame.startsWith('SUBSCRIBE\n') ? 1 : 0;
-
-            if (frame.startsWith('SUBSCRIBE\n') && asked === 1) {
-                peer.hangUp();
-
-                return;
-            }
-
-            confirm(frame, peer);
-        });
-
-        await expect(
-            manager.subscribe({ connectionId: ID, destination: '/queue/a' }),
-        ).rejects.toMatchObject({ reason: 'connection-lost' });
-
-        await waitFor(() => {
-            expect(records.at(-1)).toMatchObject({
-                event: '/queue/a',
-                subscription: 'subscribed',
-                resumed: true,
-            });
-        });
     });
 
     it('leaves the refusal of one with its reason, and the sends in flight unknown', async () => {

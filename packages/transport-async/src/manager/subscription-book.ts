@@ -16,17 +16,23 @@ export type AskedSubscription = { destination: string; resumed?: true };
 export type SubscriptionBook = {
     held: Map<string, HeldSubscription>;
     pending: Set<AskedSubscription>;
+    /** Destinations switched off that no broker has been heard to drop. Never also held. */
+    ended: Set<string>;
 };
 
 export function emptySubscriptionBook(): SubscriptionBook {
-    return { held: new Map(), pending: new Set() };
+    return { held: new Map(), pending: new Set(), ended: new Set() };
 }
 
 /**
  * Takes note of a subscription nobody can be asked for yet: the next line to open asks for it.
  * What the connection opens with starts here, and so does what is switched on while it is away.
  */
-export function oweSubscription({ held }: SubscriptionBook, subscription: Subscription): void {
+export function oweSubscription(
+    { held, ended }: SubscriptionBook,
+    subscription: Subscription,
+): void {
+    ended.delete(subscription.destination);
     held.set(subscription.destination, { subscription, confirmed: false, owed: true });
 }
 
@@ -39,7 +45,7 @@ export function oweSubscriptions(
     }
 }
 
-/** What a destination is to be from the next line on: owed as given, or forgotten with none. */
+/** What a destination is to be from the next line on: owed as given, or ended with none. */
 export function rememberIn(
     book: SubscriptionBook,
     destination: string,
@@ -47,13 +53,15 @@ export function rememberIn(
 ): void {
     if (subscription === undefined) {
         book.held.delete(destination);
+        book.ended.add(destination);
     } else {
         oweSubscription(book, subscription);
     }
 }
 
 /** Nothing more is said of a connection that is going away, and nothing is asked for again. */
-export function forgetSubscriptions({ held, pending }: SubscriptionBook): void {
+export function forgetSubscriptions({ held, pending, ended }: SubscriptionBook): void {
+    ended.clear();
     held.clear();
     pending.clear();
 }

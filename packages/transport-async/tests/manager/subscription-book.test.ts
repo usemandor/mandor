@@ -20,6 +20,7 @@ describe('the subscriptions a connection holds', () => {
 
         book.held.set('a', { subscription: { destination: 'a' }, confirmed: true, owed: false });
         book.pending.add({ destination: 'b' });
+        book.ended.add('c');
         forgetSubscriptions(book);
 
         expect(book).toEqual(emptySubscriptionBook());

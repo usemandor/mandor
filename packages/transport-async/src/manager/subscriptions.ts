@@ -8,13 +8,13 @@ import type { LiveConnection } from './live-connection.js';
 import type { AskedSubscription, HeldSubscription } from './subscription-book.js';
 import { noteFailure, noteGranted, noteUnsubscribed } from './subscription-notes.js';
 
-type Subscriber = Pick<LiveConnection, 'subscriptions'> & {
+export type Subscriber = Pick<LiveConnection, 'subscriptions'> & {
     batcher: Pick<LiveConnection['batcher'], 'record'>;
     client: Pick<LiveConnection['client'], 'state' | 'subscriptions'>;
 };
 
 /** What a failure leaves on the timeline; one refused before leaving leaves nothing. */
-const OUTCOMES: Record<SubscriptionFailure, SubscriptionOutcome | undefined> = {
+export const OUTCOMES: Record<SubscriptionFailure, SubscriptionOutcome | undefined> = {
     refused: 'refused',
     'connection-lost': 'unknown',
     timeout: 'unknown',
@@ -23,13 +23,13 @@ const OUTCOMES: Record<SubscriptionFailure, SubscriptionOutcome | undefined> = {
 };
 
 /** The same for the end of a subscription. */
-const UNSUBSCRIBE_OUTCOMES: Record<SubscriptionFailure, SubscriptionOutcome | undefined> = {
+export const UNSUBSCRIBE_OUTCOMES: Record<SubscriptionFailure, SubscriptionOutcome | undefined> = {
     ...OUTCOMES,
     refused: 'unsubscribe-refused',
 };
 
 /** Whether the request may have reached the broker with no answer of it coming back. */
-const UNANSWERED: Record<SubscriptionFailure, boolean> = {
+export const UNANSWERED: Record<SubscriptionFailure, boolean> = {
     refused: false,
     'connection-lost': true,
     timeout: true,
@@ -53,7 +53,7 @@ function channelOf({ client }: Subscriber): SubscriptionsChannel {
  * Waits for the broker's answer to one request. It is said only if the connection still awaits
  * it: one whose line went has already been told, and one that was closed tells nothing.
  */
-async function answerTo<Answer>(
+export async function answerTo<Answer>(
     connection: Subscriber,
     asked: AskedSubscription,
     request: Promise<Answer>,
@@ -82,13 +82,14 @@ export async function subscribe(
     request: Omit<SubscribeRequest, 'connectionId'>,
 ): Promise<Subscribed> {
     const channel = channelOf(connection);
-    const { held, pending } = connection.subscriptions;
+    const { held, pending, ended } = connection.subscriptions;
     const { destination } = request;
     const asked = { destination };
     const previous = held.get(destination);
     const entry = { subscription: request, confirmed: false, owed: false };
 
     held.set(destination, entry);
+    ended.delete(destination);
 
     try {
         const granted = await answerTo(connection, asked, channel.subscribe(request), OUTCOMES);
@@ -143,11 +144,12 @@ export async function unsubscribe(
     { destination }: Omit<UnsubscribeRequest, 'connectionId'>,
 ): Promise<void> {
     const channel = channelOf(connection);
-    const { held, pending } = connection.subscriptions;
+    const { held, pending, ended } = connection.subscriptions;
     const asked = { destination };
     const entry = held.get(destination);
 
     held.delete(destination);
+    ended.delete(destination);
 
     try {
         const request = channel.unsubscribe(destination);
@@ -160,10 +162,7 @@ export async function unsubscribe(
     } catch (error) {
         const { reason } = error as SubscriptionError;
 
-        // The broker kept it, or never heard of the request: it stays held.
-        if (!UNANSWERED[reason] && entry !== undefined && !held.has(destination)) {
-            held.set(destination, entry);
-        }
+        settleFailedEnd(connection.subscriptions, destination, entry, reason);
 
         throw error;
     } finally {
@@ -172,62 +171,26 @@ export async function unsubscribe(
 }
 
 /**
- * Asks for one subscription a line owes, said as asked again when an earlier line had it. A
- * refusal, which the timeline tells, ends it.
+ * What an end that failed leaves. Whatever was asked for after it stands. One with no answer is
+ * owed to the next line; one turned down leaves the subscription held.
  */
-async function askAgain(
-    connection: Subscriber,
-    channel: SubscriptionsChannel,
-    entry: HeldSubscription,
-    resumed: boolean,
-): Promise<void> {
-    const { held, pending } = connection.subscriptions;
-    const { destination } = entry.subscription;
-    const asked: AskedSubscription = resumed ? { destination, resumed } : { destination };
-
-    pending.add(asked);
-    entry.owed = true;
-
-    try {
-        const granted = await channel.subscribe(entry.subscription);
-
-        entry.owed = false;
-
-        if (pending.has(asked)) {
-            noteGranted(connection, asked, granted);
-        }
-    } catch (error) {
-        const failure = error as SubscriptionError;
-        // One refused before leaving, on a broker that takes less, is over like any refusal.
-        const outcome = OUTCOMES[failure.reason] ?? 'refused';
-
-        if (outcome === 'refused' && held.get(destination) === entry) {
-            held.delete(destination);
-        }
-
-        if (pending.has(asked)) {
-            noteFailure(connection, asked, outcome, failure);
-        }
-    } finally {
-        pending.delete(asked);
-    }
-}
-
-/**
- * A line that opens asks for what it owes: on the first one, what the connection opened with; on
- * a later one, what was subscribed. A broker that kept the session still has all but what an
- * earlier line asked again and never heard back about.
- */
-export function resubscribe(connection: Subscriber, reopened: boolean): void {
-    const channel = connection.client.subscriptions;
-
-    if (channel === undefined) {
+function settleFailedEnd(
+    { held, ended }: Subscriber['subscriptions'],
+    destination: string,
+    entry: HeldSubscription | undefined,
+    reason: SubscriptionFailure,
+): void {
+    if (held.has(destination)) {
         return;
     }
 
-    for (const entry of connection.subscriptions.held.values()) {
-        if (entry.owed || !channel.sessionResumed) {
-            void askAgain(connection, channel, entry, reopened);
-        }
+    if (UNANSWERED[reason]) {
+        ended.add(destination);
+
+        return;
+    }
+
+    if (entry !== undefined) {
+        held.set(destination, entry);
     }
 }
