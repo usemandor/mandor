@@ -24,7 +24,7 @@ describe('what main is told about a delivery (DELIVERY_OF)', () => {
         const headers = [{ enabled: true, key: 'Content-Type', value: 'text/csv' }];
 
         expect(DELIVERY_OF.stomp({ headers }, 'text')).toEqual({
-            delivery: { headers, properties: { contentType: 'text/plain' }, receipt: undefined },
+            delivery: { headers, properties: { contentType: 'text/plain' }, receipt: true },
         });
     });
 
