@@ -77,7 +77,7 @@ describe('the list of the events of an answer', () => {
     });
 });
 
-describe('finding an event of an answer', () => {
+describe('finding an event of an answer (EventsHead)', () => {
     function search(text: string): void {
         const field = screen.getByRole('searchbox', { name: 'Search' });
 
