@@ -11,7 +11,9 @@ import {
     type ReadSecretValue,
     resolveWsSubscription,
     type SetByScripts,
+    type SocketSubscription,
 } from '@mandor/runner';
+import type { SubscriptionEntry } from '@mandor/schema';
 import {
     SubscriptionError,
     type SubscriptionFailure,
@@ -23,6 +25,7 @@ import { socketAttempt } from './socket-attempt.js';
 import type { SocketManager } from './socket-manager.js';
 import { socketRequestOf } from './socket-request.js';
 import type { SubscriptionNames } from './subscription-names.js';
+import type { Turns } from './turns.js';
 
 export type SubscriptionDeps = {
     manager: SocketManager;
@@ -30,6 +33,8 @@ export type SubscriptionDeps = {
     /** The open in flight of each connection, which has no socket to ask anything of yet. */
     opening: ReadonlyMap<string, AbortController>;
     names: SubscriptionNames;
+    /** What is asked of each connection, in the order it was asked. */
+    turns: Turns;
     readSecret: ReadSecretValue;
     /** What scripts set. Absent: no script runs. */
     scriptVariables?: SetByScripts | undefined;
@@ -77,6 +82,47 @@ async function ended(
     );
 }
 
+/** One line switched on, and what it resolves to now. */
+type SwitchedOn = { line: SubscriptionEntry; subscription: SocketSubscription };
+
+/** Asks the port for what a line resolves to, and ends what it held before if nothing else does. */
+async function asked(
+    deps: SubscriptionDeps,
+    connectionId: string,
+    { line, subscription }: SwitchedOn,
+): Promise<void> {
+    const ask = { connectionId, ...subscription };
+    const stale = deps.names.asked(connectionId, subscription, line);
+
+    await Promise.all([
+        stale === undefined ? undefined : ended(deps, { connectionId, destination: stale }),
+        changed(
+            () => deps.manager.subscribe(ask),
+            () => {
+                deps.manager.rememberSubscription({ ...ask, subscription });
+            },
+        ),
+    ]);
+}
+
+/** What the port was asked, already on its way, and what it comes to. */
+type Asked = { settled: Promise<unknown> };
+
+/**
+ * Asks the port once everything asked of the connection before has been asked too: resolving a
+ * filter takes a moment, and the end of one never gets ahead of it. Only the asking takes the
+ * turn, so a broker that does not answer one holds back none of the others.
+ */
+async function inTurn(
+    deps: SubscriptionDeps,
+    connectionId: string,
+    ask: () => Promise<Asked>,
+): Promise<void> {
+    const { settled } = await deps.turns.next(connectionId, ask);
+
+    await settled;
+}
+
 /**
  * Asks something of the socket of a connection. While its open is on the way there is none yet:
  * the ask waits for it. A connection with no socket has nothing to be asked, and that is no
@@ -113,27 +159,19 @@ export async function subscribeOverSocket(
     const id = data.connectionId;
 
     return onSocket(deps, id, (socket) =>
-        socketAttempt('ws-send-failed', async () => {
-            const subscription = await resolveWsSubscription(
-                place,
-                data,
-                socket,
-                deps.scriptVariables,
-            );
-            const ask = { connectionId: id, ...subscription };
-            const stale = deps.names.asked(id, subscription, data.subscription);
+        socketAttempt('ws-send-failed', () =>
+            inTurn(deps, id, async () => {
+                const line = data.subscription;
+                const subscription = await resolveWsSubscription(
+                    place,
+                    data,
+                    socket,
+                    deps.scriptVariables,
+                );
 
-            if (stale !== undefined) {
-                await ended(deps, { connectionId: id, destination: stale });
-            }
-
-            await changed(
-                () => deps.manager.subscribe(ask),
-                () => {
-                    deps.manager.rememberSubscription({ ...ask, subscription });
-                },
-            );
-        }),
+                return { settled: asked(deps, id, { line, subscription }) };
+            }),
+        ),
     );
 }
 
@@ -150,15 +188,17 @@ export async function unsubscribeOverSocket(
 
     const { connectionId, destination } = request.data;
 
-    return onSocket(deps, connectionId, () => {
-        const filter = deps.names.dropped(connectionId, destination);
+    return onSocket(deps, connectionId, () =>
+        socketAttempt('ws-send-failed', () =>
+            inTurn(deps, connectionId, () => {
+                const filter = deps.names.dropped(connectionId, destination);
+                const settled =
+                    filter === undefined
+                        ? Promise.resolve()
+                        : ended(deps, { connectionId, destination: filter });
 
-        if (filter === undefined) {
-            return Promise.resolve(success({}));
-        }
-
-        return socketAttempt('ws-send-failed', () =>
-            ended(deps, { connectionId, destination: filter }),
-        );
-    });
+                return Promise.resolve({ settled });
+            }),
+        ),
+    );
 }

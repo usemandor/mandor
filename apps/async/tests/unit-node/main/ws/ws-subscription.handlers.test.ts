@@ -10,6 +10,7 @@ import {
     unsubscribeOverSocket,
     type SubscriptionDeps,
 } from '../../../../src/main/ws/subscription-sockets.js';
+import { createTurns } from '../../../../src/main/ws/turns.js';
 import { registerWsSubscriptionHandlers } from '../../../../src/main/ws/ws-subscription.handlers.js';
 import { createOpenWaits, removeOpenRepo, seedOpenRepo } from './support/open-waits.js';
 
@@ -54,6 +55,7 @@ function deps(opened = new Map([['broker', ENTRY]])): SubscriptionDeps {
         opened,
         opening: new Map(),
         names: new SubscriptionNames(),
+        turns: createTurns(),
         readSecret: waits.readSecret,
     };
 }
@@ -79,6 +81,44 @@ describe('subscribing over a broker connection', () => {
 
         await expect(subscribeOverSocket(wired, ASK)).resolves.toMatchObject({ ok: true });
         await expect(unsubscribeOverSocket(wired, END)).resolves.toMatchObject({ ok: true });
+        expect(asked).toEqual(['+home/{{missing}}', '-home/{{missing}}']);
+    });
+
+    /** What a filter resolves to is read off the disk: the end of it must not get there first. */
+    it('ends one switched off right after it was switched on', async () => {
+        const wired = deps();
+
+        wired.names.opened('broker');
+        await Promise.all([subscribeOverSocket(wired, ASK), unsubscribeOverSocket(wired, END)]);
+
+        expect(asked).toEqual(['+home/{{missing}}', '-home/{{missing}}']);
+    });
+
+    it('does not hold the end back while the broker is yet to answer', async () => {
+        const wired = deps();
+        const mute = Promise.withResolvers<undefined>();
+        const { manager } = wired;
+
+        wired.names.opened('broker');
+
+        const on = subscribeOverSocket(
+            {
+                ...wired,
+                manager: {
+                    ...manager,
+                    subscribe: async (request) => {
+                        await manager.subscribe(request);
+                        await mute.promise;
+                    },
+                },
+            },
+            ASK,
+        );
+
+        await unsubscribeOverSocket(wired, END);
+        mute.resolve(undefined);
+        await on;
+
         expect(asked).toEqual(['+home/{{missing}}', '-home/{{missing}}']);
     });
 
