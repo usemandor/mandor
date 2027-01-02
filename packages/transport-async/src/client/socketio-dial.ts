@@ -17,6 +17,7 @@ import { credentialsAsHeader } from '../url/url-credentials.js';
 import { cutAfterGoodbye } from './cut-after-goodbye.js';
 import { hearEngineRefusals } from './engine-refusals.js';
 import { hearV2Failures, hearV2ServerErrors } from './hear-v2-failures.js';
+import { departuresOf, type Departures } from './socketio-departures.js';
 import { keepV2ReservedEvents } from './keep-v2-reserved-events.js';
 import { PacketTrail } from './packet-trail.js';
 import { pollingAgentOf } from './polling-agent-of.js';
@@ -79,7 +80,8 @@ export type DialedSocket = {
     /** Why a poll failed, when the server sent it somewhere else. */
     redirected: () => RedirectedError | undefined;
     connect: () => unknown;
-    disconnect: () => unknown;
+    disconnect: Departures['disconnect'];
+    leave: Departures['leave'];
     removeAllListeners: () => unknown;
     /**
      * Cuts the lines of an attempt that has not opened, after `disconnect`: the request in
@@ -115,12 +117,14 @@ const DIALS: Record<SocketIoVersion, Dial> = {
         });
 
         const connect = socket.connect.bind(socket);
+        const disconnect = socket.disconnect.bind(socket);
         const trail = new PacketTrail();
 
         dropStalledUpgrade(socket.io);
         keepWrittenNumbers(socket.io);
 
         return Object.assign(socket, {
+            ...departuresOf(trail, disconnect),
             abort: cutAfterGoodbye(socket.io, dialing.abort),
             // The engine exists only once the socket dialled, and hears nothing before this.
             connect: () => {
@@ -211,7 +215,10 @@ function sharedOptionsOf(
     };
 }
 
-type V2Socket = Omit<DialedSocket, 'abort' | 'follow' | 'line' | 'onAny' | 'redirected'> & {
+type V2Socket = Omit<
+    DialedSocket,
+    'abort' | 'follow' | 'leave' | 'line' | 'onAny' | 'redirected'
+> & {
     readonly connected: boolean;
     readonly io: EngineHolder;
 };
@@ -261,7 +268,7 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
         },
         follow: trail.follow.bind(trail),
         redirected: dialing.redirected,
-        disconnect: () => socket.disconnect(),
+        ...departuresOf(trail, () => socket.disconnect()),
         removeAllListeners: () => {
             anyListeners.length = 0;
 

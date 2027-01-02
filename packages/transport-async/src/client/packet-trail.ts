@@ -37,11 +37,14 @@ const ASKED_END = 'forced close';
 export class PacketTrail {
     private readonly waiting = new Map<Packet | undefined, Emission>();
     private current: Emission | undefined;
+    private engine: PacketEngine | undefined;
+    private leaving: { timer: ReturnType<typeof setTimeout>; done: () => void } | undefined;
 
     /** Follows the packets of an engine, and of the websocket it moves to. Set as it dials. */
     watch(dialed: object): void {
         const engine = dialed as PacketEngine;
 
+        this.engine = engine;
         engine.on('packetCreate', (packet: Packet) => {
             this.take(packet);
         });
@@ -74,6 +77,30 @@ export class PacketTrail {
         }
     }
 
+    /**
+     * Calls `done` once nothing followed waits to leave: at once with nothing waiting, and at
+     * the latest after `withinMs`, when the line is cut and what stayed is lost.
+     */
+    settle(withinMs: number, done: () => void): void {
+        if (this.waiting.size === 0) {
+            done();
+
+            return;
+        }
+
+        const timer = setTimeout(() => {
+            this.abandon(this.engine?.transport);
+        }, withinMs);
+
+        this.leaving = { timer, done };
+    }
+
+    /** Stops waiting for what has yet to leave: whoever asked is not called. */
+    stop(): void {
+        clearTimeout(this.leaving?.timer);
+        this.leaving = undefined;
+    }
+
     /** A packet the engine queued; the ones of its own, as a pong, belong to no emission. */
     private take(packet: Packet): void {
         if (this.current === undefined) {
@@ -100,6 +127,7 @@ export class PacketTrail {
             }
 
             write(packets);
+            this.heardOut();
         };
 
         if (carrier.ws !== undefined) {
@@ -134,6 +162,7 @@ export class PacketTrail {
         }
 
         this.left(packet);
+        this.heardOut();
     }
 
     private left(packet: Packet | undefined): void {
@@ -147,23 +176,43 @@ export class PacketTrail {
         }
 
         emission.unsent();
+        this.heardOut();
+    }
+
+    /** Calls whoever waits, once nothing is left to leave. */
+    private heardOut(): void {
+        const { leaving, waiting } = this;
+
+        if (leaving === undefined || waiting.size > 0) {
+            return;
+        }
+
+        this.stop();
+        leaving.done();
     }
 
     /**
      * The engine ended. One this side asked to end is still writing, and what becomes of it is
-     * heard by nobody. Any other end leaves the rest unsent, and its websocket is cut for that to
-     * be true: after a heartbeat ran out the library would only ask it to close.
+     * heard by nobody. Any other end leaves the rest unsent.
      */
     private end(carrier: Carrier, reason: string): void {
-        const emissions = new Set(this.waiting.values());
-
-        if (reason === ASKED_END || emissions.size === 0) {
+        if (reason === ASKED_END || this.waiting.size === 0) {
             this.waiting.clear();
 
             return;
         }
 
-        carrier.ws?.terminate();
+        this.abandon(carrier);
+    }
+
+    /**
+     * Gives up on what has yet to leave, and cuts its websocket for that to be true: after a
+     * heartbeat ran out the library would only ask it to close.
+     */
+    private abandon(carrier: Carrier | undefined): void {
+        const emissions = new Set(this.waiting.values());
+
+        carrier?.ws?.terminate();
 
         for (const emission of emissions) {
             this.lose(emission);

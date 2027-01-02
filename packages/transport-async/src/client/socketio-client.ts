@@ -153,7 +153,7 @@ export class SocketIoClient {
         this.setState('closing');
 
         if (wasOpen) {
-            this.socket?.disconnect();
+            this.socket?.leave();
 
             return;
         }

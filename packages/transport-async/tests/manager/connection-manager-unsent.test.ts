@@ -115,6 +115,35 @@ describe.each(Object.entries(SERVERS))('a %s line that drops', (_name, { how, st
         expect(unsent).toEqual(out.slice(out.length - unsent.length));
     });
 
+    it('says which sends never left when the person closes it', async () => {
+        const { relay, watched } = await through(await start(), how);
+
+        relay.stall();
+        await watched.manager.send({ connectionId: ID, data: HEAVY, event: 'heavy' });
+        await written();
+
+        for (let sent = 0; sent < BEHIND; sent += 1) {
+            await watched.manager.send({
+                connectionId: ID,
+                data: `n${String(sent)}`,
+                event: 'light',
+            });
+            await written();
+        }
+
+        await watched.manager.close({ connectionId: ID });
+        await waitFor(() => {
+            expect(watched.states.at(-1)?.state).toBe('closed');
+        });
+
+        const unsent = unsentOf(watched.records);
+
+        expect(unsent.at(-1)?.data).toBe(`n${String(BEHIND - 1)}`);
+        expect(unsent).toEqual(
+            watched.records.filter((record) => record.data !== '').slice(-unsent.length),
+        );
+    });
+
     it('says nothing of the sends that left', async () => {
         const { relay, watched } = await through(await start(), how);
 

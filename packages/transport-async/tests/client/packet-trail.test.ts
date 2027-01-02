@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PacketTrail } from '../../src/client/packet-trail.js';
 
@@ -131,5 +131,94 @@ describe('the trail of an emission', () => {
         expect(() => {
             ws.written[0]?.(new Error('gone'));
         }).not.toThrow();
+    });
+});
+
+describe('the emissions a close waits for', () => {
+    /** A trail with one emission of one packet that its websocket has yet to write. */
+    function holding() {
+        const ws = heldLine();
+        const engine = engineOver(ws);
+        const trail = new PacketTrail();
+        const unsent = vi.fn();
+        const packet = {};
+
+        trail.watch(engine);
+        trail.follow(() => {
+            engine.emit('packetCreate', packet);
+            engine.transport.write([packet]);
+        }, unsent);
+
+        return { engine, trail, unsent, ws };
+    }
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('are waited for by nobody when there is none', () => {
+        const done = vi.fn();
+
+        new PacketTrail().settle(1_000, done);
+
+        expect(done).toHaveBeenCalledTimes(1);
+    });
+
+    it('are waited for until the websocket has written them', () => {
+        vi.useFakeTimers();
+
+        const { trail, unsent, ws } = holding();
+        const done = vi.fn();
+
+        trail.settle(1_000, done);
+        expect(done).not.toHaveBeenCalled();
+        ws.written[0]?.(null);
+
+        expect(done).toHaveBeenCalledTimes(1);
+        expect(unsent).not.toHaveBeenCalled();
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('are lost with their line once the wait runs out, and said so before it is over', () => {
+        vi.useFakeTimers();
+
+        const { trail, unsent, ws } = holding();
+        const done = vi.fn(() => {
+            expect(unsent).toHaveBeenCalledTimes(1);
+        });
+
+        trail.settle(1_000, done);
+        vi.advanceTimersByTime(1_000);
+
+        expect(ws.terminate).toHaveBeenCalledTimes(1);
+        expect(done).toHaveBeenCalledTimes(1);
+    });
+
+    it('stop the wait when the line drops, which loses them', () => {
+        vi.useFakeTimers();
+
+        const { engine, trail, unsent } = holding();
+        const done = vi.fn();
+
+        trail.settle(1_000, done);
+        engine.emit('close', 'transport error');
+
+        expect(unsent).toHaveBeenCalledTimes(1);
+        expect(done).toHaveBeenCalledTimes(1);
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('are waited for no more once the socket is left at once', () => {
+        vi.useFakeTimers();
+
+        const { trail, ws } = holding();
+        const done = vi.fn();
+
+        trail.settle(1_000, done);
+        trail.stop();
+        ws.written[0]?.(null);
+
+        expect(done).not.toHaveBeenCalled();
+        expect(vi.getTimerCount()).toBe(0);
     });
 });
