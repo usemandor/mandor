@@ -247,6 +247,17 @@ describe('where the contract comes from (GrpcDefinitionMenu)', () => {
         expect(screen.queryByRole('menuitem', { name: 'Rename' })).toBeNull();
     });
 
+    /** Nothing can be done with a definition that is gone, so no rule announces what follows. */
+    it('ends with what can be added while the definition is no longer there', async () => {
+        draw({ definition: 'gone' });
+        await openMenu(/Choose method/);
+        await openDefinitions();
+
+        const last = screen.getByRole('menuitem', { name: 'Add a folder' });
+
+        expect(last.nextElementSibling).toBeNull();
+    });
+
     /** GrpcDefinitionName */
     it('renames the definition in a field beside the method', async () => {
         const rename = vi.spyOn(bridge.grpc, 'renameDefinition');

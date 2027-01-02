@@ -67,7 +67,6 @@ export function GrpcDefinitionMenu({
                     }}
                     workspaceId={workspaceId}
                 />
-                <MenuSeparator />
                 <GrpcDefinitionActions
                     chosen={chosen}
                     onAsk={onAsk}

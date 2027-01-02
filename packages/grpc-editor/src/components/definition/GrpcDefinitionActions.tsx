@@ -1,7 +1,7 @@
 import { useMessages } from '@mandor/i18n';
 import type { GrpcDefinitionEntry } from '@mandor/schema';
 import { bridge, useFailureToast } from '@mandor/shell';
-import { MenuItem } from '@mandor/ui';
+import { MenuItem, MenuSeparator } from '@mandor/ui';
 
 import { changeGrpcDefinitions } from '../../lib/change-grpc-definitions.js';
 
@@ -20,7 +20,10 @@ const REPLACEMENTS = [
     { from: 'folder', word: 'replaceFolder' },
 ] as const;
 
-/** What can be done with the source in force: ask the server again, or change the definition. */
+/**
+ * What can be done with the source in force: ask the server again, or change the definition. The
+ * rule above it is its own: with a definition that is gone there is nothing to do, nor to part.
+ */
 export function GrpcDefinitionActions({
     chosen,
     onAsk,
@@ -32,7 +35,12 @@ export function GrpcDefinitionActions({
     const fail = useFailureToast();
 
     if (server) {
-        return <MenuItem onSelect={onAskServer}>{labels('askServer')}</MenuItem>;
+        return (
+            <>
+                <MenuSeparator />
+                <MenuItem onSelect={onAskServer}>{labels('askServer')}</MenuItem>
+            </>
+        );
     }
 
     if (chosen === undefined) {
@@ -41,6 +49,7 @@ export function GrpcDefinitionActions({
 
     return (
         <>
+            <MenuSeparator />
             {REPLACEMENTS.map(({ from, word }) => (
                 <MenuItem
                     key={from}
