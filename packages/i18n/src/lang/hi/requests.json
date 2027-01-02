@@ -187,7 +187,7 @@
     "graphqlRequest": "GraphQL request",
     "grpcRequest": "gRPC रिक्वेस्ट",
     "message": "संदेश",
-    "metadata": "मेटाडेटा",
+    "metadata": "Metadata",
     "requestKind": "Request का प्रकार",
     "openHistory": "इतिहास में देखें",
     "otherMethod": "कोई और method",
