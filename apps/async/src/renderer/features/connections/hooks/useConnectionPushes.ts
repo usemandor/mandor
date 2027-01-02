@@ -40,7 +40,7 @@ function lineOfPush(push: WsStatePush, previous: WsState): NewActivityEntry | un
         });
     }
 
-    return connectionStatusEntry(previous, push.state, Date.now(), push.resumedAfter);
+    return connectionStatusEntry(previous, push.state, Date.now(), push);
 }
 
 /**

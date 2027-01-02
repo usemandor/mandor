@@ -40,6 +40,8 @@ export type AsyncClient = {
     readonly grpc?: GrpcChannel | undefined;
     /** The id its request asked to go on from; only an event stream that took over has one. */
     readonly resumedAfter?: string | undefined;
+    /** Whether its server was who disconnected it; only Socket.IO has a way to say so. */
+    readonly closedByServer?: boolean | undefined;
 };
 
 /**

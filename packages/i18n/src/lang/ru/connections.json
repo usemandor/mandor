@@ -231,6 +231,7 @@
     "stateConnected": "Подключено",
     "stateConnecting": "Подключение",
     "stateDisconnected": "Отключено",
+    "stateDisconnectedByServer": "Отключено сервером",
     "stateError": "Ошибка",
     "stateSince": "{{state}} · {{elapsed}}",
     "stopOperation": "Остановить {{name}}",

@@ -31,4 +31,16 @@ describe('the push of a state of the client', () => {
             state: 'open',
         });
     });
+
+    it('says the server was who disconnected the socket, once it is closed', () => {
+        const { client, request } = connectionOver(undefined);
+        const kicked = { client: { ...client, closedByServer: true }, request };
+
+        expect(clientStatePush(kicked, 'closed')).toEqual({
+            connectionId: 'c',
+            state: 'closed',
+            byServer: true,
+        });
+        expect(clientStatePush(kicked, 'open')).toEqual({ connectionId: 'c', state: 'open' });
+    });
 });

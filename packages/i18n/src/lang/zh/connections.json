@@ -201,6 +201,7 @@
     "stateConnected": "已连接",
     "stateConnecting": "正在连接",
     "stateDisconnected": "未连接",
+    "stateDisconnectedByServer": "已被服务器断开",
     "stateError": "错误",
     "stateSince": "{{state}} · {{elapsed}}",
     "stopOperation": "停止 {{name}}",

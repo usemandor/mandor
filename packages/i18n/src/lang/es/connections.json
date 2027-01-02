@@ -211,6 +211,7 @@
     "stateConnected": "Conectada",
     "stateConnecting": "Conectando",
     "stateDisconnected": "Desconectada",
+    "stateDisconnectedByServer": "Desconectada por el servidor",
     "stateError": "Error",
     "stateSince": "{{state}} · {{elapsed}}",
     "stopOperation": "Detener {{name}}",

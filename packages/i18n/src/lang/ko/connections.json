@@ -201,6 +201,7 @@
     "stateConnected": "연결됨",
     "stateConnecting": "연결 중",
     "stateDisconnected": "연결 해제됨",
+    "stateDisconnectedByServer": "서버가 연결을 해제함",
     "stateError": "오류",
     "stateSince": "{{state}} · {{elapsed}}",
     "stopOperation": "{{name}} 중지",

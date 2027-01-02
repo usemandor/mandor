@@ -184,14 +184,21 @@ function plainWords(title: string): EntryWords {
 
 const STATUS_WORDS = { connected: 'stateConnected', disconnected: 'stateDisconnected' } as const;
 
+/** What the socket coming up or going down reads as: one its server disconnected says so. */
+export function statusLabelOf({ byServer, status }: ConnectionStatusEntry['detail']) {
+    if (byServer === true) {
+        return 'stateDisconnectedByServer';
+    }
+
+    return STATUS_WORDS[status];
+}
+
 /** Coming up or going down, and for a stream that carried on, after which event. */
-function statusWords(
-    { resumedAfter, status }: ConnectionStatusEntry['detail'],
-    labels: Labels,
-): EntryWords {
+function statusWords(detail: ConnectionStatusEntry['detail'], labels: Labels): EntryWords {
+    const { resumedAfter } = detail;
     const facts =
         resumedAfter === undefined ? [] : [labels('resumedAfterEvent', { id: resumedAfter })];
-    const title = labels(STATUS_WORDS[status]);
+    const title = labels(statusLabelOf(detail));
 
     return { facts, hint: joined([title, ...facts]), name: undefined, title };
 }

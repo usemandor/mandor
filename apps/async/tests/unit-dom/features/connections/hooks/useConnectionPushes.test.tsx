@@ -83,6 +83,25 @@ describe('what main pushes about connections', () => {
         expect(off).toHaveBeenCalledOnce();
     });
 
+    it('says on the timeline that the server was who disconnected the socket', () => {
+        shellStore.getState().openTab(ROOT_GROUP_ID, tab('alpha'));
+        activityStore.getState().reset();
+
+        const pushes = follow();
+
+        pushes.push({ connectionId: 'alpha', state: 'open' });
+        pushes.push({ byServer: true, connectionId: 'alpha', state: 'closed' });
+        act(() => {
+            activityStore.getState().flushActivity();
+        });
+
+        expect(
+            Object.values(activityStore.getState().entries)
+                .flat()
+                .map((entry) => entry.detail),
+        ).toContainEqual({ byServer: true, status: 'disconnected' });
+    });
+
     it('moves the state of the connection', () => {
         const pushes = follow();
 

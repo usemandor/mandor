@@ -1,12 +1,8 @@
 import { useMessages } from '@mandor/i18n';
 
-import type { ConnectionStatus, ConnectionStatusEntry } from '../../activity-entry.js';
+import type { ConnectionStatusEntry } from '../../activity-entry.js';
+import { statusLabelOf } from '../../lib/entry-words.js';
 import { DockBand } from './DockBand.js';
-
-const LABEL_OF_STATUS: Record<ConnectionStatus, 'stateConnected' | 'stateDisconnected'> = {
-    connected: 'stateConnected',
-    disconnected: 'stateDisconnected',
-};
 
 type ConnectionStatusDetailProps = {
     entry: ConnectionStatusEntry;
@@ -28,7 +24,7 @@ export function ConnectionStatusDetail({ entry }: ConnectionStatusDetailProps) {
                 data-part="activity-detail"
             >
                 <p className="text-sm text-text-secondary">
-                    {messages(LABEL_OF_STATUS[entry.detail.status])}
+                    {messages(statusLabelOf(entry.detail))}
                 </p>
             </div>
         </>

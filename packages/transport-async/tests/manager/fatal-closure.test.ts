@@ -54,6 +54,11 @@ describe('which closes ask for no new attempt (isFarewell)', () => {
         expect(isFarewell('sse', closing(200))).toBe(false);
     });
 
+    it('takes a Socket.IO server disconnecting its client as one', () => {
+        expect(isFarewell('socketio', closing(1000))).toBe(true);
+        expect(isFarewell('socketio', closing(1006))).toBe(false);
+    });
+
     it('takes none from a socket', () => {
         expect(isFarewell('websocket', closing(204))).toBe(false);
         expect(isFarewell('socketio', closing(204))).toBe(false);

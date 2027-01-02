@@ -60,8 +60,15 @@ export type ConnectionFaultEntry = Timed & {
 };
 
 export type ConnectionStatusEntry = Timed & {
-    /** `resumedAfter` is the id a stream of events asked to carry on after. */
-    detail: { status: ConnectionStatus; resumedAfter?: string | undefined };
+    /**
+     * `resumedAfter` is the id a stream of events asked to carry on after, and `byServer` that
+     * the server was who disconnected the socket.
+     */
+    detail: {
+        status: ConnectionStatus;
+        byServer?: boolean | undefined;
+        resumedAfter?: string | undefined;
+    };
     kind: 'connection-status';
 };
 

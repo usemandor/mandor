@@ -211,6 +211,7 @@
     "stateConnected": "कनेक्टेड",
     "stateConnecting": "कनेक्ट हो रहा है",
     "stateDisconnected": "डिस्कनेक्टेड",
+    "stateDisconnectedByServer": "सर्वर ने डिस्कनेक्ट किया",
     "stateError": "एरर",
     "stateSince": "{{state}} · {{elapsed}}",
     "stopOperation": "{{name}} रोकें",

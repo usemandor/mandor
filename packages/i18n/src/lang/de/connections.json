@@ -211,6 +211,7 @@
     "stateConnected": "Verbunden",
     "stateConnecting": "Verbindet",
     "stateDisconnected": "Getrennt",
+    "stateDisconnectedByServer": "Vom Server getrennt",
     "stateError": "Fehler",
     "stateSince": "{{state}} · {{elapsed}}",
     "stopOperation": "{{name}} stoppen",

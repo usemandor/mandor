@@ -201,6 +201,7 @@
     "stateConnected": "接続済み",
     "stateConnecting": "接続中",
     "stateDisconnected": "未接続",
+    "stateDisconnectedByServer": "サーバーが切断",
     "stateError": "エラー",
     "stateSince": "{{state}} · {{elapsed}}",
     "stopOperation": "{{name}}を停止",

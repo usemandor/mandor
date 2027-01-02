@@ -149,6 +149,25 @@ describe('a test of a Socket.IO connection', () => {
         expect(report).toMatchObject({ opened: true, ended: 'closed' });
     });
 
+    it('says it was the server that disconnected it, which is no drop', async () => {
+        const bye = await fixture.saved('bye', 'socketio', message('bye', '1'));
+        const run = fixture.session.json(
+            'test_connection',
+            { id: 'chat/io', send: [bye], waitFor: { messages: 5 } },
+            REPORT,
+        );
+
+        await waitFor(() => {
+            expect(server.receivedArgs()).toHaveLength(1);
+        });
+        server.kickClients();
+
+        await expect(run).resolves.toMatchObject({
+            ended: 'closed',
+            closure: { code: 1000, reason: 'io server disconnect' },
+        });
+    });
+
     it('stops at 100 frames of a server that floods it', async () => {
         const run = fixture.session.call('test_connection', {
             id: 'chat/io',

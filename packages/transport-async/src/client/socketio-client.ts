@@ -19,11 +19,17 @@ import { writtenNumberOf } from './written-numbers.js';
 /** How an ending nobody asked for arrives on the timeline: the way a hangup would. */
 const HANGUP_CLOSE_CODE = 1006;
 
+/** How the protocol names the server disconnecting the client, which is then not to come back. */
+const SERVER_DISCONNECT = 'io server disconnect';
+
 /**
- * The protocol names its endings; the timeline knows close codes. A close we asked for is the
- * normal one, and every other ending is a hangup.
+ * The protocol names its endings; the timeline knows close codes. A close either side asked for
+ * is the normal one, and every other ending is a hangup.
  */
-const CLOSE_CODE_OF_REASON: ReadonlyMap<string, number> = new Map([['io client disconnect', 1000]]);
+const CLOSE_CODE_OF_REASON: ReadonlyMap<string, number> = new Map([
+    ['io client disconnect', 1000],
+    [SERVER_DISCONNECT, 1000],
+]);
 
 export type SocketIoClientOptions = SocketIoDialOptions & {
     /** The namespace this client joins; absent is the root one the url points at. */
@@ -38,6 +44,7 @@ export type SocketIoClientOptions = SocketIoDialOptions & {
 export class SocketIoClient {
     private socket: DialedSocket | undefined;
     private current: WsClientState = 'idle';
+    closedByServer = false;
     private deadline: ReturnType<typeof setTimeout> | undefined;
     private readonly lineCheck = new LineCheck();
 
@@ -266,6 +273,7 @@ export class SocketIoClient {
         const breach = this.socket?.redirected() ?? breachOf(reason, detail);
 
         this.lineCheck.cancel();
+        this.closedByServer = reason === SERVER_DISCONNECT;
 
         if (breach !== undefined) {
             this.setState('error');

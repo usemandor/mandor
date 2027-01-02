@@ -10,6 +10,8 @@ export type ConnectionStatePush = {
     /** What the server answered to the attempt `reason` speaks of, when it said anything. */
     answer?: string;
     attempt?: number;
+    /** The server was who disconnected the socket, which is not dialled again. */
+    byServer?: boolean;
     /** How the socket the retry push follows ended. Only a retry push says it. */
     closure?: SocketClosure;
     connectionId: string;

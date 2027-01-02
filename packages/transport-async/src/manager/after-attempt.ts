@@ -36,6 +36,7 @@ export function afterAttempt(
         dialAgain(ports, connection);
     });
     const push = retryStatePush(connection.request.connectionId, connection, outcome);
+    const closed = closure === undefined ? {} : { closure };
 
     // Heard before the state that ends the connection: the window reads them as one thing.
     if (outcome !== 'scheduled') {
@@ -46,7 +47,7 @@ export function afterAttempt(
     if (push !== undefined) {
         ports.onState({
             ...push,
-            ...(closure === undefined ? {} : { closure }),
+            ...closed,
             ...closedBecause(dropped, reason, connection.lastError),
             ...gaveUp,
         });
@@ -54,7 +55,7 @@ export function afterAttempt(
 
     // No retry follows to say why: the server asked, on a return, to be left alone.
     if (farewell) {
-        ports.onState({ ...clientStatePush(connection, 'closed'), reason });
+        ports.onState({ ...clientStatePush(connection, 'closed'), ...closed, reason });
     }
 
     if (outcome !== 'scheduled') {

@@ -24,7 +24,9 @@ const FAREWELL: Record<SocketTransport, (code: number) => boolean> = {
     graphql: neverFatal,
     grpc: neverFatal,
     mqtt: neverFatal,
-    socketio: neverFatal,
+    // A server disconnecting a socket asks it not to come back by itself. This side's own
+    // leaving closes with the same code, and is not dialled again either.
+    socketio: (code) => code === 1000,
     // No content, as the status of the answer.
     sse: (code) => code === 204,
     stomp: neverFatal,

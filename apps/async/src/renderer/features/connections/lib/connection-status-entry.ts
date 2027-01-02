@@ -1,4 +1,4 @@
-import type { WsState } from '@mandor/ipc';
+import type { WsState, WsStatePush } from '@mandor/ipc';
 
 import type { ConnectionStatus, NewActivityEntry } from '../../../activity/activity-entry.js';
 
@@ -35,21 +35,26 @@ export function connectionStatusOf(previous: WsState, next: WsState): Connection
 
 /**
  * The entry a state push writes on the timeline when the socket comes up or goes down, or
- * nothing when the change is a step on the way.
+ * nothing when the change is a step on the way. `said` is what the push adds to the state.
  */
 export function connectionStatusEntry(
     previous: WsState,
     next: WsState,
     at: number = Date.now(),
-    resumedAfter?: string,
+    said: Pick<WsStatePush, 'byServer' | 'resumedAfter'> = {},
 ): NewActivityEntry | undefined {
     const status = connectionStatusOf(previous, next);
+    const { byServer, resumedAfter } = said;
 
     if (status === undefined) {
         return undefined;
     }
 
-    const detail = { status, ...(resumedAfter === undefined ? {} : { resumedAfter }) };
+    const detail = {
+        status,
+        ...(byServer === undefined ? {} : { byServer }),
+        ...(resumedAfter === undefined ? {} : { resumedAfter }),
+    };
 
     return { at, bytes: 0, detail, kind: 'connection-status' };
 }
