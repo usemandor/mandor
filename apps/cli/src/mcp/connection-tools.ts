@@ -1,4 +1,12 @@
-import { connectionSchema, FormatError, newId, parseConnection, SCHEME_RULE } from '@mandor/schema';
+import {
+    connectionSchema,
+    type ConnectionTransport,
+    DEFAULT_CONNECTION_TRANSPORT,
+    FormatError,
+    newId,
+    parseConnection,
+    SCHEME_RULE,
+} from '@mandor/schema';
 import {
     connectionFile,
     type ConnectionPatch,
@@ -7,6 +15,7 @@ import {
     readHashed,
     repoRelative,
 } from '@mandor/store-fs';
+import { addressToKeep } from '@mandor/vars';
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import type { z } from 'zod';
 
@@ -52,6 +61,13 @@ async function changesOf(
     return { ...changes, environmentId };
 }
 
+/** The address as the window keeps it: one sent with no scheme takes the one its type dials. */
+function withAddress(changes: ConnectionPatch, current: ConnectionTransport): ConnectionPatch {
+    return changes.url === undefined
+        ? changes
+        : { ...changes, url: addressToKeep(changes.url, changes.transport ?? current) };
+}
+
 async function create(
     context: McpContext,
     { workspace: written, ...fields }: CreateInput,
@@ -62,7 +78,7 @@ async function create(
     assertApp(found, 'realtime');
 
     const id = newId();
-    const changes = await changesOf(found, fields);
+    const changes = withAddress(await changesOf(found, fields), DEFAULT_CONNECTION_TRANSPORT);
     const connection = validated(
         connectionSchema,
         { environmentId: null, ...changes, id, headers: changes.headers ?? [] },
@@ -121,7 +137,7 @@ async function update(
                 const edited = await asRead(id, () =>
                     editConnection(repo.root, workspace.id, place.path, {
                         expectedHash,
-                        changes,
+                        changes: ({ transport }) => withAddress(changes, transport),
                     }),
                 ).catch(refusedChange);
 

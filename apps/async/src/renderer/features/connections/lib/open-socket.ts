@@ -1,12 +1,12 @@
 import { envStore } from '@mandor/env';
 import { type Connection, openFieldsOf } from '@mandor/schema';
 import { settlePendingWrites } from '@mandor/shell';
+import { addressToKeep } from '@mandor/vars';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionDefaultsStore } from '../connection-defaults-store.js';
 import { connectionsStore } from '../connections-store.js';
 
-import { addressToKeep } from './address-to-keep.js';
 import { connectionEnvironmentId } from './connection-environment-id.js';
 import { dialedTargetOf } from './dialed-target.js';
 import type { WorkspaceScope } from './workspace-scope.js';

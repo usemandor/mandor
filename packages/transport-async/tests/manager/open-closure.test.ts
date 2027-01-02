@@ -1,4 +1,4 @@
-import { MetadataError } from '@mandor/grpc';
+import { GrpcUrlError, MetadataError } from '@mandor/grpc';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { openClosureOf, settlePendingOpen } from '../../src/manager/open-closure.js';
@@ -53,6 +53,12 @@ describe('a header gRPC cannot carry', () => {
 
         await expect(opened).rejects.toBeInstanceOf(MetadataError);
         await expect(opened).rejects.toMatchObject({ key });
+    });
+
+    it('names an authority gRPC cannot carry the same way', async () => {
+        const opened = managed('grpc://127.0.0.1:9', { grpc: { authority: 'a b' } });
+
+        await expect(opened).rejects.toBeInstanceOf(GrpcUrlError);
     });
 });
 

@@ -7,14 +7,13 @@ import {
     resolvedHandshake,
 } from '@mandor/schema';
 import {
+    addressToKeep,
     computeDynamicValues,
     resolveTemplates,
     urlWithQuery,
     type QueryPairs,
     type VariableScope,
 } from '@mandor/vars';
-
-import { addressToKeep } from './address-to-keep.js';
 
 /**
  * The url this connection dials, said in full: the template of the url with the enabled

@@ -15,8 +15,7 @@ import {
     resolvedStomp,
     resolvedWebsocket,
 } from '@mandor/schema';
-
-import { addressToKeep } from './address-to-keep.js';
+import { addressToKeep } from '@mandor/vars';
 
 /**
  * What a socket was dialed with, as the document wrote it then: the templates, never the values

@@ -157,6 +157,25 @@ describe('registering connections from an agent', () => {
         expect(lastCommit(fixture.realtimeRoot)).toBe('update connection Live');
     });
 
+    it('completes an address sent with no scheme as the app does, by the type it has', async () => {
+        const made = await session.json(
+            'create_connection',
+            { workspace: 'Chat', name: 'Plant', transport: 'mqtt', url: 'localhost:1883' },
+            WRITTEN,
+        );
+
+        const { id, hash } = await live();
+
+        await session.json(
+            'update_connection',
+            { id, expectedHash: hash, url: 'WSS://chat.test/other' },
+            WRITTEN,
+        );
+
+        expect(await connectionAt(made.id)).toMatchObject({ url: 'mqtt://localhost:1883' });
+        expect(await connectionAt(id)).toMatchObject({ url: 'wss://chat.test/other' });
+    });
+
     /** The scheme belongs to the transport; the refusal says so, or the agent guesses again. */
     it('refuses a url its transport does not dial, saying which schemes each one takes', async () => {
         const created = await session.call('create_connection', {

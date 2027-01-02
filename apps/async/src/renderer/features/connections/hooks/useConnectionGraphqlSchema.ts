@@ -5,10 +5,10 @@ import {
     type GraphqlSchemaAsk,
 } from '@mandor/graphql-editor';
 import type { Connection } from '@mandor/schema';
+import { addressToKeep } from '@mandor/vars';
 import { useStore } from 'zustand';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
-import { addressToKeep } from '../lib/address-to-keep.js';
 import { connectionsStore } from '../connections-store.js';
 import { selectConnectionStateFor } from '../selectors.js';
 import { useConnectionEnvironmentId } from './useConnectionEnvironmentId.js';

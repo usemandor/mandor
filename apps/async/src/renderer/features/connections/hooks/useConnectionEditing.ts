@@ -7,8 +7,8 @@ import {
     type Variable,
 } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
+import { addressToKeep } from '@mandor/vars';
 
-import { addressToKeep } from '../lib/address-to-keep.js';
 import { scheduleConnectionWrite, type ConnectionWrite } from '../lib/pending-connection-write.js';
 import { updateConnectionEnvironment } from '../lib/update-connection-environment.js';
 import type { WorkspaceScope } from '../lib/workspace-scope.js';

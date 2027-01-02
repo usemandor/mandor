@@ -1,4 +1,4 @@
-import { MetadataError } from '@mandor/grpc';
+import { GrpcUrlError, MetadataError } from '@mandor/grpc';
 
 import type { SocketFailureReason } from '../client/socket-failure-reason.js';
 import type { SocketClosure } from './connection-manager-events.js';
@@ -63,13 +63,13 @@ export function refusePendingOpen(
     connection.pendingOpen = undefined;
 }
 
-/** A header gRPC cannot carry is no failure of the socket: the open says which, as a request does. */
+/** What gRPC cannot dial with, a header or an address, is no failure of the socket: it is named. */
 function refusalOf(
     { lastError, request }: LiveConnection,
     reason: SocketFailureReason,
     closure: SocketClosure,
 ): Error {
-    return lastError instanceof MetadataError
+    return lastError instanceof MetadataError || lastError instanceof GrpcUrlError
         ? lastError
         : new SocketOpenError(reason, lastError, openClosureOf(request.transport, closure));
 }

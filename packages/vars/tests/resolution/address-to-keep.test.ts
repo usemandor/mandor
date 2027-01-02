@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { addressToKeep } from '../../../../../src/renderer/features/connections/lib/address-to-keep.js';
+import { addressToKeep } from '../../src/index.js';
 
 describe('the address a connection keeps of what was typed', () => {
     it.each([
@@ -9,6 +9,7 @@ describe('the address a connection keeps of what was typed', () => {
         ['socketio', 'localhost:3000', 'http://localhost:3000'],
         ['sse', '//api.test/events', 'http://api.test/events'],
         ['mqtt', ' localhost:1883 ', 'mqtt://localhost:1883'],
+        ['mqtt', 'MQTTS://Broker.test', 'mqtts://Broker.test'],
         ['stomp', 'localhost:61613', 'stomp://localhost:61613'],
         ['grpc', 'localhost:50051', 'grpc://localhost:50051'],
         ['grpc', 'api.test:{{port}}', 'grpc://api.test:{{port}}'],
@@ -21,6 +22,7 @@ describe('the address a connection keeps of what was typed', () => {
         ['mqtt', 'mqtts://broker.test'],
         ['grpc', '{{host}}:50051'],
         ['grpc', 'https://api.test'],
+        ['grpc', 'HTTPS://api.test'],
         ['websocket', '/feed'],
         ['websocket', 'a b'],
     ] as const)('leaves a %s address as it was typed: "%s"', (transport, typed) => {

@@ -9,8 +9,11 @@ import { unchangedText } from '../disk/unchanged-text.js';
 import { type ConnectionPatch, editConnectionDocument } from './connection-text-with.js';
 import { connectionFile } from './connection-path.js';
 
-/** An edit made from a read: the hash of the text read, and the fields it changes. */
-export type ConnectionEdit = { expectedHash: string; changes: ConnectionPatch };
+/** An edit made from a read: the hash of the text read, and the fields it changes in it. */
+export type ConnectionEdit = {
+    expectedHash: string;
+    changes: (current: Connection) => ConnectionPatch;
+};
 
 /**
  * Applies changes to a connection that must still say what its editor read. A file another
@@ -27,7 +30,7 @@ export async function editConnection(
     const text = await unchangedText(file, edit.expectedHash);
     const document = orRefusal(file, () => parsedDocument(text));
     const current = orRefusal(file, () => parseConnection(document.toJS()));
-    const edited = editConnectionDocument(document, current, edit.changes);
+    const edited = editConnectionDocument(document, current, edit.changes(current));
 
     await atomicWrite(file, edited.text);
 

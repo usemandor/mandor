@@ -1,11 +1,11 @@
 import type { ConnectionChanges } from '@mandor/ipc';
 import type { Connection } from '@mandor/schema';
 import { createPendingWrites, fireAndForget } from '@mandor/shell';
+import { addressToKeep } from '@mandor/vars';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
 
-import { addressToKeep } from './address-to-keep.js';
 import { reportFailure, type Refusal } from './report-failure.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
