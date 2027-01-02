@@ -68,6 +68,7 @@ async function askAgain(
         const granted = await channel.subscribe(entry.subscription);
 
         entry.owed = false;
+        entry.confirmed = true;
 
         if (pending.has(asked)) {
             noteGranted(connection, asked, granted);
