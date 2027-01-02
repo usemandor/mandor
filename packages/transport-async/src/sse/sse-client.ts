@@ -22,12 +22,15 @@ const MAXIMUM_EVENT_BYTES = 100 * 1024 * 1024;
 /** The answer of a server that asks not to be dialed again. */
 const NO_CONTENT = 204;
 
+/** The close of a stream that broke, as a WebSocket says it of a line that went with no goodbye. */
+const CUT = 1006;
+
 type Timer = ReturnType<typeof setTimeout>;
 
 /**
  * One stream of server-sent events. It is open once the server answered with a stream, and
  * closed once the socket is down; the code of its close is the status the server answered, zero
- * when none did. It never dials again by itself: that is the manager's, fed by `resumption`.
+ * when none did, unless the stream was open and something broke it. It never dials again by itself: that is the manager's, fed by `resumption`.
  */
 export class SseClient implements AsyncClient {
     private current: WsClientState = 'idle';
@@ -192,16 +195,27 @@ export class SseClient implements AsyncClient {
             return;
         }
 
+        const code = this.failureCode();
+
         if (this.current === 'connecting') {
             this.setState('error');
         }
 
         this.events.onError(error);
-        this.finish();
+        this.finish(code);
+    }
+
+    /** The status says how the stream was answered, and not that it ended before its time. */
+    private failureCode(): number {
+        if (this.current === 'open') {
+            return CUT;
+        }
+
+        return this.status;
     }
 
     /** Takes the socket down, and says it is closed once it is. */
-    private finish(): void {
+    private finish(code = this.status): void {
         if (this.ended) {
             return;
         }
@@ -215,7 +229,7 @@ export class SseClient implements AsyncClient {
             }
 
             this.setState('closed');
-            this.events.onClose(this.status, '');
+            this.events.onClose(code, '');
         });
     }
 

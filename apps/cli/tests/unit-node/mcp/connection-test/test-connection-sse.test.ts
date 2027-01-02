@@ -1,7 +1,7 @@
 // The tool of `test-connection-tool.ts` over Server-Sent Events: events by name or by number,
 // their contracts, and nothing to send.
 import { readConnection } from '@mandor/store-fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import {
@@ -38,6 +38,30 @@ afterEach(async () => {
 });
 
 describe('a test of a stream of server-sent events', () => {
+    it('passes with a stream that ends, and not with one that is cut', async () => {
+        const ended = fixture.test({ id: 'chat/news', waitFor: { messages: 9 }, strict: false });
+
+        await vi.waitFor(() => {
+            expect(server.responses).toHaveLength(1);
+        });
+        server.responses[0]?.end();
+        await expect(ended).resolves.toMatchObject({ ended: 'closed', closure: { code: 200 } });
+
+        const cut = fixture.test({ id: 'chat/news' });
+
+        await vi.waitFor(() => {
+            expect(server.responses).toHaveLength(2);
+        });
+        server.responses[1]?.socket?.destroy();
+
+        await expect(cut).resolves.toMatchObject({
+            ended: 'closed',
+            closure: { code: 1006 },
+            passed: false,
+            failure: 'closed',
+        });
+    });
+
     it('waits for the events of one name and judges each against its message', async () => {
         await fixture.saved('price', 'socketio', {
             event: 'price',

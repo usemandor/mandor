@@ -88,9 +88,9 @@ async function opened(coding: string): Promise<{ watch: SseWatch; response: Serv
     return { watch, response };
 }
 
-async function closed(watch: SseWatch): Promise<void> {
+async function closed(watch: SseWatch, code: number): Promise<void> {
     await waitFor(() => {
-        expect(watch.closes).toEqual([200]);
+        expect(watch.closes).toEqual([code]);
     });
 }
 
@@ -105,7 +105,7 @@ describe.each(['', 'gzip', 'deflate', 'br', 'zstd'])('a stream coded as "%s"', (
                     expect(watch.messages).toHaveLength(1);
                 }),
             );
-            await closed(watch);
+            await closed(watch, cut ? 1006 : 200);
 
             expect(watch.messages.map((message) => message.data)).toEqual(['uno', 'dos']);
             expect(watch.errors).toHaveLength(cut ? 1 : 0);
@@ -120,7 +120,7 @@ describe('a coded stream that is cut', () => {
         const { wire } = await packed('br', (await packed('gzip', EVENTS)).wire);
 
         response.write(Buffer.concat(wire), () => response.socket?.end());
-        await closed(watch);
+        await closed(watch, 1006);
 
         expect(watch.messages.map((message) => message.data)).toEqual(['uno', 'dos']);
         expect(watch.errors).toHaveLength(1);
@@ -130,7 +130,7 @@ describe('a coded stream that is cut', () => {
         const { watch, response } = await opened('gzip');
 
         response.write('data: not packed at all\n\n', () => response.socket?.end());
-        await closed(watch);
+        await closed(watch, 1006);
 
         expect(watch.messages).toEqual([]);
         expect(watch.errors).toEqual([expect.any(SseUnreadableError)]);

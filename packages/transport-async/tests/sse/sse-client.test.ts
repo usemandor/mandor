@@ -170,7 +170,7 @@ describe('an open stream', () => {
         server.responses[0]?.socket?.destroy();
 
         await waitFor(() => {
-            expect(watched.closes).toEqual([200]);
+            expect(watched.closes).toEqual([1006]);
         });
         expect(watched.errors).toHaveLength(1);
         expect(watched.states).toEqual(['connecting', 'open', 'closed']);
@@ -184,7 +184,7 @@ describe('an open stream', () => {
 
         await waitFor(() => {
             expect(server.gone()).toBe(1);
-            expect(watched.closes).toEqual([200]);
+            expect(watched.closes).toEqual([1006]);
         });
         expect(watched.errors[0]).toBeInstanceOf(EventTooLargeError);
         expect(socketFailureReasonOf(watched.errors[0])).toBe('too-large');
@@ -222,7 +222,7 @@ describe('the silence of a stream', () => {
         line.destroy(Object.assign(new Error('read ETIMEDOUT'), { code: 'ETIMEDOUT' }));
 
         await waitFor(() => {
-            expect(watched.closes).toEqual([200]);
+            expect(watched.closes).toEqual([1006]);
         });
         expect(watched.errors.map(socketFailureReasonOf)).toEqual(['keepalive']);
         dialed.mockRestore();
